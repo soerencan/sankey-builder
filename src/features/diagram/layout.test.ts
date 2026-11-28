@@ -8,6 +8,28 @@ function diagramOf(state: ReturnType<typeof defaultState>): Diagram {
 }
 
 describe("layoutDiagram", () => {
+	it.each([
+		["monthly", 1],
+		["quarterly", 3],
+		["biannually", 6],
+		["annually", 12],
+	] as const)(
+		"draws a %s link at its full-precision monthly average only in Budget Mode",
+		(frequency, months) => {
+			const state = defaultState();
+			state.links[0].value = 123.4567;
+			state.links[0].frequency = frequency;
+			for (const mode of ["budget", "flow"] as const) {
+				state.settings.mode = mode;
+				const links = layoutDiagram(state)?.links;
+				if (!links) throw new Error("Expected the default diagram to draw");
+				const expected = mode === "budget" ? 123.4567 / months : 123.4567;
+				expect(links[0].width / links[1].width).toBeCloseTo(expected / state.links[1].value, 12);
+				expect(state.links[0].value).toBe(123.4567);
+			}
+		},
+	);
+
 	it("preserves link editor order at shared endpoints, including links that skip columns", () => {
 		const state = defaultState();
 		state.nodes = ["a", "b", "c", "d"].map((id, colorIndex) => ({ id, name: id, colorIndex }));

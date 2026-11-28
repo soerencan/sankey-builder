@@ -7,6 +7,7 @@ import {
 	sankeyLinkHorizontal,
 	sankeyRight,
 } from "d3-sankey";
+import { monthlyAverage } from "../../model/budget";
 import type { CompleteLink, Diagram, Node } from "../../model/graph";
 import { isComplete } from "../../model/graph";
 import type { Alignment } from "../../model/settings";
@@ -79,7 +80,10 @@ function toLayoutNode(node: PositionedNode): LayoutNode {
  * list, and produces NaN geometry rather than throwing on zero complete
  * links.
  */
-export function layoutDiagram(diagram: Readonly<Diagram>): SankeyLayout | null {
+export function layoutDiagram(
+	diagram: Readonly<Diagram>,
+	mode = diagram.settings.mode,
+): SankeyLayout | null {
 	if (diagram.nodes.length === 0) return null;
 	const completeLinks: CompleteLink[] = diagram.links.filter(isComplete);
 	if (completeLinks.length === 0) return null;
@@ -91,7 +95,10 @@ export function layoutDiagram(diagram: Readonly<Diagram>): SankeyLayout | null {
 	// spread is a full copy.
 	const working = {
 		nodes: diagram.nodes.map((n) => ({ ...n })),
-		links: completeLinks.map((l) => ({ ...l })),
+		links: completeLinks.map((link) => ({
+			...link,
+			value: mode === "budget" ? monthlyAverage(link.value, link.frequency) : link.value,
+		})),
 	};
 	const graph = sankey<Node, LinkExtra>()
 		.nodeId((d) => d.id)

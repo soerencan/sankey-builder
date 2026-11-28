@@ -19,8 +19,12 @@ function diagramOf(state: State): Diagram {
 	return { nodes: state.nodes, links: state.links, settings: state.settings };
 }
 
-function mount(container: HTMLElement, diagram: Diagram | null): void {
-	render(<SankeySvg diagram={diagram} />, container);
+function mount(
+	container: HTMLElement,
+	diagram: Diagram | null,
+	displayMode = diagram?.settings.mode ?? "flow",
+): void {
+	render(<SankeySvg diagram={diagram} displayMode={displayMode} />, container);
 }
 
 beforeEach(() => {
@@ -120,6 +124,19 @@ describe("SankeySvg", () => {
 			});
 		},
 	);
+
+	it("rescales link widths while preserving node names on the last valid diagram", () => {
+		const container = document.createElement("div");
+		const diagram = diagramOf(defaultState());
+		diagram.links[0].frequency = "annually";
+		mount(container, diagram, "flow");
+		const originalWidth = container.querySelector("path")?.getAttribute("stroke-width");
+		mount(container, diagram, "budget");
+		expect(container.querySelector("text")?.textContent).toBe("Salary");
+		expect(container.querySelector("path")?.getAttribute("stroke-width")).not.toBe(originalWidth);
+		mount(container, diagram, "flow");
+		expect(container.querySelector("path")?.getAttribute("stroke-width")).toBe(originalWidth);
+	});
 
 	it("lays out once for a repeated diagram reference and again for a new one", () => {
 		const container = document.createElement("div");

@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import type { Link } from "../../model/graph";
 import { MAX_LINK_VALUE } from "../../model/validation";
 import { Icon } from "../../shared/icon";
+import { FrequencySelect } from "../budget/frequency-select";
 import type { LinkEditorActions } from "./link-editor";
 import {
 	exceedsFractionDigits,
@@ -74,6 +75,7 @@ interface LinkValueDraft {
 }
 
 export interface LinkRowProps {
+	isBudgetMode: boolean;
 	sourceRef?: Ref<HTMLSelectElement>;
 	link: Readonly<Link>;
 	/** Display numbering only; actions take the link's id. */
@@ -87,7 +89,7 @@ export interface LinkRowProps {
  * re-render triggered by an unrelated action never clobbers text the user is
  * still typing.
  */
-export function LinkRow({ link, index, nodes, actions, sourceRef }: LinkRowProps) {
+export function LinkRow({ isBudgetMode, link, index, nodes, actions, sourceRef }: LinkRowProps) {
 	const [draft, setDraft] = useState<LinkValueDraft>(() => ({
 		text: String(link.value),
 		invalid: false,
@@ -144,7 +146,7 @@ export function LinkRow({ link, index, nodes, actions, sourceRef }: LinkRowProps
 	}
 
 	return (
-		<div class="link-row">
+		<div class={isBudgetMode ? "link-row budget-link-row" : "link-row"}>
 			<button
 				type="button"
 				class="drag-handle"
@@ -191,6 +193,13 @@ export function LinkRow({ link, index, nodes, actions, sourceRef }: LinkRowProps
 				onBeforeInput={handleBeforeInput}
 				onChange={handleChange}
 			/>
+			{isBudgetMode && (
+				<FrequencySelect
+					linkNumber={index + 1}
+					frequency={link.frequency}
+					onChange={(frequency) => actions.updateLink(link.id, { frequency })}
+				/>
+			)}
 			<button
 				type="button"
 				class="icon-button link-delete"

@@ -183,7 +183,7 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 
 			<div id="diagram" ref={diagramRef} style={diagramStyle}>
 				<div class="sankey-canvas">
-					<SankeySvg diagram={diagram} />
+					<SankeySvg diagram={diagram} displayMode={settings.mode} />
 				</div>
 			</div>
 			{/* biome-ignore lint/a11y/useSemanticElements: These controls resize the viewport, not a form field. */}

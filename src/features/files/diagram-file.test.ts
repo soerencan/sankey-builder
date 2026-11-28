@@ -261,6 +261,13 @@ describe("parseImport repairs", () => {
 		expect(result.repairs).toContain("link 1: invalid value — set to 1");
 	});
 
+	it("repairs an unknown frequency while keeping the entered amount", () => {
+		const result = importPayload({ nodes: [], links: [{ value: 17, frequency: "weekly" }] });
+		expect(result.repairs).toEqual(["link 1: unknown frequency — using Monthly"]);
+		expect(result.diagram.links[0].value).toBe(17);
+		expect(result.diagram.links[0].frequency).toBeUndefined();
+	});
+
 	it("ignores a theme key in the file — never applied, never a repair", () => {
 		const result = importPayload({ nodes: [], links: [], settings: { theme: "dark" } });
 		expect("theme" in result.diagram.settings).toBe(false);

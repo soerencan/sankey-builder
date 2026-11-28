@@ -1,3 +1,4 @@
+import type { LinkFrequency } from "./budget";
 import type { DiagramSettings, Settings } from "./settings";
 import { DEFAULT_SETTINGS, pickDiagramSettings } from "./settings";
 
@@ -17,6 +18,8 @@ export interface Link {
 	source: string | null;
 	target: string | null;
 	value: number;
+	/** An omitted frequency represents Monthly in legacy files and new rows. */
+	frequency?: LinkFrequency;
 }
 
 export type CompleteLink = Link & { source: string; target: string };
@@ -31,8 +34,8 @@ export function isComplete(link: Link): link is CompleteLink {
 }
 
 export function withoutLinkId(link: Readonly<Link>): Omit<Link, "id"> {
-	const { source, target, value } = link;
-	return { source, target, value };
+	const { id: _id, ...data } = link;
+	return data;
 }
 
 export interface State {
