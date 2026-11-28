@@ -106,7 +106,7 @@ export function DataPanel({
 				</div>
 			</header>
 
-			<div class="data-sections">
+			<div class="data-sections" data-budget-mode={isBudgetMode || undefined}>
 				<section id="node-editor" class="data-section" aria-labelledby="node-editor-heading">
 					<NodeEditor isBudgetMode={isBudgetMode} nodes={nodes} actions={nodeActions} />
 				</section>

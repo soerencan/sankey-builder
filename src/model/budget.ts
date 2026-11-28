@@ -14,3 +14,16 @@ export function isLinkFrequency(value: unknown): value is LinkFrequency {
 export function monthlyAverage(value: number, frequency: LinkFrequency = "monthly"): number {
 	return value / LINK_FREQUENCIES[frequency].months;
 }
+
+export const LINK_CATEGORIES = {
+	income: "Income",
+	needs: "Needs",
+	wants: "Wants",
+	savings: "Savings",
+} as const;
+
+export type LinkCategory = keyof typeof LINK_CATEGORIES;
+
+export function isLinkCategory(value: unknown): value is LinkCategory {
+	return typeof value === "string" && Object.hasOwn(LINK_CATEGORIES, value);
+}

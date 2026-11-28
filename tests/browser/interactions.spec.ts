@@ -82,6 +82,7 @@ for (const kind of ["node", "link"]) {
 		if (kind === "link") {
 			await page.getByRole("switch", { name: "Budget Mode" }).check();
 			await page.getByRole("combobox", { name: "Frequency for link 1" }).selectOption("quarterly");
+			await page.getByRole("combobox", { name: "Category for link 1" }).selectOption("income");
 		}
 		const rows = page.locator(`#${kind}-editor .${kind}-row:not(.row-fallback)`);
 		const handles = rows.locator(".drag-handle");
@@ -102,6 +103,7 @@ for (const kind of ["node", "link"]) {
 			await expect(clone.locator(".link-target")).toHaveValue("n3");
 			await expect(clone.locator(".link-value")).toHaveValue("1600");
 			await expect(clone.locator(".link-frequency")).toHaveValue("quarterly");
+			await expect(clone.locator(".link-category")).toHaveValue("income");
 		}
 		await page.mouse.move(second.x + second.width / 2, second.y + second.height - 2, { steps: 12 });
 		await expect(rows.nth(1).locator(".drag-handle")).toHaveAttribute(

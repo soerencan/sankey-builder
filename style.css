@@ -407,15 +407,14 @@ select,
 	width: 100%;
 }
 
-:where(.budget-link-row) .link-value {
+:where(.budget-link-row) .link-value,
+.link-frequency {
 	grid-column: 2 / -1;
 }
 
-.link-frequency {
+.link-category {
 	grid-column: 2;
 	min-width: 0;
-	/* Keep Biannually readable beside the touch-sized Delete button at 280px. */
-	padding-right: 1.3rem;
 }
 
 .link-row select[data-placeholder="true"],
@@ -751,7 +750,7 @@ dialog[open] {
    Responsive layout. The page itself always follows normal document flow;
    compact, medium, and wide layouts share two viewport breakpoints.
    ========================================================================== */
-@media (min-width: 41.25rem) {
+@media (min-width: 48rem) {
 	button,
 	input[type="text"],
 	input[type="number"],
@@ -768,14 +767,16 @@ dialog[open] {
 	}
 
 	.budget-link-row {
-		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto max-content auto;
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto max-content max-content auto;
 	}
 
-	.link-frequency {
+	.link-frequency,
+	.link-category {
 		padding-right: 1.825rem;
 	}
 
 	.link-frequency,
+	.link-category,
 	.link-source,
 	.link-target,
 	.link-value,
@@ -784,7 +785,7 @@ dialog[open] {
 	}
 
 	.link-value {
-		width: calc(11ch + 1rem + 2px);
+		width: calc(11.25ch + 1rem + 3px);
 	}
 
 	.sankey-canvas {
@@ -807,14 +808,40 @@ dialog[open] {
 	}
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 64rem) {
 	.data-sections {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	}
+
+	.data-sections[data-budget-mode] {
+		grid-template-columns: minmax(0, 28fr) minmax(0, 72fr);
 	}
 
 	.data-section + .data-section {
 		border-top: 0;
 		border-inline-start: 1px solid var(--border);
+	}
+}
+
+@media (min-width: 32.875rem) and (not (min-width: 48rem)) {
+	.budget-link-row {
+		display: flex;
+		flex-wrap: wrap;
+
+		.link-source,
+		.link-target {
+			/* Split the first line equally after the handle and its two gaps. */
+			flex: 1 0 calc((100% - 3rem) / 2);
+		}
+
+		.link-value {
+			margin-inline-start: 2.5rem;
+			flex: 1;
+		}
+
+		.field-error {
+			flex-basis: 100%;
+		}
 	}
 }
 
