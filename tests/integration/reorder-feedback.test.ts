@@ -21,7 +21,7 @@ describe("reorder feedback", () => {
 		mountApp();
 		for (const kind of ["node", "link"]) {
 			const help = requireElement(`#${kind}-reorder-help`);
-			expect(help.textContent).toBe("Use Up and Down arrows to reorder.");
+			expect(help.textContent).toBe("Reorder with Up or Down.");
 			for (const handle of document.querySelectorAll(`#${kind}-editor .drag-handle`)) {
 				expect(handle.getAttribute("aria-describedby")).toBe(help.id);
 			}
