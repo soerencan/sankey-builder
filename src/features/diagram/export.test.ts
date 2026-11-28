@@ -82,7 +82,9 @@ describe("createSvgBlob", () => {
 
 		const xml = await createSvgBlob(svg).text();
 
-		expect(xml.match(new RegExp(`xmlns="${SVG_NS}"`, "g"))).toHaveLength(1);
+		const declaration = `xmlns="${SVG_NS}"`;
+		expect(xml).toContain(declaration);
+		expect(xml.indexOf(declaration)).toBe(xml.lastIndexOf(declaration));
 	});
 
 	it("keeps nested gradient defs and their url() references intact", async () => {

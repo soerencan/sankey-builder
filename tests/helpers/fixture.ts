@@ -12,7 +12,10 @@ let cached: string | undefined;
 export function stripToBodyMarkup(html: string): string {
 	const bodyMatch = /<body>([\s\S]*)<\/body>/.exec(html);
 	if (!bodyMatch) throw new Error("html has no <body> to extract");
-	return bodyMatch[1].replace(/<script[\s\S]*?<\/script>\s*/g, "");
+	const template = document.createElement("template");
+	template.innerHTML = bodyMatch[1];
+	for (const script of template.content.querySelectorAll("script")) script.remove();
+	return template.innerHTML;
 }
 
 /** The real index.html rather than a hand-rolled fixture, so integration tests exercise the actual markup. */
