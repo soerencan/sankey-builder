@@ -8,7 +8,7 @@ export function ReorderFeedback({ id, message, sequence }: ReorderFeedbackProps)
 	return (
 		<>
 			<p id={`${id}-help`} class="reorder-instructions">
-				Use Up and Down arrows to reorder.
+				Reorder with Up or Down.
 			</p>
 			<div
 				id={`${id}-status`}

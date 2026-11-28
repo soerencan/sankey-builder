@@ -2,6 +2,7 @@
 
 // Tuple order is display order; nothing else orders the choices.
 export const SETTING_DOMAINS = {
+	mode: ["flow", "budget"],
 	palette: ["grayscale", "muted", "balanced", "vivid", "intense"],
 	linkColor: ["target", "source", "gradient", "neutral"],
 	alignment: ["left", "center", "right", "justify"],
@@ -89,6 +90,7 @@ export function aspectRatioOption(value: AspectRatio): AspectRatioOption {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+	mode: "flow",
 	palette: "balanced",
 	linkColor: "target",
 	alignment: "left",

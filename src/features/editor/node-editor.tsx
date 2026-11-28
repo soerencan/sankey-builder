@@ -18,11 +18,12 @@ export interface NodeEditorActions {
 }
 
 export interface NodeEditorProps {
+	isBudgetMode: boolean;
 	nodes: readonly NodeView[];
 	actions: NodeEditorActions;
 }
 
-export function NodeEditor({ nodes, actions }: NodeEditorProps) {
+export function NodeEditor({ isBudgetMode, nodes, actions }: NodeEditorProps) {
 	const rowsRef = useRef<HTMLDivElement>(null);
 	const focus = useRowFocus(nodes, true);
 	const reorder = useRowSortable(rowsRef, {
@@ -33,7 +34,7 @@ export function NodeEditor({ nodes, actions }: NodeEditorProps) {
 
 	return (
 		<>
-			<h3 id="node-editor-heading">Nodes</h3>
+			<h3 id="node-editor-heading">{isBudgetMode ? "Budget items" : "Nodes"}</h3>
 			<ReorderFeedback id="node-reorder" {...reorder} />
 			<div class="node-rows" ref={rowsRef}>
 				{nodes.map((node) => (
@@ -79,7 +80,7 @@ export function NodeEditor({ nodes, actions }: NodeEditorProps) {
 				onClick={() => focus.addRow(actions.addNode)}
 			>
 				<Icon id="icon-plus" />
-				Add node
+				{isBudgetMode ? "Add budget item" : "Add node"}
 			</button>
 		</>
 	);

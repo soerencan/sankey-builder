@@ -1,3 +1,4 @@
+import { isLinkFrequency } from "./budget";
 import type { Diagram, Link, Node, State } from "./graph";
 import { defaultState, nextLinkId } from "./graph";
 import type { DiagramSettingKey, DiagramSettings } from "./settings";
@@ -17,6 +18,7 @@ export function isRawDiagram(value: unknown): value is RawDiagram {
 }
 
 export const SETTING_NAMES: Record<DiagramSettingKey, string> = {
+	mode: "mode",
 	palette: "palette",
 	linkColor: "link color",
 	alignment: "alignment",
@@ -105,7 +107,13 @@ function normalizeLinks(rawLinks: unknown[], nodeIds: Set<string>, repairs?: str
 		if (value.value !== undefined && !isValidLinkValue(value.value)) {
 			repairs?.push(`link ${index + 1}: invalid value — set to 1`);
 		}
-		links.push({ id: nextLinkId(), source, target, value: normalizeLinkValue(value.value) });
+		const link: Link = { id: nextLinkId(), source, target, value: normalizeLinkValue(value.value) };
+		if (isLinkFrequency(value.frequency)) {
+			link.frequency = value.frequency;
+		} else if (value.frequency !== undefined) {
+			repairs?.push(`link ${index + 1}: unknown frequency — using Monthly`);
+		}
+		links.push(link);
 	});
 	return links;
 }

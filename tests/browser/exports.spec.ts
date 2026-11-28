@@ -17,6 +17,12 @@ async function exportDiagram(page: Page, format: "SVG" | "PNG"): Promise<Downloa
 
 test("downloads JSON and imports it through the file chooser", async ({ page }) => {
 	await page.goto("./");
+	const mode = page.getByRole("switch", { name: "Budget Mode" });
+	const monthlyHeading = page.getByRole("heading", { name: "Average Monthly Cash Flow" });
+	await mode.check();
+	await page.reload();
+	await expect(mode).toBeChecked();
+	await expect(monthlyHeading).toBeVisible();
 	await page.getByRole("textbox", { name: "Name for Salary", exact: true }).fill("Exported wages");
 	const pending = page.waitForEvent("download");
 	await page.getByRole("button", { name: "Export JSON", exact: true }).click();
@@ -24,6 +30,8 @@ test("downloads JSON and imports it through the file chooser", async ({ page }) 
 	expect(download.suggestedFilename()).toBe("sankey.json");
 	const data = await downloadBytes(download);
 	await page.getByRole("textbox", { name: "Name for Exported wages", exact: true }).fill("Changed");
+	await mode.uncheck();
+	await expect(monthlyHeading).toHaveCount(0);
 	const chooser = page.waitForEvent("filechooser");
 	await page.getByRole("button", { name: "Import JSON", exact: true }).click();
 	await (await chooser).setFiles({
@@ -34,6 +42,8 @@ test("downloads JSON and imports it through the file chooser", async ({ page }) 
 	await expect(
 		page.getByRole("textbox", { name: "Name for Exported wages", exact: true }),
 	).toHaveValue("Exported wages");
+	await expect(mode).toBeChecked();
+	await expect(monthlyHeading).toBeVisible();
 });
 
 for (const theme of ["Light", "Dark"]) {
@@ -145,5 +155,77 @@ for (const theme of ["Light", "Dark"]) {
 		}
 		expect(rendered.gradients).toBe(5);
 		expect(rendered.labelColor).toBe(`rgb(${expectedLabelColor.join(", ")})`);
+	});
+}
+
+for (const savedMode of ["flow", "budget"] as const) {
+	test(`remembers ${savedMode} mode and link frequencies across reload and JSON round trip`, async ({
+		page,
+	}) => {
+		const legacy = {
+			nodes: [
+				{ id: "a", name: "Income" },
+				{ id: "b", name: "Budget" },
+			],
+			links: [{ source: "a", target: "b", value: 121 }],
+		};
+		await page.goto("./");
+		await page.evaluate(
+			(data) => localStorage.setItem("sankey-builder", JSON.stringify(data)),
+			legacy,
+		);
+		await page.reload();
+		const mode = page.getByRole("switch", { name: "Budget Mode" });
+		const firstFrequency = page.getByRole("combobox", { name: "Frequency for link 1" });
+		const secondFrequency = page.getByRole("combobox", { name: "Frequency for link 2" });
+		const amount = page.getByRole("textbox", { name: "Value for link 1" });
+		await expect(mode).not.toBeChecked();
+		await mode.check();
+		await expect(firstFrequency).toHaveValue("monthly");
+		await firstFrequency.selectOption("annually");
+		await expect(page.locator("#diagram text")).toHaveText(["Income", "Budget"]);
+		await expect(amount).toHaveValue("121");
+
+		await mode.uncheck();
+		await expect(firstFrequency).toHaveCount(0);
+		await expect(page.locator("#diagram text").first()).toHaveText("Income");
+		await page.getByRole("button", { name: "Add link" }).click();
+		await page.getByRole("combobox", { name: "Source for link 2" }).selectOption("a");
+		await page.getByRole("combobox", { name: "Target for link 2" }).selectOption("b");
+		await mode.setChecked(savedMode === "budget");
+		await page.reload();
+		await expect(mode).toBeChecked({ checked: savedMode === "budget" });
+		await mode.check();
+		await expect(firstFrequency).toHaveValue("annually");
+		await expect(secondFrequency).toHaveValue("monthly");
+		await mode.setChecked(savedMode === "budget");
+
+		const pending = page.waitForEvent("download");
+		await page.getByRole("button", { name: "Export JSON" }).click();
+		const buffer = await downloadBytes(await pending);
+		expect(JSON.parse(buffer.toString())).toMatchObject({
+			settings: { mode: savedMode },
+			links: [{ value: 121, frequency: "annually" }, { value: 1 }],
+		});
+
+		// Loading an older file replaces the current mode and link frequencies.
+		await mode.check();
+		await page.locator("#import-file").setInputFiles({
+			name: "legacy.json",
+			mimeType: "application/json",
+			buffer: Buffer.from(JSON.stringify(legacy)),
+		});
+		await expect(mode).not.toBeChecked();
+		await mode.check();
+		await expect(firstFrequency).toHaveValue("monthly");
+		await mode.setChecked(savedMode !== "budget");
+		await page
+			.locator("#import-file")
+			.setInputFiles({ name: "saved.json", mimeType: "application/json", buffer });
+		await expect(mode).toBeChecked({ checked: savedMode === "budget" });
+		await mode.check();
+		await expect(firstFrequency).toHaveValue("annually");
+		await expect(secondFrequency).toHaveValue("monthly");
+		await expect(amount).toHaveValue("121");
 	});
 }

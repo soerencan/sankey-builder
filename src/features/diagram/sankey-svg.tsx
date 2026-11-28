@@ -1,6 +1,6 @@
 import { useMemo } from "preact/hooks";
 import type { Diagram } from "../../model/graph";
-import type { LinkColorMode } from "../../model/settings";
+import type { LinkColorMode, Settings } from "../../model/settings";
 import type { NodeColorResolver } from "./colors";
 import { createNodeColorResolver } from "./colors";
 import type { LayoutLink } from "./layout";
@@ -15,22 +15,24 @@ function linkStroke(mode: LinkColorMode, nodeColor: NodeColorResolver): (d: Layo
 
 export interface SankeySvgProps {
 	diagram: Diagram | null;
+	/** The active mode also applies while an invalid edit keeps the last valid graph on screen. */
+	displayMode: Settings["mode"];
 }
 
 /**
  * Renders the pure layout `layoutDiagram` computes as an SVG vnode tree.
- * Memoizes on the `diagram` reference so app re-renders that don't change
+ * Memoizes on the diagram reference and display mode so re-renders that don't change
  * the diagram (notices, theme, edits to an invalid graph) skip d3-sankey.
  * The memo is only an optimization: the controller keeps the last valid
  * diagram on screen by leaving the reference unchanged, not by relying on it.
  */
-export function SankeySvg({ diagram }: SankeySvgProps) {
+export function SankeySvg({ diagram, displayMode }: SankeySvgProps) {
 	const positioned = useMemo(() => {
 		if (!diagram) return null;
-		const layout = layoutDiagram(diagram);
+		const layout = layoutDiagram(diagram, displayMode);
 		if (!layout) return null;
 		return { layout, nodeColor: createNodeColorResolver(diagram.nodes, diagram.settings.palette) };
-	}, [diagram]);
+	}, [diagram, displayMode]);
 
 	if (!diagram || !positioned) return null;
 	const { layout, nodeColor } = positioned;

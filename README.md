@@ -2,6 +2,8 @@
 
 Build Sankey diagrams in the browser. Edit nodes and links, choose colors and alignment, and see the diagram update as you work.
 
+Turn on **Budget Mode** to view average monthly cash flow. Enter an amount and choose its frequency on each link. Switching Budget Mode off restores the entered amounts in the diagram. Browser saves and JSON files remember the mode and each link’s frequency.
+
 The app saves your work in the current browser and supports System, Light, and Dark themes.
 
 [Open Sankey Builder](https://soerencan.github.io/sankey-builder/)

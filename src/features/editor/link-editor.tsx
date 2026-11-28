@@ -15,12 +15,13 @@ export interface LinkEditorActions {
 }
 
 export interface LinkEditorProps {
+	isBudgetMode: boolean;
 	links: readonly Readonly<Link>[];
 	nodes: readonly NodeView[];
 	actions: LinkEditorActions;
 }
 
-export function LinkEditor({ links, nodes, actions }: LinkEditorProps) {
+export function LinkEditor({ isBudgetMode, links, nodes, actions }: LinkEditorProps) {
 	const rowsRef = useRef<HTMLDivElement>(null);
 	const focus = useRowFocus(links);
 	const reorder = useRowSortable(rowsRef, {
@@ -40,12 +41,13 @@ export function LinkEditor({ links, nodes, actions }: LinkEditorProps) {
 
 	return (
 		<>
-			<h3 id="link-editor-heading">Links</h3>
+			<h3 id="link-editor-heading">{isBudgetMode ? "Cash flows" : "Links"}</h3>
 			<ReorderFeedback id="link-reorder" {...reorder} />
 			<div class="link-rows" ref={rowsRef}>
 				{links.map((link, index) => (
 					<LinkRow
 						key={link.id}
+						isBudgetMode={isBudgetMode}
 						link={link}
 						index={index}
 						nodes={nodes}
@@ -61,7 +63,7 @@ export function LinkEditor({ links, nodes, actions }: LinkEditorProps) {
 				onClick={() => focus.addRow(actions.addLink)}
 			>
 				<Icon id="icon-plus" />
-				Add link
+				{isBudgetMode ? "Add cash flow" : "Add link"}
 			</button>
 		</>
 	);

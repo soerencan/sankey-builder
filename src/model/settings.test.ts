@@ -60,6 +60,7 @@ describe("aspectRatioOption", () => {
 describe("DEFAULT_SETTINGS", () => {
 	it("has the expected default value for every setting", () => {
 		expect(DEFAULT_SETTINGS).toEqual({
+			mode: "flow",
 			palette: "balanced",
 			linkColor: "target",
 			alignment: "left",
@@ -84,9 +85,10 @@ describe("DIAGRAM_SETTING_KEYS", () => {
 });
 
 describe("pickDiagramSettings", () => {
-	it("keeps the four diagram keys and drops theme", () => {
+	it("keeps the diagram keys and drops theme", () => {
 		const picked = pickDiagramSettings(DEFAULT_SETTINGS);
 		expect(picked).toEqual({
+			mode: DEFAULT_SETTINGS.mode,
 			palette: DEFAULT_SETTINGS.palette,
 			linkColor: DEFAULT_SETTINGS.linkColor,
 			alignment: DEFAULT_SETTINGS.alignment,

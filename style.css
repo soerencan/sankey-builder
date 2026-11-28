@@ -95,15 +95,62 @@ body {
 	border-bottom: 1px solid var(--border);
 }
 
-.app-header h1 {
-	margin: 0;
+.app-header h1,
+.diagram-toolbar h2 {
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.app-header h1 {
+	margin: 0;
 	font-size: 1.5rem;
 	line-height: 1.25;
 	font-weight: 600;
+}
+
+.budget-mode-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	flex: none;
+	min-height: var(--icon-button-size);
+	margin-inline-end: auto;
+	font-size: 0.875rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.budget-mode-switch input {
+	appearance: none;
+	width: 2rem;
+	height: 1.125rem;
+	margin: 0;
+	padding: 2px;
+	border: 1px solid currentColor;
+	border-radius: var(--radius-pill);
+	background: var(--control);
+	color: var(--ink);
+	cursor: inherit;
+}
+
+.budget-mode-switch input::before {
+	content: "";
+	display: block;
+	width: 0.75rem;
+	height: 100%;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.budget-mode-switch input:checked {
+	background: var(--accent);
+	color: var(--surface);
+}
+
+.budget-mode-switch input:checked::before {
+	margin-inline-start: auto;
 }
 
 .notice-region > div {
@@ -173,7 +220,8 @@ body {
 	border-bottom: 1px solid var(--border);
 }
 
-.data-card-header h2 {
+.data-card-header h2,
+.diagram-toolbar h2 {
 	margin: 0;
 	font-size: 1.125rem;
 	line-height: 1.5rem;
@@ -357,6 +405,17 @@ select,
 	grid-column: 2;
 	min-width: 0;
 	width: 100%;
+}
+
+:where(.budget-link-row) .link-value {
+	grid-column: 2 / -1;
+}
+
+.link-frequency {
+	grid-column: 2;
+	min-width: 0;
+	/* Keep Biannually readable beside the touch-sized Delete button at 280px. */
+	padding-right: 1.3rem;
 }
 
 .link-row select[data-placeholder="true"],
@@ -708,6 +767,15 @@ dialog[open] {
 		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto auto;
 	}
 
+	.budget-link-row {
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto max-content auto;
+	}
+
+	.link-frequency {
+		padding-right: 1.825rem;
+	}
+
+	.link-frequency,
 	.link-source,
 	.link-target,
 	.link-value,

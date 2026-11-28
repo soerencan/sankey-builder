@@ -9,7 +9,7 @@ import { NodeEditor } from "./node-editor";
 function mount(nodes: NodeView[], actions: NodeEditorActions) {
 	const container = document.createElement("div");
 	document.body.appendChild(container);
-	render(<NodeEditor nodes={nodes} actions={actions} />, container);
+	render(<NodeEditor isBudgetMode={false} nodes={nodes} actions={actions} />, container);
 	return container;
 }
 
@@ -75,6 +75,7 @@ describe("NodeEditor", () => {
 
 		render(
 			<NodeEditor
+				isBudgetMode={false}
 				nodes={[{ id: "n1", name: "Lignite", swatchColor: "#333333" }]}
 				actions={noopActions()}
 			/>,

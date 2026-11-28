@@ -13,6 +13,7 @@ import type { IconId } from "../../shared/icon";
  * standalone `Record<Palette, string>` would only catch the latter.
  */
 export const SETTING_LABELS: { [K in keyof Settings]: Record<Settings[K], string> } = {
+	mode: { flow: "Flow", budget: "Budget Mode" },
 	palette: {
 		grayscale: "Grayscale",
 		muted: "Muted",

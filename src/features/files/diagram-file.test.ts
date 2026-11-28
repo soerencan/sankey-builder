@@ -224,6 +224,7 @@ describe("parseImport repairs", () => {
 				{ source: "a", target: "b", value: 5 },
 			]);
 			expect(result.diagram.settings).toEqual({
+				mode: "flow",
 				palette: "balanced",
 				linkColor: "source",
 				alignment: "center",
@@ -258,6 +259,13 @@ describe("parseImport repairs", () => {
 			{ source: "n1", target: "n2", value: 1 },
 		]);
 		expect(result.repairs).toContain("link 1: invalid value — set to 1");
+	});
+
+	it("repairs an unknown frequency while keeping the entered amount", () => {
+		const result = importPayload({ nodes: [], links: [{ value: 17, frequency: "weekly" }] });
+		expect(result.repairs).toEqual(["link 1: unknown frequency — using Monthly"]);
+		expect(result.diagram.links[0].value).toBe(17);
+		expect(result.diagram.links[0].frequency).toBeUndefined();
 	});
 
 	it("ignores a theme key in the file — never applied, never a repair", () => {

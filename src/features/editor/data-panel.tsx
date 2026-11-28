@@ -34,6 +34,7 @@ export function DataPanel({
 	actions,
 	signal,
 }: DataPanelProps) {
+	const isBudgetMode = state.settings.mode === "budget";
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	function handleExport(event: TargetedMouseEvent<HTMLButtonElement>): void {
@@ -71,7 +72,7 @@ export function DataPanel({
 	return (
 		<>
 			<header class="data-card-header">
-				<h2 id="data-heading">Data</h2>
+				<h2 id="data-heading">{isBudgetMode ? "Budget details" : "Data"}</h2>
 				{/* biome-ignore lint/a11y/useSemanticElements: These are file actions, not form controls requiring a fieldset. */}
 				<div class="data-card-actions" role="group" aria-label="Data file actions">
 					<button
@@ -107,11 +108,16 @@ export function DataPanel({
 
 			<div class="data-sections">
 				<section id="node-editor" class="data-section" aria-labelledby="node-editor-heading">
-					<NodeEditor nodes={nodes} actions={nodeActions} />
+					<NodeEditor isBudgetMode={isBudgetMode} nodes={nodes} actions={nodeActions} />
 				</section>
 
 				<section id="link-editor" class="data-section" aria-labelledby="link-editor-heading">
-					<LinkEditor links={state.links} nodes={nodes} actions={linkActions} />
+					<LinkEditor
+						isBudgetMode={isBudgetMode}
+						links={state.links}
+						nodes={nodes}
+						actions={linkActions}
+					/>
 				</section>
 			</div>
 		</>

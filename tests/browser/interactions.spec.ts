@@ -79,6 +79,10 @@ test("palette Tab commits and advances focus in both directions", async ({ page,
 for (const kind of ["node", "link"]) {
 	test(`mouse-drags a ${kind} row using Sortable's fallback clone`, async ({ page }) => {
 		await page.goto("./");
+		if (kind === "link") {
+			await page.getByRole("switch", { name: "Budget Mode" }).check();
+			await page.getByRole("combobox", { name: "Frequency for link 1" }).selectOption("quarterly");
+		}
 		const rows = page.locator(`#${kind}-editor .${kind}-row:not(.row-fallback)`);
 		const handles = rows.locator(".drag-handle");
 		const originalNames = await handles.evaluateAll((elements) =>
@@ -97,6 +101,7 @@ for (const kind of ["node", "link"]) {
 			await expect(clone.locator(".link-source")).toHaveValue("n1");
 			await expect(clone.locator(".link-target")).toHaveValue("n3");
 			await expect(clone.locator(".link-value")).toHaveValue("1600");
+			await expect(clone.locator(".link-frequency")).toHaveValue("quarterly");
 		}
 		await page.mouse.move(second.x + second.width / 2, second.y + second.height - 2, { steps: 12 });
 		await expect(rows.nth(1).locator(".drag-handle")).toHaveAttribute(
@@ -109,6 +114,7 @@ for (const kind of ["node", "link"]) {
 			await expect(handles.nth(0)).toHaveAttribute("aria-label", originalNames[1] ?? "");
 		} else {
 			await expect(rows.nth(1).locator(".link-source")).toHaveValue("n1");
+			await expect(rows.nth(1).locator(".link-frequency")).toHaveValue("quarterly");
 			await expect(rows.nth(0).locator(".link-source")).toHaveValue("n2");
 		}
 		await page.reload();
