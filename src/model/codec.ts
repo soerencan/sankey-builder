@@ -17,6 +17,7 @@ export function isRawDiagram(value: unknown): value is RawDiagram {
 }
 
 export const SETTING_NAMES: Record<DiagramSettingKey, string> = {
+	mode: "mode",
 	palette: "palette",
 	linkColor: "link color",
 	alignment: "alignment",

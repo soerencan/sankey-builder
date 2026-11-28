@@ -17,6 +17,12 @@ async function exportDiagram(page: Page, format: "SVG" | "PNG"): Promise<Downloa
 
 test("downloads JSON and imports it through the file chooser", async ({ page }) => {
 	await page.goto("./");
+	const mode = page.getByRole("switch", { name: "Budget Mode" });
+	const monthlyHeading = page.getByRole("heading", { name: "Average Monthly Cash Flow" });
+	await mode.check();
+	await page.reload();
+	await expect(mode).toBeChecked();
+	await expect(monthlyHeading).toBeVisible();
 	await page.getByRole("textbox", { name: "Name for Salary", exact: true }).fill("Exported wages");
 	const pending = page.waitForEvent("download");
 	await page.getByRole("button", { name: "Export JSON", exact: true }).click();
@@ -24,6 +30,8 @@ test("downloads JSON and imports it through the file chooser", async ({ page }) 
 	expect(download.suggestedFilename()).toBe("sankey.json");
 	const data = await downloadBytes(download);
 	await page.getByRole("textbox", { name: "Name for Exported wages", exact: true }).fill("Changed");
+	await mode.uncheck();
+	await expect(monthlyHeading).toHaveCount(0);
 	const chooser = page.waitForEvent("filechooser");
 	await page.getByRole("button", { name: "Import JSON", exact: true }).click();
 	await (await chooser).setFiles({
@@ -34,6 +42,8 @@ test("downloads JSON and imports it through the file chooser", async ({ page }) 
 	await expect(
 		page.getByRole("textbox", { name: "Name for Exported wages", exact: true }),
 	).toHaveValue("Exported wages");
+	await expect(mode).toBeChecked();
+	await expect(monthlyHeading).toBeVisible();
 });
 
 for (const theme of ["Light", "Dark"]) {

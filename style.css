@@ -106,6 +106,49 @@ body {
 	font-weight: 600;
 }
 
+.budget-mode-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	flex: none;
+	min-height: var(--icon-button-size);
+	margin-inline-end: auto;
+	font-size: 0.875rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.budget-mode-switch input {
+	appearance: none;
+	width: 2rem;
+	height: 1.125rem;
+	margin: 0;
+	padding: 2px;
+	border: 1px solid currentColor;
+	border-radius: var(--radius-pill);
+	background: var(--control);
+	color: var(--ink);
+	cursor: inherit;
+}
+
+.budget-mode-switch input::before {
+	content: "";
+	display: block;
+	width: 0.75rem;
+	height: 100%;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.budget-mode-switch input:checked {
+	background: var(--accent);
+	color: var(--surface);
+}
+
+.budget-mode-switch input:checked::before {
+	margin-inline-start: auto;
+}
+
 .notice-region > div {
 	display: flex;
 	align-items: center;
@@ -173,7 +216,8 @@ body {
 	border-bottom: 1px solid var(--border);
 }
 
-.data-card-header h2 {
+.data-card-header h2,
+.diagram-toolbar h2 {
 	margin: 0;
 	font-size: 1.125rem;
 	line-height: 1.5rem;

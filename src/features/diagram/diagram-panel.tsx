@@ -55,6 +55,7 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 	// SankeySvg. Safe as a style prop even though PreviewResizer writes
 	// --diagram-preview-height to the same element imperatively: Preact's
 	// style diff touches only the keys present in the vnode's style object.
+	const isBudgetMode = settings.mode === "budget";
 	const aspectRatio = aspectRatioOption(settings.aspectRatio);
 	const diagramStyle = {
 		"--diagram-aspect-ratio": `${aspectRatio.width} / ${aspectRatio.height}`,
@@ -101,8 +102,8 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 	return (
 		<section class="diagram-panel" aria-labelledby="diagram-heading">
 			<header class="diagram-toolbar">
-				<h2 id="diagram-heading" class="visually-hidden">
-					Diagram
+				<h2 id="diagram-heading" class={isBudgetMode ? undefined : "visually-hidden"}>
+					{isBudgetMode ? "Average Monthly Cash Flow" : "Diagram"}
 				</h2>
 				<div class="diagram-actions">
 					<button

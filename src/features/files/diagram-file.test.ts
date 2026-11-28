@@ -224,6 +224,7 @@ describe("parseImport repairs", () => {
 				{ source: "a", target: "b", value: 5 },
 			]);
 			expect(result.diagram.settings).toEqual({
+				mode: "flow",
 				palette: "balanced",
 				linkColor: "source",
 				alignment: "center",

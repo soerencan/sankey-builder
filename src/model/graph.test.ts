@@ -25,6 +25,7 @@ describe("defaultState", () => {
 		expect(state.nodes).toHaveLength(6);
 		expect(state.links).toHaveLength(5);
 		expect(state.settings).toEqual({
+			mode: "flow",
 			palette: "balanced",
 			linkColor: "target",
 			alignment: "left",

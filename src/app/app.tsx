@@ -1,3 +1,4 @@
+import { BudgetModeSwitch } from "../features/budget/budget-mode-switch";
 import type { DiagramPanelActions } from "../features/diagram/diagram-panel";
 import { DiagramPanel } from "../features/diagram/diagram-panel";
 import type { DataPanelActions } from "../features/editor/data-panel";
@@ -42,6 +43,10 @@ export function App({
 		<>
 			<header class="app-header">
 				<h1>Sankey Builder</h1>
+				<BudgetModeSwitch
+					mode={state.settings.mode}
+					onChange={(mode) => diagramActions.setDiagramSetting("mode", mode)}
+				/>
 				<ThemeControl theme={state.settings.theme} actions={themeActions} />
 			</header>
 
