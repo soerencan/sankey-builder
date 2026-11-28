@@ -1,7 +1,16 @@
 version: 2
+multi-ecosystem-groups:
+  playwright:
+    schedule:
+      interval: "weekly"
+    pull-request-branch-name:
+      separator: "-"
+
 updates:
   - package-ecosystem: "bun"
     directory: "/"
+    ignore:
+      - dependency-name: "@playwright/test"
     schedule:
       interval: "weekly"
     pull-request-branch-name:
@@ -18,9 +27,23 @@ updates:
       default-days: 14
   - package-ecosystem: "docker-compose"
     directory: "/"
+    ignore:
+      - dependency-name: "playwright"
     schedule:
       interval: "weekly"
     pull-request-branch-name:
       separator: "-"
+    cooldown:
+      default-days: 14
+  - package-ecosystem: "bun"
+    directory: "/"
+    multi-ecosystem-group: "playwright"
+    patterns: ["@playwright/test"]
+    cooldown:
+      default-days: 14
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    multi-ecosystem-group: "playwright"
+    patterns: ["playwright"]
     cooldown:
       default-days: 14
