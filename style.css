@@ -283,8 +283,8 @@ input[role="switch"]:checked::before {
 	overflow-wrap: anywhere;
 }
 
-.budget-split-total > span {
-	grid-column: 2;
+.budget-split-total > :only-child {
+	grid-column: 1 / -1;
 }
 
 .budget-split-total strong {
@@ -913,10 +913,6 @@ dialog[open] {
 }
 
 @media (min-width: 64rem) {
-	.diagram-views:has(.budget-split) {
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-	}
-
 	.budget-split-body {
 		flex: 1;
 		flex-direction: column;
@@ -945,7 +941,8 @@ dialog[open] {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 	}
 
-	.data-sections[data-budget-mode] {
+	.data-sections[data-budget-mode],
+	.diagram-views:has(.budget-split) {
 		grid-template-columns: minmax(0, 28fr) minmax(0, 72fr);
 	}
 

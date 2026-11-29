@@ -123,6 +123,7 @@ export function DiagramPanel({ diagram, settings, actions, signal, children }: D
 			</ChoiceDialog>
 
 			<div class="diagram-views" ref={previewRef}>
+				{children}
 				<section
 					class={isBudgetMode ? "cash-flow-view data-section" : "cash-flow-view"}
 					aria-labelledby={isBudgetMode ? "cash-flow-heading" : undefined}
@@ -134,7 +135,6 @@ export function DiagramPanel({ diagram, settings, actions, signal, children }: D
 						</div>
 					</div>
 				</section>
-				{children}
 			</div>
 			{/* biome-ignore lint/a11y/useSemanticElements: These controls resize the viewport, not a form field. */}
 			<div

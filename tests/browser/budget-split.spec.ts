@@ -30,8 +30,8 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 
 	await expect(monthlyAverage.getByRole("heading", { level: 2 })).toHaveText("Monthly Average");
 	await expect(monthlyAverage.getByRole("heading", { level: 3 })).toHaveText([
-		"Cash Flow",
 		"Budget Split",
+		"Cash Flow",
 	]);
 	const incomeTotal = legend.first();
 	await expect(incomeTotal.locator("strong")).toHaveCSS("font-weight", "600");
@@ -70,24 +70,31 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 		await expect(arc(category)).toHaveCSS("stroke", color);
 	}
 	await expect(arc("savings")).toHaveAttribute("stroke-dashoffset", "-0.75");
-	const canvas = page.locator(".sankey-canvas");
+	const cashFlow = monthlyAverage.getByRole("region", { name: "Cash Flow", exact: true });
+	const budgetItems = page.getByRole("region", { name: "Budget Items", exact: true });
 	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
 	for (const width of [1280, 1024, 1023, 768, 280]) {
 		await page.setViewportSize({ width, height: 900 });
-		const chart = await canvas.boundingBox();
+		const chart = await cashFlow.boundingBox();
 		const split = await panel.boundingBox();
-		if (!chart || !split) throw new Error("Missing shared preview");
-		if (width >= 1024) expect(split.x).toBeGreaterThanOrEqual(chart.x + chart.width - 1);
-		else expect(split.y).toBeGreaterThanOrEqual(chart.y + chart.height - 1);
+		const items = await budgetItems.boundingBox();
+		if (!chart || !split || !items) throw new Error("Missing budget section");
+		expect(split.x).toBe(items.x);
+		expect(split.width).toBe(items.width);
+		if (width >= 1024) expect(chart.x).toBe(split.x + split.width);
+		else expect(chart.y).toBeGreaterThanOrEqual(split.y + split.height - 1);
 		if (width >= 768) {
 			const controls = await handle.boundingBox();
-			expect(controls?.y).toBeGreaterThanOrEqual(split.y + split.height);
+			expect(controls?.y).toBeGreaterThanOrEqual(chart.y + chart.height);
 		} else await expect(handle).toBeHidden();
 		const positions = await legend
 			.locator("strong")
 			.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+		const legendLeft = await panel
+			.getByRole("list")
+			.evaluate((list) => list.getBoundingClientRect().left);
 		for (const [index, rect] of positions.entries()) {
-			expect(rect.left).toBe(positions[0].left);
+			expect(rect.left).toBe(index === positions.length - 1 ? legendLeft : positions[0].left);
 			if (index > 0) expect(rect.top).toBeGreaterThanOrEqual(positions[index - 1].bottom);
 		}
 		expect(positions.every((rect) => rect.left >= 0 && rect.right <= width)).toBe(true);
