@@ -27,8 +27,7 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	await amount(4).fill("540");
 	await category(5).selectOption("savings");
 
-	const incomeTotal = panel.locator("p.budget-split-total");
-	await expect(incomeTotal).toHaveText("Income 2000.00");
+	const incomeTotal = legend.first();
 	await expect(incomeTotal.locator("strong")).toHaveCSS("font-weight", "600");
 	await expect(incomeTotal).toHaveCSS("font-weight", "400");
 	await expect(incomeTotal.locator(".color-swatch")).toHaveCSS(
@@ -36,13 +35,32 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 		"rgb(175, 133, 223)",
 	);
 	await expect(legend).toHaveText([
+		"Income 2000.00",
 		"Needs 960.00 (48%)",
 		"Wants 540.00 (27%)",
 		"Savings 400.00 (20%)",
 		"Unallocated 100.00 (5%)",
 	]);
-	await expect(legend.locator("strong")).toHaveText(["Needs", "Wants", "Savings", "Unallocated"]);
+	await expect(legend.locator("strong")).toHaveText([
+		"Income",
+		"Needs",
+		"Wants",
+		"Savings",
+		"Unallocated",
+	]);
 	const bar = panel.locator(".budget-split-bar");
+	const unallocated = legend.filter({ hasText: "Unallocated" });
+	await expect(unallocated.getByRole("button")).toHaveCount(0);
+	await expect(unallocated.locator(".color-swatch")).toHaveCount(0);
+	const allocationBand = bar.locator(".budget-allocation-band");
+	const allocatedFraction = await allocationBand.evaluate((band) => {
+		const filledWidth = Array.from(band.children).reduce(
+			(width, fill) => width + fill.getBoundingClientRect().width,
+			0,
+		);
+		return filledWidth / band.getBoundingClientRect().width;
+	});
+	expect(allocatedFraction).toBeCloseTo(0.95, 3);
 	const incomeBar = bar.locator('[data-category="income"]');
 	await expect(incomeBar).toHaveCSS("background-color", "rgb(175, 133, 223)");
 	const incomeWidthFraction = () =>
@@ -61,13 +79,9 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 		const positions = await legend.evaluateAll((items) =>
 			items.map((item) => item.getBoundingClientRect().toJSON()),
 		);
-		const incomeLabel = await incomeTotal.boundingBox();
-		if (!incomeLabel) throw new Error("Missing income total");
-		expect(income.y - (incomeLabel.y + incomeLabel.height)).toBe(
-			positions[0].top - (allocation.y + allocation.height),
-		);
+		expect(positions[0].top).toBeGreaterThan(allocation.y + allocation.height);
 		expect(positions.every((rect) => rect.left >= 0 && rect.right <= width)).toBe(true);
-		expect(positions[3].top > positions[0].top).toBe(width === 280);
+		expect(positions.some((rect) => rect.top > positions[0].top)).toBe(width === 280);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 	}
 
@@ -77,6 +91,7 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	await expect(panel.locator(".budget-income-marker")).toBeVisible();
 	await amount(5).fill("752.01");
 	await expect(legend).toHaveText([
+		"Income 2000.00",
 		"Needs 960.00 (48%)",
 		"Wants 540.00 (27%)",
 		"Savings 752.01 (38%)",

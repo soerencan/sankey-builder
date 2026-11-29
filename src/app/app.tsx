@@ -9,7 +9,7 @@ import type { NodeEditorActions, NodeView } from "../features/editor/node-editor
 import { SwatchPickerProvider } from "../features/settings/swatch-picker";
 import type { ThemeControlActions } from "../features/settings/theme-control";
 import { ThemeControl } from "../features/settings/theme-control";
-import { type BudgetCategory, budgetColors } from "../model/budget";
+import { budgetColors, type LinkCategory } from "../model/budget";
 import type { Diagram, State } from "../model/graph";
 import type { Swatch } from "../model/swatches";
 import type { Notice, NoticeKind } from "../shared/notice";
@@ -20,7 +20,7 @@ export interface AppProps {
 	nodes: readonly NodeView[];
 	notices: Partial<Record<NoticeKind, Notice>>;
 	dismissIoNotice(): void;
-	onBudgetColorChange(category: BudgetCategory, color: Swatch): void;
+	onBudgetColorChange(category: LinkCategory, color: Swatch): void;
 	lastValidDiagram: Diagram | null;
 	themeActions: ThemeControlActions;
 	diagramActions: DiagramPanelActions;
