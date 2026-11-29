@@ -76,7 +76,7 @@ SortableJS uses a floating clone on all platforms (`forceFallback`). Playwright 
 
 ## Link-value input across browsers
 
-The editor accepts either a period or comma as the decimal separator. In Budget Mode it uses the selected currency’s decimal places. In Flow mode it allows four. It intercepts `beforeinput` to block extra typed digits and truncate pasted or dropped decimals. When an event does not expose its text through `data`, or composition input bypasses that interception, validation must still keep the invalid draft out of saved state and diagram geometry. Test native editing events, not only scripted input dispatches.
+The editor accepts either a period or comma as the decimal separator. In Budget Mode it uses the selected currency’s decimal places. In Flow mode it allows four. It ignores characters other than digits and decimal separators, blocks extra typed decimal places, and truncates over-precise pasted or dropped decimals. When an event does not expose its text through `data`, or composition input bypasses that interception, validation must still keep the invalid draft out of saved state and diagram geometry. Test native editing events, not only scripted input dispatches.
 
 - [ ] In Chrome, Safari, and Firefox, paste `1.23456789` into an empty value field. Record whether it truncates to `1.2345` or shows an inline error. Repeat with JPY, EUR, and KWD and confirm the caps are zero, two, and three digits for either separator. Truncated input updates the diagram; an invalid draft leaves the last committed value unchanged.
 - [ ] Drop the same text into a value field. Check truncation or inline validation according to the browser's event behavior.

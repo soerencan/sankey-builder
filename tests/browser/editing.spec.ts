@@ -194,10 +194,15 @@ test.describe("currency amount editing", () => {
 			await amount.blur();
 			await expect(amount).toHaveValue(/^9\.876,54\s€$/);
 		}
-		await amount.fill("wrong");
+		await amount.focus();
+		await amount.press("ControlOrMeta+a");
+		await amount.pressSequentially("asdf");
+		await expect(amount).toHaveValue("9876,54");
+		await expect(amount).not.toHaveAttribute("aria-invalid", "true");
+		await amount.fill("0");
 		await amount.press("Enter");
 		await expect(amount).toBeFocused();
-		await expect(amount).toHaveValue("wrong");
+		await expect(amount).toHaveValue("0");
 		await expect(amount).toHaveAttribute("aria-invalid", "true");
 		await amount.blur();
 		await expect(amount).toHaveValue(/^9\.876,54\s€$/);

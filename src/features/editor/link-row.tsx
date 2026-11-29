@@ -22,6 +22,10 @@ const editDecimalSeparator =
 		? ","
 		: ".";
 
+function stripUnsupportedCharacters(text: string): string {
+	return text.replace(/[^0-9.,]/g, "");
+}
+
 function linkValueErrorId(id: string): string {
 	return `link-value-error-${id}`;
 }
@@ -129,33 +133,49 @@ export function LinkRow({
 	}
 
 	function handleInput(event: TargetedEvent<HTMLInputElement>): void {
-		commitDraft(event.currentTarget.value);
+		const field = event.currentTarget;
+		const text = stripUnsupportedCharacters(field.value);
+		// Some keyboards and autofill paths don't expose the inserted text in beforeinput.
+		if (text !== field.value) {
+			const caret = stripUnsupportedCharacters(
+				field.value.slice(0, field.selectionStart ?? field.value.length),
+			).length;
+			field.value = text || valueText;
+			field.setSelectionRange(caret, caret);
+			if (!text || text === valueText) return;
+		}
+		commitDraft(text);
 	}
 
-	// The precision cap is enforced maxlength-style, at the keystroke, instead
-	// of through the aria-invalid path every other invalid input takes.
 	function handleBeforeInput(event: TargetedInputEvent<HTMLInputElement>): void {
 		const target = event.currentTarget;
 		const inserted = event.data ?? event.dataTransfer?.getData("text/plain");
-		if (!inserted) return;
+		if (!inserted || !event.cancelable) return;
 
+		const digitsAndSeparators = stripUnsupportedCharacters(inserted);
+		if (!digitsAndSeparators) {
+			event.preventDefault();
+			return;
+		}
 		const start = target.selectionStart ?? target.value.length;
 		const end = target.selectionEnd ?? target.value.length;
-		const prospective = target.value.slice(0, start) + inserted + target.value.slice(end);
-		if (!exceedsFractionDigits(prospective, maxFractionDigits)) return;
-
-		if (event.inputType === "insertText") {
+		const prospective =
+			target.value.slice(0, start) + digitsAndSeparators + target.value.slice(end);
+		const overPrecision = exceedsFractionDigits(prospective, maxFractionDigits);
+		if (overPrecision && event.inputType === "insertText") {
 			event.preventDefault();
-		} else if (event.inputType === "insertFromPaste" || event.inputType === "insertFromDrop") {
-			event.preventDefault();
-			const trimmed = truncateFractionDigits(prospective, maxFractionDigits);
-			// Written to the DOM directly: going through draft state would leave
-			// the field showing the untruncated text until Preact's next render.
-			target.value = trimmed;
-			const caret = Math.min(start + inserted.length, trimmed.length);
-			target.setSelectionRange(caret, caret);
-			commitDraft(trimmed);
+			return;
 		}
+		const clipPaste =
+			overPrecision &&
+			(event.inputType === "insertFromPaste" || event.inputType === "insertFromDrop");
+		if (digitsAndSeparators === inserted && !clipPaste) return;
+
+		event.preventDefault();
+		target.value = clipPaste ? truncateFractionDigits(prospective, maxFractionDigits) : prospective;
+		const caret = Math.min(start + digitsAndSeparators.length, target.value.length);
+		target.setSelectionRange(caret, caret);
+		commitDraft(target.value);
 	}
 
 	function restoreInvalidDraft(event: TargetedEvent<HTMLInputElement>): void {

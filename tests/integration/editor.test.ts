@@ -50,7 +50,7 @@ describe("node & link editing", () => {
 		expect(document.contains(valueInput)).toBe(true);
 		expect(getStoredState().links[0].value).toBe(1600);
 
-		valueInput.value = "abc";
+		valueInput.value = "0";
 		fireInput(valueInput);
 		// Draft state renders on the next microtask, unlike a committed action.
 		await tick();
@@ -101,7 +101,7 @@ describe("node & link editing", () => {
 
 		expect(errorEl.textContent).toBe("");
 
-		valueInput.value = "abc";
+		valueInput.value = "0";
 		fireInput(valueInput);
 		await tick();
 
@@ -109,7 +109,7 @@ describe("node & link editing", () => {
 		expect(errorEl.textContent).toBe("Enter a plain number greater than 0.");
 
 		// The message clears only once the value becomes valid or blank.
-		valueInput.value = "abcd";
+		valueInput.value = "0.0";
 		fireInput(valueInput);
 		await tick();
 
@@ -140,6 +140,21 @@ describe("node & link editing", () => {
 		expect(errorEl.textContent).toBe("");
 	});
 
+	it("filters unsupported characters when the browser bypasses beforeinput", () => {
+		mountApp();
+		const field = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");
+		field.value = "asdf";
+		fireInput(field);
+		expect(field.value).toBe("1600");
+		expect(field.hasAttribute("aria-invalid")).toBe(false);
+		field.value = "12a,3x4";
+		field.setSelectionRange(5, 5);
+		fireInput(field);
+		expect(field.value).toBe("12,34");
+		expect(field.selectionStart).toBe(4);
+		expect(getStoredState().links[0].value).toBe(12.34);
+	});
+
 	it("pins the exact error message for other ambiguous link-value inputs", async () => {
 		mountApp();
 
@@ -150,7 +165,7 @@ describe("node & link editing", () => {
 		if (!errorEl) throw new Error("unreachable");
 
 		// Format wins over above-maximum.
-		valueInput.value = "1e20";
+		valueInput.value = "1000000000000001..0";
 		fireInput(valueInput);
 		await tick();
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
@@ -170,7 +185,7 @@ describe("node & link editing", () => {
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
 		expect(errorEl.textContent).toBe("Enter a number with up to 4 decimal places.");
 
-		valueInput.value = "   ";
+		valueInput.value = "";
 		fireInput(valueInput);
 		await tick();
 		expect(valueInput.hasAttribute("aria-invalid")).toBe(false);
@@ -241,14 +256,18 @@ describe("node & link editing", () => {
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
 		expect(getStoredState().links[0].value).toBe(12.3456);
 
-		// A garbage paste falls through to the input handler's highlight path.
-		valueInput.value = "";
-		valueInput.setSelectionRange(0, 0);
-		expect(beforeinput({ inputType: "insertFromPaste", data: "abc" }).defaultPrevented).toBe(false);
-		valueInput.value = "abc";
-		fireInput(valueInput);
-		await tick();
-		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
+		// Unsupported characters leave the selected amount intact.
+		valueInput.value = "12.3456";
+		valueInput.select();
+		expect(beforeinput({ inputType: "insertFromPaste", data: "abc" }).defaultPrevented).toBe(true);
+		expect(valueInput.value).toBe("12.3456");
+		expect([valueInput.selectionStart, valueInput.selectionEnd]).toEqual([0, 7]);
+
+		expect(
+			beforeinput({ inputType: "insertFromPaste", data: "EUR 3,14567" }).defaultPrevented,
+		).toBe(true);
+		expect(valueInput.value).toBe("3,1456");
+		expect(getStoredState().links[0].value).toBe(3.1456);
 	});
 
 	it("invalid committed state (link-endpoint cycle) persists to storage while the diagram keeps the last valid SVG, then redraws once the cycle is fixed", () => {
@@ -323,7 +342,7 @@ describe("node & link editing", () => {
 		expect(errorEl).not.toBeNull();
 		if (!errorEl) throw new Error("unreachable");
 
-		valueInput.value = "abc";
+		valueInput.value = "0";
 		fireInput(valueInput);
 		await tick();
 
@@ -338,7 +357,7 @@ describe("node & link editing", () => {
 		// Identity, not attribute equality: a rebuilt row would carry the same
 		// defaults on a detached node and pass while the draft was lost.
 		expect(byRole<HTMLInputElement>(document, "textbox", "Value for link 1")).toBe(valueInput);
-		expect(valueInput.value).toBe("abc");
+		expect(valueInput.value).toBe("0");
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
 		expect(errorEl.textContent).toBe("Enter a plain number greater than 0.");
 
@@ -378,7 +397,7 @@ describe("node & link editing", () => {
 		const errorBefore = document.getElementById("error")?.textContent;
 		const noticeBefore = document.getElementById("io-notice")?.textContent;
 
-		valueInput.value = "abc";
+		valueInput.value = "0";
 		fireInput(valueInput);
 		await tick();
 
@@ -408,7 +427,7 @@ describe("node & link editing", () => {
 		// index shifts. Rows keyed by index would hand it the deleted row's
 		// state.
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 3");
-		valueInput.value = "abc";
+		valueInput.value = "0";
 		fireInput(valueInput);
 		await tick();
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
@@ -419,7 +438,7 @@ describe("node & link editing", () => {
 		expect(document.querySelectorAll("#link-editor .link-row")).toHaveLength(4);
 		const survivingValueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 2");
 		expect(survivingValueInput).toBe(valueInput);
-		expect(survivingValueInput.value).toBe("abc");
+		expect(survivingValueInput.value).toBe("0");
 		expect(survivingValueInput.getAttribute("aria-invalid")).toBe("true");
 		const describedbyId = survivingValueInput.getAttribute("aria-describedby");
 		const errorEl = describedbyId ? document.getElementById(describedbyId) : null;

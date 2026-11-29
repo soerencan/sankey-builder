@@ -51,7 +51,7 @@ for (const width of [390, 1280]) {
 			await expect(page.locator("#io-notice")).toContainText("doesn't look like a diagram export");
 			await expect(page.getByRole("button", { name: "Dismiss", exact: true })).toBeVisible();
 			const value = page.getByRole("textbox", { name: "Value for link 1", exact: true });
-			await value.fill("abc");
+			await value.fill("0");
 			await expect(value).toHaveAttribute("aria-invalid", "true");
 			await expect(
 				page.getByText("Enter a plain number greater than 0.", { exact: true }),

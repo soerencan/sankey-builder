@@ -150,7 +150,7 @@ describe("import & export", () => {
 
 		// An invalid draft never commits, so it must not clear the notice.
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");
-		valueInput.value = "abc";
+		valueInput.value = "0";
 		fireInput(valueInput);
 		expect(notice()).toBe(repairMessage);
 
@@ -169,7 +169,7 @@ describe("import & export", () => {
 		mountApp();
 
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");
-		valueInput.value = "abc";
+		valueInput.value = "0";
 		fireInput(valueInput);
 		await tick();
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");

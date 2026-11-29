@@ -148,7 +148,7 @@ describe("NoticeRegion: consolidated notice slots", () => {
 		mountApp();
 
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");
-		valueInput.value = "abc";
+		valueInput.value = "0";
 		fireInput(valueInput);
 		await tick();
 
