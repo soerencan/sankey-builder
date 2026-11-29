@@ -56,7 +56,11 @@ export function SettingsControl({
 			>
 				<Icon id="icon-settings" />
 			</button>
-			<ChoiceDialog id="settings-dialog" heading="Settings" handle={dialog}>
+			<ChoiceDialog
+				id="settings-dialog"
+				heading={isBudgetMode ? "Settings" : "Diagram Settings"}
+				handle={dialog}
+			>
 				{isBudgetMode && (
 					<>
 						<h4 class="settings-section-heading">Budget</h4>
