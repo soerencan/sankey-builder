@@ -40,12 +40,14 @@ function BudgetRings({
 	const strokeWidth = 9;
 	const ringTotal = Math.max(allocated, totals.income);
 	const incomeFraction = totals.income / ringTotal;
-	let precedingAmount = 0;
-	const allocationArcs = allocationCategories.map((category) => {
-		const start = precedingAmount / ringTotal;
-		precedingAmount += totals[category];
-		return { category, start, share: totals[category] / ringTotal };
-	});
+	let allocatedSoFar = 0;
+	const allocationArcs = allocationCategories
+		.filter((category) => totals[category] > 0)
+		.map((category) => {
+			allocatedSoFar += totals[category];
+			return { category, end: allocatedSoFar / ringTotal };
+		})
+		.reverse();
 
 	return (
 		<div class="budget-ring-frame">
@@ -60,28 +62,17 @@ function BudgetRings({
 						stroke={colors.income}
 						stroke-dasharray={overIncome ? `${incomeFraction} 1` : undefined}
 					/>
-					{allocationArcs.map(({ category, share, start }) => (
+					{/* Paint cumulative arcs back to front so neighboring colors meet on a solid stroke. */}
+					{allocationArcs.map(({ category, end }, index) => (
 						<circle
 							key={category}
 							r={allocationRadius}
 							pathLength="1"
 							data-category={category}
 							stroke={colors[category]}
-							stroke-dasharray={`${share} 1`}
-							stroke-dashoffset={-start}
+							stroke-dasharray={index === 0 && totals.unallocated === 0 ? undefined : `${end} 1`}
 						/>
 					))}
-					{overIncome && (
-						<line
-							class="budget-income-marker"
-							x1={allocationRadius - strokeWidth / 2}
-							x2={incomeRadius + strokeWidth / 2}
-							transform={`rotate(${incomeFraction * 360})`}
-							stroke="var(--danger)"
-							stroke-width="3"
-							vector-effect="non-scaling-stroke"
-						/>
-					)}
 				</g>
 			</svg>
 		</div>

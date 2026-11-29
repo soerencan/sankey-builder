@@ -61,15 +61,14 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 	await expect(unallocated.locator(".color-swatch")).toHaveCount(0);
 	await expect(arc("income")).toHaveCSS("stroke", "rgb(88, 178, 163)");
 	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
-	for (const [category, share, color] of [
+	for (const [category, end, color] of [
 		["needs", 0.48, "rgb(82, 139, 237)"],
-		["wants", 0.27, "rgb(175, 133, 223)"],
-		["savings", 0.2, "rgb(220, 178, 79)"],
+		["wants", 0.75, "rgb(175, 133, 223)"],
+		["savings", 0.95, "rgb(220, 178, 79)"],
 	] as const) {
-		await expect(arc(category)).toHaveAttribute("stroke-dasharray", `${share} 1`);
+		await expect(arc(category)).toHaveAttribute("stroke-dasharray", `${end} 1`);
 		await expect(arc(category)).toHaveCSS("stroke", color);
 	}
-	await expect(arc("savings")).toHaveAttribute("stroke-dashoffset", "-0.75");
 	const cashFlow = monthlyAverage.getByRole("region", { name: "Cash Flow", exact: true });
 	const budgetItems = page.getByRole("region", { name: "Budget Items", exact: true });
 	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
@@ -112,10 +111,12 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 	await expect.poll(async () => (await rings.boundingBox())?.width ?? 0).toBeGreaterThan(diameter);
 
 	await amount(5).fill("500");
+	await expect(arc("savings")).toHaveCSS("stroke-dasharray", "none");
 	await expect(panel.locator('[data-category="unallocated"]')).toHaveCount(0);
 	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
 	await amount(5).fill("504");
-	await expect(panel.locator(".budget-income-marker")).toBeVisible();
+	await expect(arc("savings")).toHaveCSS("stroke-dasharray", "none");
+	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${2000 / 2004} 1`);
 	await amount(5).fill("752.01");
 	await expect(legend).toHaveText([
 		"Income 2,000.00",
@@ -126,10 +127,7 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 	await expect(panel.getByText(/over income/i)).toHaveCount(0);
 	const incomeShare = 2000 / (960 + 540 + 752.01);
 	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${incomeShare} 1`);
-	await expect(rings.locator(".budget-income-marker")).toHaveAttribute(
-		"transform",
-		`rotate(${incomeShare * 360})`,
-	);
+	await expect(rings.locator("line")).toHaveCount(0);
 	await amount(5).fill("499.99");
 	await expect(legend.last()).toHaveText("Unallocated 0.01 (<1%)");
 	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
