@@ -108,6 +108,10 @@ for (const kind of ["node", "link"]) {
 		const originalNames = await handles.evaluateAll((elements) =>
 			elements.map((element) => element.getAttribute("aria-label")),
 		);
+		// Tagging income inserts the budget split above the editor. Both drag coordinates
+		// must be measured after scrolling the destination into view.
+		await handles.nth(0).scrollIntoViewIfNeeded();
+		await handles.nth(1).scrollIntoViewIfNeeded();
 		const first = await handles.nth(0).boundingBox();
 		const second = await handles.nth(1).boundingBox();
 		if (!first || !second) throw new Error("Reorder handles have no layout");
