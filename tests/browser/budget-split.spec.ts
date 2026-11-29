@@ -32,7 +32,7 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	await expect(incomeTotal).toHaveCSS("font-weight", "400");
 	await expect(incomeTotal.locator(".color-swatch")).toHaveCSS(
 		"background-color",
-		"rgb(175, 133, 223)",
+		"rgb(88, 178, 163)",
 	);
 	await expect(legend).toHaveText([
 		"Income 2000.00",
@@ -62,7 +62,14 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	});
 	expect(allocatedFraction).toBeCloseTo(0.95, 3);
 	const incomeBar = bar.locator('[data-category="income"]');
-	await expect(incomeBar).toHaveCSS("background-color", "rgb(175, 133, 223)");
+	for (const [category, color] of Object.entries({
+		income: "rgb(88, 178, 163)",
+		needs: "rgb(82, 139, 237)",
+		wants: "rgb(175, 133, 223)",
+		savings: "rgb(220, 178, 79)",
+	})) {
+		await expect(bar.locator(`[data-category="${category}"]`)).toHaveCSS("background-color", color);
+	}
 	const incomeWidthFraction = () =>
 		incomeBar.evaluate((fill) => {
 			const track = fill.parentElement;
@@ -132,14 +139,14 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	const diagram = page.getByRole("img", { name: "Sankey diagram" });
 	const fills = diagram.locator("rect");
 	const strokes = diagram.locator("path");
-	const income = "rgb(175, 133, 223)";
+	const income = "rgb(88, 178, 163)";
 	const neutral = "rgb(150, 153, 158)";
 	await expect(strokes.nth(0)).toHaveCSS("stroke", income);
 	await expect(fills.nth(0)).toHaveCSS("fill", income);
 	await expect(page.locator(".node-row .color-swatch")).toHaveCount(0);
 	await expect(category(2).locator("option").last()).toHaveText("Transfer");
 	await expect(category(2).locator("option:checked")).toHaveText("Transfer");
-	await expect(category(1)).toHaveCSS("background-image", /radial-gradient.*175, 133, 223/);
+	await expect(category(1)).toHaveCSS("background-image", /radial-gradient.*88, 178, 163/);
 	const transferStyle = await category(2).evaluate((select) => {
 		const { color, backgroundImage } = getComputedStyle(select);
 		return { color, backgroundImage };
@@ -156,7 +163,7 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	// Budget already has mixed flows. Making it an income source takes precedence.
 	await category(4).selectOption("income");
 	await expect(fills.nth(2)).toHaveCSS("fill", income);
-	await expect(category(4)).toHaveCSS("background-image", /radial-gradient.*175, 133, 223/);
+	await expect(category(4)).toHaveCSS("background-image", /radial-gradient.*88, 178, 163/);
 	await expect(strokes.nth(2)).toHaveCSS("stroke", "rgb(82, 139, 237)");
 	await category(4).selectOption({ label: "Transfer" });
 	await expect(category(4)).toHaveValue("");

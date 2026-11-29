@@ -1,4 +1,4 @@
-import type { Swatch } from "./swatches";
+import { COLOR_FAMILIES, type Swatch } from "./swatches";
 
 export const LINK_FREQUENCIES = {
 	monthly: { label: "Monthly", months: 1 },
@@ -34,11 +34,11 @@ export type BudgetCategory = LinkCategory | "unallocated";
 export type BudgetColors = Record<BudgetCategory, Swatch>;
 
 export const DEFAULT_BUDGET_COLORS: BudgetColors = {
-	income: "#af85df",
-	needs: "#528bed",
-	wants: "#f39b50",
-	savings: "#65b982",
-	unallocated: "#96999e",
+	income: COLOR_FAMILIES.Teal[1],
+	needs: COLOR_FAMILIES.Blue[1],
+	wants: COLOR_FAMILIES.Violet[1],
+	savings: COLOR_FAMILIES.Gold[1],
+	unallocated: COLOR_FAMILIES.Gray[1],
 };
 
 export function budgetColors(overrides?: Partial<BudgetColors>): BudgetColors {
