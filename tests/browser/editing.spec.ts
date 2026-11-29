@@ -128,3 +128,46 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 		);
 	}
 });
+
+test.describe("currency amount editing", () => {
+	test.use({ locale: "de-DE" });
+
+	test("preserves existing precision and edits currency amounts with either decimal separator", async ({
+		page,
+	}) => {
+		await page.goto("./");
+		const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+		const mode = page.getByRole("switch", { name: "Budget Mode" });
+		await amount.fill("1234,5678");
+		await mode.check();
+		await page.getByRole("button", { name: "Settings", exact: true }).click();
+		await page.getByRole("combobox", { name: "Currency" }).selectOption("EUR");
+		await page.keyboard.press("Escape");
+		await expect(amount).toHaveValue(/^1\.234,57\s€$/);
+		await amount.focus();
+		await expect(amount).toHaveValue("1234,5678");
+		await amount.blur();
+		await page.reload();
+		await amount.focus();
+		await expect(amount).toHaveValue("1234,5678");
+		for (const separator of [".", ","]) {
+			await amount.fill("");
+			await amount.pressSequentially(`9876${separator}543`);
+			await expect(amount).toHaveValue(`9876${separator}54`);
+			await amount.blur();
+			await expect(amount).toHaveValue(/^9\.876,54\s€$/);
+		}
+		await amount.fill("wrong");
+		await amount.press("Enter");
+		await expect(amount).toBeFocused();
+		await expect(amount).toHaveValue("wrong");
+		await expect(amount).toHaveAttribute("aria-invalid", "true");
+		await amount.blur();
+		await expect(amount).toHaveValue(/^9\.876,54\s€$/);
+		await mode.uncheck();
+		await expect(amount).toHaveValue("9876.54");
+		await amount.fill("12,3456");
+		await page.reload();
+		await expect(amount).toHaveValue("12.3456");
+	});
+});

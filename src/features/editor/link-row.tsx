@@ -1,12 +1,15 @@
 import type { Ref, TargetedEvent, TargetedInputEvent } from "preact";
 import { useState } from "preact/hooks";
 import type { Link } from "../../model/graph";
+import type { Settings } from "../../model/settings";
 import { MAX_LINK_VALUE } from "../../model/validation";
 import { Icon } from "../../shared/icon";
+import { getBudgetAmountFormatter } from "../budget/amount-format";
 import { CategorySelect } from "../budget/category-select";
 import { FrequencySelect } from "../budget/frequency-select";
 import type { LinkEditorActions } from "./link-editor";
 import {
+	DEFAULT_MAX_FRACTION_DIGITS,
 	exceedsFractionDigits,
 	type LinkValueInvalidReason,
 	parseLinkValue,
@@ -14,14 +17,19 @@ import {
 } from "./link-value";
 import type { NodeView } from "./node-editor";
 
+const editDecimalSeparator =
+	new Intl.NumberFormat().formatToParts(1.1).find((part) => part.type === "decimal")?.value === ","
+		? ","
+		: ".";
+
 function linkValueErrorId(id: string): string {
 	return `link-value-error-${id}`;
 }
 
-function linkValueErrorMessage(reason: LinkValueInvalidReason): string {
+function linkValueErrorMessage(reason: LinkValueInvalidReason, maxFractionDigits: number): string {
 	switch (reason) {
 		case "precision":
-			return "Enter a number with up to 4 decimal places.";
+			return `Enter a number with up to ${maxFractionDigits} decimal places.`;
 		case "above-maximum":
 			return `Enter a number no greater than ${MAX_LINK_VALUE}.`;
 		case "format":
@@ -71,12 +79,13 @@ function renderLinkOptions(
 
 interface LinkValueDraft {
 	readonly text: string;
-	readonly invalid: boolean;
+	readonly currency: Settings["currency"];
 	readonly message: string;
 }
 
 export interface LinkRowProps {
 	categoryColor?: string;
+	currency: Settings["currency"];
 	isBudgetMode: boolean;
 	sourceRef?: Ref<HTMLSelectElement>;
 	link: Readonly<Link>;
@@ -93,6 +102,7 @@ export interface LinkRowProps {
  */
 export function LinkRow({
 	categoryColor,
+	currency,
 	isBudgetMode,
 	link,
 	index,
@@ -100,59 +110,56 @@ export function LinkRow({
 	actions,
 	sourceRef,
 }: LinkRowProps) {
-	const [draft, setDraft] = useState<LinkValueDraft>(() => ({
-		text: String(link.value),
-		invalid: false,
-		message: "",
-	}));
+	const [draft, setDraft] = useState<LinkValueDraft | null>(null);
+	const activeDraft = draft?.currency === currency ? draft : null;
+	const hasCurrency = currency !== "none";
+	const maxFractionDigits = hasCurrency ? 2 : DEFAULT_MAX_FRACTION_DIGITS;
+	const valueText =
+		activeDraft?.text ??
+		(hasCurrency ? getBudgetAmountFormatter(currency).format(link.value) : String(link.value));
 
 	function commitDraft(text: string): void {
-		const parsed = parseLinkValue(text);
-		if (parsed.kind === "valid") {
-			setDraft({ text, invalid: false, message: "" });
-			actions.updateLink(link.id, { value: parsed.value });
-		} else if (parsed.kind === "empty") {
-			// Mid-edit blank: leave state untouched rather than writing NaN.
-			setDraft({ text, invalid: false, message: "" });
-		} else {
-			setDraft({ text, invalid: true, message: linkValueErrorMessage(parsed.reason) });
-		}
+		const parsed = parseLinkValue(text, maxFractionDigits);
+		const message =
+			parsed.kind === "invalid" ? linkValueErrorMessage(parsed.reason, maxFractionDigits) : "";
+		setDraft({ text, currency, message });
+		if (parsed.kind === "valid") actions.updateLink(link.id, { value: parsed.value });
 	}
 
 	function handleInput(event: TargetedEvent<HTMLInputElement>): void {
 		commitDraft(event.currentTarget.value);
 	}
 
-	// The 4-decimal cap is enforced maxlength-style, at the keystroke, instead
+	// The precision cap is enforced maxlength-style, at the keystroke, instead
 	// of through the aria-invalid path every other invalid input takes.
 	function handleBeforeInput(event: TargetedInputEvent<HTMLInputElement>): void {
 		const target = event.currentTarget;
-		// Deletions carry no data and can only shrink the fractional part.
-		if (event.data == null) return;
+		const inserted = event.data ?? event.dataTransfer?.getData("text/plain");
+		if (!inserted) return;
 
 		const start = target.selectionStart ?? target.value.length;
 		const end = target.selectionEnd ?? target.value.length;
-		const prospective = target.value.slice(0, start) + event.data + target.value.slice(end);
-		if (!exceedsFractionDigits(prospective)) return;
+		const prospective = target.value.slice(0, start) + inserted + target.value.slice(end);
+		if (!exceedsFractionDigits(prospective, maxFractionDigits)) return;
 
 		if (event.inputType === "insertText") {
 			event.preventDefault();
 		} else if (event.inputType === "insertFromPaste" || event.inputType === "insertFromDrop") {
 			event.preventDefault();
-			const trimmed = truncateFractionDigits(prospective);
+			const trimmed = truncateFractionDigits(prospective, maxFractionDigits);
 			// Written to the DOM directly: going through draft state would leave
 			// the field showing the untruncated text until Preact's next render.
 			target.value = trimmed;
-			const caret = Math.min(start + event.data.length, trimmed.length);
+			const caret = Math.min(start + inserted.length, trimmed.length);
 			target.setSelectionRange(caret, caret);
 			commitDraft(trimmed);
 		}
 	}
 
-	function handleChange(event: TargetedEvent<HTMLInputElement>): void {
-		const parsed = parseLinkValue(event.currentTarget.value);
+	function restoreInvalidDraft(event: TargetedEvent<HTMLInputElement>): void {
+		const parsed = parseLinkValue(event.currentTarget.value, maxFractionDigits);
 		if (parsed.kind === "valid") return;
-		setDraft({ text: String(link.value), invalid: false, message: "" });
+		setDraft(null);
 	}
 
 	return (
@@ -194,14 +201,27 @@ export function LinkRow({
 				class="link-value"
 				aria-label={`Value for link ${index + 1}`}
 				aria-describedby={linkValueErrorId(link.id)}
-				aria-invalid={draft.invalid ? "true" : undefined}
-				value={draft.text}
+				aria-invalid={activeDraft?.message ? "true" : undefined}
+				value={valueText}
 				// Mirrored as an attribute so Sortable's cloneNode drag ghost is
 				// not a blank field.
-				ref={(el) => el?.setAttribute("value", draft.text)}
+				ref={(el) => el?.setAttribute("value", valueText)}
+				data-currency={hasCurrency || undefined}
+				onFocus={(event) => {
+					if (!hasCurrency) return;
+					// Edit the stored amount, including any precision from before currency was enabled.
+					const text = String(link.value).replace(".", editDecimalSeparator);
+					event.currentTarget.value = text;
+					event.currentTarget.select();
+					setDraft({ text, currency, message: "" });
+				}}
+				onBlur={() => {
+					if (hasCurrency) setDraft(null);
+				}}
 				onInput={handleInput}
 				onBeforeInput={handleBeforeInput}
-				onChange={handleChange}
+				// Enter can fire change while focused. Restore currency formatting only on blur.
+				onChange={hasCurrency ? undefined : restoreInvalidDraft}
 			/>
 			{isBudgetMode && (
 				<>
@@ -233,7 +253,7 @@ export function LinkRow({
 				error shows. Always present so aria-describedby has a stable target.
 			*/}
 			<span class="field-error" id={linkValueErrorId(link.id)}>
-				{draft.message}
+				{activeDraft?.message}
 			</span>
 		</div>
 	);

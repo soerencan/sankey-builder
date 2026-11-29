@@ -23,7 +23,8 @@ describe("parseLinkValue", () => {
 		["more than 4 fractional digits", "0.12345", { kind: "invalid", reason: "precision" }],
 		// Precision wins over non-positive.
 		["all-zero decimal with excess precision", "0.00000", { kind: "invalid", reason: "precision" }],
-		["thousands separator", "1,000", { kind: "invalid", reason: "format" }],
+		["decimal comma", "1,025", { kind: "valid", value: 1.025 }],
+		["mixed separators", "1,000.50", { kind: "invalid", reason: "format" }],
 		["inner whitespace", "1 0", { kind: "invalid", reason: "format" }],
 		["non-numeric text", "abc", { kind: "invalid", reason: "format" }],
 		["bare dot", ".", { kind: "invalid", reason: "format" }],
@@ -57,5 +58,16 @@ describe("truncateFractionDigits", () => {
 		["100", "100"],
 	])("truncates %j to %j", (input, expected) => {
 		expect(truncateFractionDigits(input)).toBe(expected);
+	});
+});
+
+describe.each([".", ","])("currency precision with %s as the decimal separator", (separator) => {
+	it("applies the same two-digit cap to parsing, typing, and paste", () => {
+		const valid = `12${separator}34`;
+		const overPrecise = `${valid}56`;
+		expect(parseLinkValue(valid, 2)).toEqual({ kind: "valid", value: 12.34 });
+		expect(parseLinkValue(overPrecise, 2)).toEqual({ kind: "invalid", reason: "precision" });
+		expect(exceedsFractionDigits(overPrecise, 2)).toBe(true);
+		expect(truncateFractionDigits(overPrecise, 2)).toBe(valid);
 	});
 });

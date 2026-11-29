@@ -117,7 +117,7 @@ test.describe("localized amounts", () => {
 		await page.keyboard.press("Escape");
 		await expect(income).toHaveText("Income 1.600,00 €");
 		await expect(page.getByRole("textbox", { name: "Value for link 1", exact: true })).toHaveValue(
-			"1600",
+			/1\.600,00\s€/,
 		);
 		await mode.uncheck();
 		await page.reload();
