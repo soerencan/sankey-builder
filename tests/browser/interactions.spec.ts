@@ -58,6 +58,25 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 	}
 });
 
+test("closing Theme preserves focus moved to Appearance before the close event", async ({
+	page,
+}) => {
+	await page.goto("./");
+	const appearance = page.getByRole("button", { name: "Appearance", exact: true });
+	await page.getByRole("button", { name: "Theme: System" }).click();
+	await appearance.evaluate(async (nextTrigger) => {
+		const dialog = document.querySelector("dialog[open]");
+		if (!(dialog instanceof HTMLDialogElement)) throw new Error("Theme dialog is missing");
+		const closed = new Promise<void>((resolve) =>
+			dialog.addEventListener("close", () => resolve(), { once: true }),
+		);
+		dialog.close();
+		nextTrigger.focus();
+		await closed;
+	});
+	await expect(appearance).toBeFocused();
+});
+
 test("palette Tab commits and advances focus in both directions", async ({ page, browserName }) => {
 	const tab = process.platform === "darwin" && browserName === "webkit" ? "Alt+Tab" : "Tab";
 	await page.goto("./");
