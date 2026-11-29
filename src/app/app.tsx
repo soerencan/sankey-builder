@@ -1,4 +1,5 @@
 import { BudgetModeSwitch } from "../features/budget/budget-mode-switch";
+import { BudgetSplitPanel } from "../features/budget/budget-split-panel";
 import type { DiagramPanelActions } from "../features/diagram/diagram-panel";
 import { DiagramPanel } from "../features/diagram/diagram-panel";
 import type { DataPanelActions } from "../features/editor/data-panel";
@@ -59,6 +60,10 @@ export function App({
 					actions={diagramActions}
 					signal={signal}
 				/>
+
+				{state.settings.mode === "budget" && lastValidDiagram && (
+					<BudgetSplitPanel links={lastValidDiagram.links} />
+				)}
 
 				<section id="data-panel" class="data-card" aria-labelledby="data-heading">
 					<DataPanel

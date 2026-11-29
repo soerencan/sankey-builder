@@ -228,6 +228,78 @@ body {
 	font-weight: 600;
 }
 
+.budget-split-body {
+	display: grid;
+	gap: 1rem;
+	padding: 1rem;
+}
+
+.budget-split [data-category="needs"] {
+	--category-color: #528bed;
+}
+
+.budget-split [data-category="wants"] {
+	--category-color: #f39b50;
+}
+
+.budget-split [data-category="savings"] {
+	--category-color: #65b982;
+}
+
+.budget-split [data-category="unallocated"] {
+	--category-color: #96999e;
+}
+
+.budget-split-bar {
+	position: relative;
+	display: flex;
+	height: 1rem;
+	border-radius: var(--radius-sm);
+	overflow: hidden;
+}
+
+.budget-split-bar [data-category],
+.budget-split-legend li::before {
+	background: var(--category-color);
+}
+
+.budget-income-marker {
+	position: absolute;
+	inset-block: 0;
+	width: 2px;
+	background: var(--ink);
+	box-shadow: 0 0 0 1px var(--surface);
+	transform: translateX(-50%);
+}
+
+.budget-split-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.budget-split-legend li {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	white-space: nowrap;
+}
+
+.budget-split-legend li::before {
+	content: "";
+	width: 0.75rem;
+	height: 0.75rem;
+	border-radius: 50%;
+}
+
+.budget-over-income {
+	margin: 0;
+	font-weight: 600;
+}
+
 .data-section h2,
 .data-section h3 {
 	margin: 0;
