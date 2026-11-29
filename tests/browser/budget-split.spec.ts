@@ -57,7 +57,7 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	await expect(panel).toHaveCount(0);
 });
 
-test("switching modes keeps Budget item swatches and diagram colors in sync and restores Flow gradients", async ({
+test("switching modes shows cash-flow colors in the category dropdown and restores Flow gradients", async ({
 	page,
 }) => {
 	await page.goto("./");
@@ -77,12 +77,23 @@ test("switching modes keeps Budget item swatches and diagram colors in sync and 
 	const diagram = page.getByRole("img", { name: "Sankey diagram" });
 	const fills = diagram.locator("rect");
 	const strokes = diagram.locator("path");
-	const swatches = page.locator(".node-swatch");
 	const income = "rgb(175, 133, 223)";
 	const neutral = "rgb(150, 153, 158)";
 	await expect(strokes.nth(0)).toHaveCSS("stroke", income);
 	await expect(fills.nth(0)).toHaveCSS("fill", income);
-	await expect(swatches.nth(0)).toHaveCSS("background-color", income);
+	await expect(page.locator(".node-swatch")).toHaveCount(0);
+	await expect(category(2).locator("option").last()).toHaveText("Transfer");
+	await expect(category(2).locator("option:checked")).toHaveText("Transfer");
+	await expect(category(1)).toHaveCSS("background-image", /radial-gradient.*175, 133, 223/);
+	const transferStyle = await category(2).evaluate((select) => {
+		const { color, backgroundImage } = getComputedStyle(select);
+		return { color, backgroundImage };
+	});
+	expect(transferStyle.backgroundImage).toMatch(
+		/radial-gradient\([^,]+, (transparent|rgba\(0, 0, 0, 0\))/,
+	);
+	expect(transferStyle.backgroundImage.split("radial-gradient")[1]).toContain(transferStyle.color);
+	await expect(category(3)).toHaveCSS("background-image", /radial-gradient.*82, 139, 237/);
 	await expect(strokes.nth(1)).toHaveCSS("stroke", neutral);
 	await expect(fills.nth(2)).toHaveCSS("fill", neutral);
 	await expect(diagram.locator("linearGradient")).toHaveCount(0);
@@ -90,14 +101,19 @@ test("switching modes keeps Budget item swatches and diagram colors in sync and 
 	// Budget already has mixed flows. Making it an income source takes precedence.
 	await category(4).selectOption("income");
 	await expect(fills.nth(2)).toHaveCSS("fill", income);
-	await expect(swatches.nth(2)).toHaveCSS("background-color", income);
+	await expect(category(4)).toHaveCSS("background-image", /radial-gradient.*175, 133, 223/);
 	await expect(strokes.nth(2)).toHaveCSS("stroke", "rgb(82, 139, 237)");
+	await category(4).selectOption({ label: "Transfer" });
+	await expect(category(4)).toHaveValue("");
+	await expect(category(4)).toHaveCSS("background-image", transferStyle.backgroundImage);
+	await expect(strokes.nth(3)).toHaveCSS("stroke", neutral);
 
 	await appearance.click();
 	await expect(dialog.getByRole("combobox", { name: "Color saturation" })).toHaveCount(0);
 	await expect(linkColors).toHaveCount(0);
 	await dialog.getByRole("button", { name: "Close" }).click();
 	await mode.uncheck();
+	await expect(page.locator(".node-swatch")).toHaveCount(6);
 	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
 	await expect(diagram.locator("linearGradient")).toHaveCount(5);
 	await appearance.click();

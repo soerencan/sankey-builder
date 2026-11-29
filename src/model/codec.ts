@@ -116,7 +116,7 @@ function normalizeLinks(rawLinks: unknown[], nodeIds: Set<string>, repairs?: str
 		if (isLinkCategory(value.category)) {
 			link.category = value.category;
 		} else if (value.category !== undefined) {
-			repairs?.push(`link ${index + 1}: unknown category — left unassigned`);
+			repairs?.push(`link ${index + 1}: unknown category — using Transfer`);
 		}
 		links.push(link);
 	});

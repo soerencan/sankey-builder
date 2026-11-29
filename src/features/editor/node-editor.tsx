@@ -7,7 +7,7 @@ import { useRowSortable } from "./use-row-sortable";
 export interface NodeView {
 	readonly id: string;
 	readonly name: string;
-	readonly swatchColor: string;
+	readonly swatchColor?: string;
 }
 
 export interface NodeEditorActions {
@@ -47,7 +47,9 @@ export function NodeEditor({ isBudgetMode, nodes, actions }: NodeEditorProps) {
 						>
 							<Icon id="icon-grip-vertical" />
 						</button>
-						<span class="node-swatch" style={{ backgroundColor: node.swatchColor }} />
+						{node.swatchColor && (
+							<span class="node-swatch" style={{ backgroundColor: node.swatchColor }} />
+						)}
 						<input
 							type="text"
 							class="node-name"

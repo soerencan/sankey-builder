@@ -389,9 +389,10 @@ select,
 	-webkit-appearance: none;
 	appearance: none;
 	padding-right: 1.7rem;
-	background-image:
+	--select-arrow:
 		linear-gradient(45deg, transparent 50%, var(--ink) 50%),
 		linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+	background-image: var(--select-arrow);
 	background-position:
 		calc(100% - 0.95rem) 50%,
 		calc(100% - 0.65rem) 50%;
@@ -419,6 +420,10 @@ select,
 	grid-template-columns: auto auto minmax(0, 1fr) auto;
 	align-items: center;
 	gap: 0.5rem;
+}
+
+.node-row:not(:has(.node-swatch)) {
+	grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
 .node-swatch {
@@ -469,10 +474,29 @@ select,
 .link-category {
 	grid-column: 2;
 	min-width: 0;
+	padding-left: 1.65rem;
+	padding-right: calc(1.7rem + 0.5px);
+	background-image:
+		var(--select-arrow),
+		radial-gradient(circle closest-side, var(--category-color) 94%, transparent);
+	background-position:
+		calc(100% - 0.95rem) 50%,
+		calc(100% - 0.65rem) 50%,
+		0.5rem 50%;
+	background-size:
+		0.3rem 0.3rem,
+		0.3rem 0.3rem,
+		0.8rem 0.8rem;
+}
+
+.link-category:has(option[value=""]:checked) {
+	background-image:
+		var(--select-arrow),
+		radial-gradient(circle closest-side, transparent 66%, currentColor 73% 94%, transparent);
 }
 
 .link-row select[data-placeholder="true"],
-.link-row option[value=""] {
+.link-row option[value=""]:disabled {
 	color: color-mix(in srgb, var(--ink) 60%, var(--control));
 }
 
@@ -824,9 +848,12 @@ dialog[open] {
 		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto max-content max-content auto;
 	}
 
-	.link-frequency,
-	.link-category {
+	.link-frequency {
 		padding-right: 1.825rem;
+	}
+
+	.link-category {
+		padding-right: calc(1.825rem + 0.5px);
 	}
 
 	.link-frequency,
