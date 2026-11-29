@@ -72,7 +72,7 @@ export function DataPanel({
 	return (
 		<>
 			<header class="data-card-header">
-				<h2 id="data-heading">{isBudgetMode ? "Budget details" : "Data"}</h2>
+				<h2 id="data-heading">{isBudgetMode ? "Budget Details" : "Data"}</h2>
 				{/* biome-ignore lint/a11y/useSemanticElements: These are file actions, not form controls requiring a fieldset. */}
 				<div class="data-card-actions" role="group" aria-label="Data file actions">
 					<button

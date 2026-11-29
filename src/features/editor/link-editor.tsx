@@ -41,7 +41,7 @@ export function LinkEditor({ isBudgetMode, links, nodes, actions }: LinkEditorPr
 
 	return (
 		<>
-			<h3 id="link-editor-heading">{isBudgetMode ? "Cash flows" : "Links"}</h3>
+			<h3 id="link-editor-heading">{isBudgetMode ? "Cash Flows" : "Links"}</h3>
 			<ReorderFeedback id="link-reorder" {...reorder} />
 			<div class="link-rows" ref={rowsRef}>
 				{links.map((link, index) => (

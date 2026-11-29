@@ -5,7 +5,7 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 }) => {
 	await page.goto("./");
 	const mode = page.getByRole("switch", { name: "Budget Mode" });
-	const panel = page.getByRole("region", { name: "Budget split" });
+	const panel = page.getByRole("region", { name: "Budget Split" });
 	const legend = panel.getByRole("listitem");
 	const category = (row: number) =>
 		page.getByRole("combobox", { name: `Category for link ${row}` });

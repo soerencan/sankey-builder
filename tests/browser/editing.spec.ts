@@ -48,7 +48,7 @@ test("editor headings and add buttons follow the Budget Mode switch", async ({ p
 	await page.goto("./");
 	const mode = page.getByRole("switch", { name: "Budget Mode" });
 	for (const [enabled, panel, nodes, links, addNode, addLink] of [
-		[true, "Budget details", "Budget items", "Cash flows", "Add budget item", "Add cash flow"],
+		[true, "Budget Details", "Budget Items", "Cash Flows", "Add budget item", "Add cash flow"],
 		[false, "Data", "Nodes", "Links", "Add node", "Add link"],
 	] as const) {
 		await mode.setChecked(enabled);

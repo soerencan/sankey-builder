@@ -40,7 +40,7 @@ export function BudgetSplitPanel({ links }: { links: readonly Link[] }) {
 	return (
 		<section class="data-card budget-split" aria-labelledby="budget-split-heading">
 			<header class="data-card-header">
-				<h2 id="budget-split-heading">Budget split</h2>
+				<h2 id="budget-split-heading">Budget Split</h2>
 			</header>
 			<div class="budget-split-body">
 				<p class="budget-split-total" style={{ "--category-color": BUDGET_COLORS.income }}>
