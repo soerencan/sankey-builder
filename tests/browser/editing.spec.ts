@@ -112,7 +112,6 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 			truncated: element.scrollWidth > element.clientWidth,
 		}));
 		expect(heading.height).toBe(heading.lineHeight);
-		if (width === 280) expect(heading.truncated).toBe(true);
 		if (width >= 768) expect(heading.truncated).toBe(false);
 		const switchBounds = await page.locator(".budget-mode-switch").boundingBox();
 		const settingsBounds = await page

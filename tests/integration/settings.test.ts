@@ -75,7 +75,8 @@ describe("toolbar & settings", () => {
 		await tick();
 		chooseSetting("Aspect ratio", "3:1");
 		const diagram = document.getElementById("diagram");
-		expect(diagram?.style.getPropertyValue("--diagram-preview-height")).toBe("400px");
+		const preview = document.querySelector<HTMLElement>(".diagram-views");
+		expect(preview?.style.getPropertyValue("--diagram-preview-height")).toBe("400px");
 		expect(diagram?.style.getPropertyValue("--diagram-aspect-ratio")).toBe("1440 / 480");
 		expect(diagram?.style.getPropertyValue("--diagram-aspect-number")).toBe("3");
 	});

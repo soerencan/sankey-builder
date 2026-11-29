@@ -33,8 +33,8 @@ function persistPreviewHeight(storage: Storage, value: number): void {
 }
 
 export interface PreviewResizerProps {
-	/** The preview element exists only after commit: read it from effects and handlers, never during render. */
 	diagramRef: RefObject<HTMLElement | null>;
+	previewRef: RefObject<HTMLElement | null>;
 	aspectRatio: number;
 }
 
@@ -46,14 +46,14 @@ interface DragState {
 
 /**
  * The preview height lives outside diagram State and is written straight to
- * `diagramRef`: it changes only the displayed viewport, never the layout
+ * `previewRef`: it changes only the displayed viewport, never the layout
  * extent or exported dimensions.
  *
  * `heightRef` mirrors `height` synchronously because Preact batches state
  * updates into a microtask: a second click or pointermove landing before the
  * flush would otherwise compute from a stale height.
  */
-export function PreviewResizer({ diagramRef, aspectRatio }: PreviewResizerProps) {
+export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewResizerProps) {
 	const splitterRef = useRef<HTMLDivElement>(null);
 	const [height, setHeight] = useState(() => loadPreviewHeight(localStorage));
 	const [availableWidth, setAvailableWidth] = useState(0);
@@ -84,21 +84,27 @@ export function PreviewResizer({ diagramRef, aspectRatio }: PreviewResizerProps)
 	}
 
 	useLayoutEffect(() => {
-		const panel = diagramRef.current?.parentElement;
-		const toolbar = panel?.querySelector(".diagram-toolbar");
-		if (!panel || !toolbar) return;
-		setAvailableWidth(panel.clientWidth);
-		// The toolbar shares the available width without changing height when the preview resizes.
+		const diagram = diagramRef.current;
+		if (!diagram) return;
+		setAvailableWidth(diagram.clientWidth);
+		let frame = 0;
 		const observer = new ResizeObserver(([entry]) => {
-			if (entry) setAvailableWidth(entry.borderBoxSize[0]?.inlineSize ?? entry.contentRect.width);
+			if (!entry) return;
+			const width = entry.borderBoxSize[0]?.inlineSize ?? entry.contentRect.width;
+			// Applying the width limit can resize this same box. Let the observation finish first.
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => setAvailableWidth(width));
 		});
-		observer.observe(toolbar, { box: "border-box" });
-		return () => observer.disconnect();
+		observer.observe(diagram, { box: "border-box" });
+		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+		};
 	}, [diagramRef]);
 
 	useLayoutEffect(() => {
-		diagramRef.current?.style.setProperty("--diagram-preview-height", `${displayedHeight}px`);
-	}, [displayedHeight, diagramRef]);
+		previewRef.current?.style.setProperty("--diagram-preview-height", `${displayedHeight}px`);
+	}, [displayedHeight, previewRef]);
 
 	// Window-level listeners, since a drag continues once the pointer leaves
 	// the splitter.

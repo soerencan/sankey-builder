@@ -65,16 +65,16 @@ export function App({
 					settings={state.settings}
 					actions={ioNoticeActions}
 					signal={signal}
-				/>
-
-				{state.settings.mode === "budget" && lastValidDiagram && (
-					<BudgetSplitPanel
-						links={lastValidDiagram.links}
-						currency={state.settings.currency}
-						colors={budgetColors(state.budgetColors)}
-						onColorChange={onBudgetColorChange}
-					/>
-				)}
+				>
+					{state.settings.mode === "budget" && lastValidDiagram && (
+						<BudgetSplitPanel
+							links={lastValidDiagram.links}
+							currency={state.settings.currency}
+							colors={budgetColors(state.budgetColors)}
+							onColorChange={onBudgetColorChange}
+						/>
+					)}
+				</DiagramPanel>
 
 				<section id="data-panel" class="data-card" aria-labelledby="data-heading">
 					<DataPanel

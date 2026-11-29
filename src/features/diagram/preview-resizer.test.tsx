@@ -33,7 +33,7 @@ class TestResizeObserver implements ResizeObserver {
 	}
 }
 
-function resize(panel: HTMLElement, width: number): void {
+async function resize(panel: HTMLElement, width: number): Promise<void> {
 	const entry = observed.get(panel);
 	entry?.callback(
 		[
@@ -47,20 +47,23 @@ function resize(panel: HTMLElement, width: number): void {
 		],
 		entry.observer,
 	);
+	await new Promise(requestAnimationFrame);
 }
 
 function mount(width = 0, aspectRatio = 2) {
 	const panel = document.createElement("section");
-	const toolbar = document.createElement("header");
-	toolbar.className = "diagram-toolbar";
-	Object.defineProperty(panel, "clientWidth", { value: width });
-	const diagramEl = document.createElement("div");
+	const diagram = document.createElement("div");
+	Object.defineProperty(diagram, "clientWidth", { value: width });
 	const container = document.createElement("div");
-	panel.append(toolbar, diagramEl, container);
+	panel.append(diagram, container);
 	document.body.append(panel);
-	const diagramRef = { current: diagramEl };
-	render(<PreviewResizer diagramRef={diagramRef} aspectRatio={aspectRatio} />, container);
-	return { diagramEl, diagramRef, toolbar, container };
+	const diagramRef = { current: diagram };
+	const previewRef = { current: panel };
+	render(
+		<PreviewResizer diagramRef={diagramRef} previewRef={previewRef} aspectRatio={aspectRatio} />,
+		container,
+	);
+	return { panel, previewRef, diagramRef, diagram, container };
 }
 
 function pointerEvent(type: string, clientY: number, pointerId = 1): Event {
@@ -99,7 +102,7 @@ describe("preview height preference", () => {
 describe("PreviewResizer", () => {
 	it("starts each adjustment from the displayed height when a saved preference exceeds the width limit", async () => {
 		localStorage.setItem(PREVIEW_HEIGHT_STORAGE_KEY, "720");
-		const { diagramEl, container } = mount(600);
+		const { panel, container } = mount(600);
 		await tick();
 		const splitter = container.querySelector("#preview-splitter");
 		expect(splitter?.getAttribute("aria-valuemax")).toBe("300");
@@ -110,7 +113,7 @@ describe("PreviewResizer", () => {
 
 		byRole<HTMLButtonElement>(container, "button", "Make diagram preview smaller").click();
 		await tick();
-		expect(diagramEl.style.getPropertyValue("--diagram-preview-height")).toBe("260px");
+		expect(panel.style.getPropertyValue("--diagram-preview-height")).toBe("260px");
 		expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBe("260");
 		splitter?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
 		await tick();
@@ -137,32 +140,33 @@ describe("PreviewResizer", () => {
 
 	it("updates width limits without overwriting the saved preference, and reacts to aspect-ratio changes", async () => {
 		localStorage.setItem(PREVIEW_HEIGHT_STORAGE_KEY, "720");
-		const { diagramRef, toolbar, container } = mount(600);
+		const { previewRef, diagramRef, diagram, container } = mount(600);
 		await tick();
 		const splitter = container.querySelector("#preview-splitter");
-		resize(toolbar, 1600);
-		await tick();
+		await resize(diagram, 1600);
 		expect(splitter?.getAttribute("aria-valuenow")).toBe("720");
-		resize(toolbar, 600);
-		await tick();
+		await resize(diagram, 600);
 		expect(splitter?.getAttribute("aria-valuenow")).toBe("300");
 		expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBe("720");
 
-		render(<PreviewResizer diagramRef={diagramRef} aspectRatio={3} />, container);
+		render(
+			<PreviewResizer diagramRef={diagramRef} previewRef={previewRef} aspectRatio={3} />,
+			container,
+		);
 		await tick();
 		expect(splitter?.getAttribute("aria-valuemin")).toBe("200");
 		expect(splitter?.getAttribute("aria-valuemax")).toBe("200");
 		expect(splitter?.getAttribute("aria-disabled")).toBe("true");
 		for (const button of container.querySelectorAll("button")) expect(button.disabled).toBe(true);
 		render(null, container);
-		expect(observed.has(toolbar)).toBe(false);
+		expect(observed.has(diagram)).toBe(false);
 	});
 
 	it("applies the stored height and exposes range semantics", () => {
 		localStorage.setItem(PREVIEW_HEIGHT_STORAGE_KEY, "425");
-		const { diagramEl, container } = mount();
+		const { panel, container } = mount();
 
-		expect(diagramEl.style.getPropertyValue("--diagram-preview-height")).toBe("425px");
+		expect(panel.style.getPropertyValue("--diagram-preview-height")).toBe("425px");
 		const splitter = container.querySelector("#preview-splitter");
 		expect(splitter?.getAttribute("aria-valuemin")).toBe(String(MIN_PREVIEW_HEIGHT));
 		expect(splitter?.getAttribute("aria-valuemax")).toBe(String(MAX_PREVIEW_HEIGHT));

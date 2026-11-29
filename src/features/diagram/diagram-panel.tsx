@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useRef } from "preact/hooks";
 import type { Diagram } from "../../model/graph";
 import type { Settings } from "../../model/settings";
@@ -16,6 +17,7 @@ const EXPORT_SVG_FILENAME = "sankey.svg";
 const EXPORT_PNG_FILENAME = "sankey.png";
 
 export interface DiagramPanelProps {
+	children?: ComponentChildren;
 	/** Last valid snapshot; settings may already reflect edits to an invalid graph. */
 	diagram: Diagram | null;
 	settings: Readonly<Settings>;
@@ -42,13 +44,10 @@ function ExportOptions({ onExportSvg, onExportPng, label, labelledBy }: ExportOp
 	);
 }
 
-export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPanelProps) {
+export function DiagramPanel({ diagram, settings, actions, signal, children }: DiagramPanelProps) {
 	const diagramRef = useRef<HTMLDivElement>(null);
+	const previewRef = useRef<HTMLDivElement>(null);
 
-	// These size only the preview box; the svg's own viewBox comes from
-	// SankeySvg. Safe as a style prop even though PreviewResizer writes
-	// --diagram-preview-height to the same element imperatively: Preact's
-	// style diff touches only the keys present in the vnode's style object.
 	const isBudgetMode = settings.mode === "budget";
 	const aspectRatio = aspectRatioOption(settings.aspectRatio);
 	const diagramStyle = {
@@ -60,9 +59,9 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 
 	function withVisibleDiagram(fn: (svg: SVGSVGElement) => void): void {
 		actions.clearIoNotice();
-		const diagramEl = diagramRef.current;
-		if (diagramEl) {
-			const svg = diagramEl.querySelector("svg");
+		const diagramElement = diagramRef.current;
+		if (diagramElement) {
+			const svg = diagramElement.querySelector("svg");
 			if (svg) fn(svg);
 			else actions.reportIoError("Nothing to export — the diagram is empty.");
 		}
@@ -96,7 +95,7 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 		<section class="diagram-panel" aria-labelledby="diagram-heading">
 			<header class="diagram-toolbar">
 				<h2 id="diagram-heading" class={isBudgetMode ? undefined : "visually-hidden"}>
-					{isBudgetMode ? "Average Monthly Cash Flow" : "Diagram"}
+					{isBudgetMode ? "Monthly Average" : "Diagram"}
 				</h2>
 				<button
 					type="button"
@@ -123,10 +122,19 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 				/>
 			</ChoiceDialog>
 
-			<div id="diagram" ref={diagramRef} style={diagramStyle}>
-				<div class="sankey-canvas">
-					<SankeySvg diagram={diagram} settings={settings} />
-				</div>
+			<div class="diagram-views" ref={previewRef}>
+				<section
+					class={isBudgetMode ? "cash-flow-view data-section" : "cash-flow-view"}
+					aria-labelledby={isBudgetMode ? "cash-flow-heading" : undefined}
+				>
+					{isBudgetMode && <h3 id="cash-flow-heading">Cash Flow</h3>}
+					<div id="diagram" ref={diagramRef} style={diagramStyle}>
+						<div class="sankey-canvas">
+							<SankeySvg diagram={diagram} settings={settings} />
+						</div>
+					</div>
+				</section>
+				{children}
 			</div>
 			{/* biome-ignore lint/a11y/useSemanticElements: These controls resize the viewport, not a form field. */}
 			<div
@@ -137,6 +145,7 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 			>
 				<PreviewResizer
 					diagramRef={diagramRef}
+					previewRef={previewRef}
 					aspectRatio={aspectRatio.width / aspectRatio.height}
 				/>
 			</div>

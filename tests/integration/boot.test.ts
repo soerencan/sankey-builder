@@ -98,7 +98,8 @@ describe("application boot", () => {
 		// The custom-property write lands in a layout effect on the next render.
 		await tick();
 
-		expect(diagram?.style.getPropertyValue("--diagram-preview-height")).toBe("400px");
+		const preview = document.querySelector<HTMLElement>(".diagram-views");
+		expect(preview?.style.getPropertyValue("--diagram-preview-height")).toBe("400px");
 		expect(diagram?.querySelector("svg")?.getAttribute("viewBox")).toBe(viewBoxBefore);
 		expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBe("400");
 		expect(getStoredState().settings.aspectRatio).toBe("16:9");

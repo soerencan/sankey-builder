@@ -18,7 +18,7 @@ async function exportDiagram(page: Page, format: "SVG" | "PNG"): Promise<Downloa
 test("downloads JSON and imports it through the file chooser", async ({ page }) => {
 	await page.goto("./");
 	const mode = page.getByRole("switch", { name: "Budget Mode" });
-	const monthlyHeading = page.getByRole("heading", { name: "Average Monthly Cash Flow" });
+	const monthlyHeading = page.getByRole("heading", { name: "Monthly Average" });
 	await mode.check();
 	await page.reload();
 	await expect(mode).toBeChecked();
@@ -185,8 +185,8 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 	await picker.getByRole("button", { name: "Deep Rose", exact: true }).click();
 	const verifyIncome = async () => {
-		await expect(page.locator(".budget-split-bar [data-category=income]")).toHaveCSS(
-			"background-color",
+		await expect(page.locator(".budget-rings [data-category=income]")).toHaveCSS(
+			"stroke",
 			"rgb(155, 81, 128)",
 		);
 		await expect(page.locator(".link-category").first()).toHaveCSS(

@@ -1,11 +1,12 @@
 import { expect, test } from "./fixtures";
 
-test("shows the monthly split of tagged income and wraps its legend on small screens", async ({
+test("shows the monthly split of tagged income with a stacked legend at every width", async ({
 	page,
 }) => {
 	await page.goto("./");
 	const mode = page.getByRole("switch", { name: "Budget Mode" });
-	const panel = page.getByRole("region", { name: "Budget Split" });
+	const monthlyAverage = page.getByRole("region", { name: "Monthly Average", exact: true });
+	const panel = monthlyAverage.getByRole("region", { name: "Budget Split", exact: true });
 	const legend = panel.getByRole("listitem");
 	const category = (row: number) =>
 		page.getByRole("combobox", { name: `Category for link ${row}` });
@@ -27,6 +28,11 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	await amount(4).fill("540");
 	await category(5).selectOption("savings");
 
+	await expect(monthlyAverage.getByRole("heading", { level: 2 })).toHaveText("Monthly Average");
+	await expect(monthlyAverage.getByRole("heading", { level: 3 })).toHaveText([
+		"Cash Flow",
+		"Budget Split",
+	]);
 	const incomeTotal = legend.first();
 	await expect(incomeTotal.locator("strong")).toHaveCSS("font-weight", "600");
 	await expect(incomeTotal).toHaveCSS("font-weight", "400");
@@ -48,52 +54,59 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 		"Savings",
 		"Unallocated",
 	]);
-	const bar = panel.locator(".budget-split-bar");
+	const rings = panel.locator(".budget-rings");
+	const arc = (category: string) => rings.locator(`circle[data-category="${category}"]`);
 	const unallocated = legend.filter({ hasText: "Unallocated" });
 	await expect(unallocated.getByRole("button")).toHaveCount(0);
 	await expect(unallocated.locator(".color-swatch")).toHaveCount(0);
-	const allocationBand = bar.locator(".budget-allocation-band");
-	const allocatedFraction = await allocationBand.evaluate((band) => {
-		const filledWidth = Array.from(band.children).reduce(
-			(width, fill) => width + fill.getBoundingClientRect().width,
-			0,
-		);
-		return filledWidth / band.getBoundingClientRect().width;
-	});
-	expect(allocatedFraction).toBeCloseTo(0.95, 3);
-	const incomeBar = bar.locator('[data-category="income"]');
-	for (const [category, color] of Object.entries({
-		income: "rgb(88, 178, 163)",
-		needs: "rgb(82, 139, 237)",
-		wants: "rgb(175, 133, 223)",
-		savings: "rgb(220, 178, 79)",
-	})) {
-		await expect(bar.locator(`[data-category="${category}"]`)).toHaveCSS("background-color", color);
+	await expect(arc("income")).toHaveCSS("stroke", "rgb(88, 178, 163)");
+	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
+	for (const [category, share, color] of [
+		["needs", 0.48, "rgb(82, 139, 237)"],
+		["wants", 0.27, "rgb(175, 133, 223)"],
+		["savings", 0.2, "rgb(220, 178, 79)"],
+	] as const) {
+		await expect(arc(category)).toHaveAttribute("stroke-dasharray", `${share} 1`);
+		await expect(arc(category)).toHaveCSS("stroke", color);
 	}
-	const incomeWidthFraction = () =>
-		incomeBar.evaluate((fill) => {
-			const track = fill.parentElement;
-			if (!track) throw new Error("Income bar is missing its track");
-			return fill.getBoundingClientRect().width / track.getBoundingClientRect().width;
-		});
-	expect(await incomeWidthFraction()).toBeCloseTo(1, 3);
-	for (const width of [1280, 280]) {
+	await expect(arc("savings")).toHaveAttribute("stroke-dashoffset", "-0.75");
+	const canvas = page.locator(".sankey-canvas");
+	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
+	for (const width of [1280, 1024, 1023, 768, 280]) {
 		await page.setViewportSize({ width, height: 900 });
-		const income = await incomeBar.boundingBox();
-		const allocation = await bar.locator('[data-category="needs"]').boundingBox();
-		if (!income || !allocation) throw new Error("Missing budget split bands");
-		expect(income.y + income.height).toBe(allocation.y);
-		const positions = await legend.evaluateAll((items) =>
-			items.map((item) => item.getBoundingClientRect().toJSON()),
-		);
-		expect(positions[0].top).toBeGreaterThan(allocation.y + allocation.height);
+		const chart = await canvas.boundingBox();
+		const split = await panel.boundingBox();
+		if (!chart || !split) throw new Error("Missing shared preview");
+		if (width >= 1024) expect(split.x).toBeGreaterThanOrEqual(chart.x + chart.width - 1);
+		else expect(split.y).toBeGreaterThanOrEqual(chart.y + chart.height - 1);
+		if (width >= 768) {
+			const controls = await handle.boundingBox();
+			expect(controls?.y).toBeGreaterThanOrEqual(split.y + split.height);
+		} else await expect(handle).toBeHidden();
+		const positions = await legend
+			.locator("strong")
+			.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+		for (const [index, rect] of positions.entries()) {
+			expect(rect.left).toBe(positions[0].left);
+			if (index > 0) expect(rect.top).toBeGreaterThanOrEqual(positions[index - 1].bottom);
+		}
 		expect(positions.every((rect) => rect.left >= 0 && rect.right <= width)).toBe(true);
-		expect(positions.some((rect) => rect.top > positions[0].top)).toBe(width === 280);
+		if (width >= 768) {
+			const spacing = positions[1].top - positions[0].top;
+			for (let index = 2; index < positions.length; index++) {
+				expect(positions[index].top - positions[index - 1].top).toBeCloseTo(spacing, 0);
+			}
+		}
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 	}
+	await page.setViewportSize({ width: 1280, height: 900 });
+	const diameter = (await rings.boundingBox())?.width ?? 0;
+	await handle.press("End");
+	await expect.poll(async () => (await rings.boundingBox())?.width ?? 0).toBeGreaterThan(diameter);
 
 	await amount(5).fill("500");
 	await expect(panel.locator('[data-category="unallocated"]')).toHaveCount(0);
+	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
 	await amount(5).fill("504");
 	await expect(panel.locator(".budget-income-marker")).toBeVisible();
 	await amount(5).fill("752.01");
@@ -104,16 +117,15 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 		"Savings 752.01 (38%)",
 	]);
 	await expect(panel.getByText(/over income/i)).toHaveCount(0);
-	const markerBox = await panel.locator(".budget-income-marker").boundingBox();
-	const barBox = await bar.boundingBox();
-	if (!markerBox || !barBox) throw new Error("Missing budget bar or income marker");
-	expect(markerBox.y).toBe(barBox.y);
-	expect(markerBox.height).toBe(barBox.height);
-	const markerPosition = (markerBox.x + markerBox.width / 2 - barBox.x) / barBox.width;
-	expect(markerPosition).toBeCloseTo(2000 / (960 + 540 + 752.01), 3);
-	expect(await incomeWidthFraction()).toBeCloseTo(markerPosition, 3);
+	const incomeShare = 2000 / (960 + 540 + 752.01);
+	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${incomeShare} 1`);
+	await expect(rings.locator(".budget-income-marker")).toHaveAttribute(
+		"transform",
+		`rotate(${incomeShare * 360})`,
+	);
 	await amount(5).fill("499.99");
 	await expect(legend.last()).toHaveText("Unallocated 0.01 (<1%)");
+	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
 
 	await mode.uncheck();
 	await expect(panel).toHaveCount(0);
