@@ -232,24 +232,29 @@ body {
 
 .budget-split-body {
 	display: grid;
-	gap: 1rem;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.625rem;
 	padding: 1rem;
 }
 
 .budget-split-bar {
 	position: relative;
-	display: flex;
-	height: 1rem;
+	display: grid;
+	grid-template-rows: repeat(2, 0.75rem);
+	background-color: var(--border);
 	border-radius: var(--radius-sm);
 	overflow: hidden;
+}
+
+.budget-allocation-band {
+	display: flex;
 }
 
 .budget-income-marker {
 	position: absolute;
 	inset-block: 0;
-	width: 2px;
-	background: var(--ink);
-	box-shadow: 0 0 0 1px var(--surface);
+	width: 3px;
+	background: var(--danger);
 	transform: translateX(-50%);
 }
 
@@ -262,24 +267,26 @@ body {
 	list-style: none;
 }
 
-.budget-split-legend li {
+.budget-split-total {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4rem;
-	white-space: nowrap;
+	max-width: 100%;
+	margin: 0;
+	overflow-wrap: anywhere;
 }
 
-.budget-split-legend li::before {
+.budget-split-total strong {
+	font-weight: 600;
+}
+
+.budget-split-total::before {
+	flex-shrink: 0;
 	background: var(--category-color);
 	content: "";
 	width: 0.75rem;
 	height: 0.75rem;
 	border-radius: 50%;
-}
-
-.budget-over-income {
-	margin: 0;
-	font-weight: 600;
 }
 
 .data-section h2,

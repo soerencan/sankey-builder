@@ -2,12 +2,17 @@ import { LINK_CATEGORIES, monthlyAverage } from "../../model/budget";
 import { isComplete, type Link } from "../../model/graph";
 import { BUDGET_COLORS } from "./colors";
 
-const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 });
+const percentFormat = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 });
+const amountFormat = new Intl.NumberFormat("en", {
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2,
+	useGrouping: false,
+});
 const labels = { ...LINK_CATEGORIES, unallocated: "Unallocated" };
 const categories = ["needs", "wants", "savings", "unallocated"] as const;
 
 function formatShare(share: number): string {
-	return share > 0 && share < 0.005 ? "<1%" : percent.format(share);
+	return share > 0 && share < 0.005 ? "<1%" : percentFormat.format(share);
 }
 
 export function BudgetSplitPanel({ links }: { links: readonly Link[] }) {
@@ -27,7 +32,8 @@ export function BudgetSplitPanel({ links }: { links: readonly Link[] }) {
 	totals.unallocated = balanced ? 0 : Math.max(0, balance);
 	const overIncome = !balanced && balance < 0;
 	const scale = Math.max(allocated, totals.income);
-	const segments = categories.filter(
+	const incomeWidth = `${(totals.income / scale) * 100}%`;
+	const visibleCategories = categories.filter(
 		(category) => category !== "unallocated" || totals.unallocated > 0,
 	);
 
@@ -37,38 +43,45 @@ export function BudgetSplitPanel({ links }: { links: readonly Link[] }) {
 				<h2 id="budget-split-heading">Budget split</h2>
 			</header>
 			<div class="budget-split-body">
+				<p class="budget-split-total" style={{ "--category-color": BUDGET_COLORS.income }}>
+					<span>
+						<strong>{labels.income}</strong> {amountFormat.format(totals.income)}
+					</span>
+				</p>
 				<div class="budget-split-bar" aria-hidden="true">
-					{segments.map((category) => (
-						<span
-							key={category}
-							data-category={category}
-							style={{
-								background: BUDGET_COLORS[category],
-								width: `${(totals[category] / scale) * 100}%`,
-							}}
-						/>
-					))}
-					{overIncome && (
-						<span
-							class="budget-income-marker"
-							style={{ left: `${(totals.income / scale) * 100}%` }}
-						/>
-					)}
+					<span
+						data-category="income"
+						style={{ background: BUDGET_COLORS.income, width: incomeWidth }}
+					/>
+					<div class="budget-allocation-band">
+						{visibleCategories.map((category) => (
+							<span
+								key={category}
+								data-category={category}
+								style={{
+									background: BUDGET_COLORS[category],
+									width: `${(totals[category] / scale) * 100}%`,
+								}}
+							/>
+						))}
+					</div>
+					{overIncome && <span class="budget-income-marker" style={{ left: incomeWidth }} />}
 				</div>
 				<ul class="budget-split-legend">
-					{segments.map((category) => (
+					{visibleCategories.map((category) => (
 						<li
 							key={category}
+							class="budget-split-total"
 							data-category={category}
 							style={{ "--category-color": BUDGET_COLORS[category] }}
 						>
-							{labels[category]} {formatShare(totals[category] / totals.income)}
+							<span>
+								<strong>{labels[category]}</strong> {amountFormat.format(totals[category])} (
+								{formatShare(totals[category] / totals.income)})
+							</span>
 						</li>
 					))}
 				</ul>
-				{overIncome && (
-					<p class="budget-over-income">{formatShare(-balance / totals.income)} over income</p>
-				)}
 			</div>
 		</section>
 	);

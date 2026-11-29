@@ -27,11 +27,43 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	await amount(4).fill("540");
 	await category(5).selectOption("savings");
 
-	await expect(legend).toHaveText(["Needs 48%", "Wants 27%", "Savings 20%", "Unallocated 5%"]);
+	const incomeTotal = panel.locator("p.budget-split-total");
+	await expect(incomeTotal).toHaveText("Income 2000.00");
+	await expect(incomeTotal.locator("strong")).toHaveCSS("font-weight", "600");
+	await expect(incomeTotal).toHaveCSS("font-weight", "400");
+	expect(
+		await incomeTotal.evaluate((entry) => getComputedStyle(entry, "::before").backgroundColor),
+	).toBe("rgb(175, 133, 223)");
+	await expect(legend).toHaveText([
+		"Needs 960.00 (48%)",
+		"Wants 540.00 (27%)",
+		"Savings 400.00 (20%)",
+		"Unallocated 100.00 (5%)",
+	]);
+	await expect(legend.locator("strong")).toHaveText(["Needs", "Wants", "Savings", "Unallocated"]);
+	const bar = panel.locator(".budget-split-bar");
+	const incomeBar = bar.locator('[data-category="income"]');
+	await expect(incomeBar).toHaveCSS("background-color", "rgb(175, 133, 223)");
+	const incomeWidthFraction = () =>
+		incomeBar.evaluate((fill) => {
+			const track = fill.parentElement;
+			if (!track) throw new Error("Income bar is missing its track");
+			return fill.getBoundingClientRect().width / track.getBoundingClientRect().width;
+		});
+	expect(await incomeWidthFraction()).toBeCloseTo(1, 3);
 	for (const width of [1280, 280]) {
 		await page.setViewportSize({ width, height: 900 });
+		const income = await incomeBar.boundingBox();
+		const allocation = await bar.locator('[data-category="needs"]').boundingBox();
+		if (!income || !allocation) throw new Error("Missing budget split bands");
+		expect(income.y + income.height).toBe(allocation.y);
 		const positions = await legend.evaluateAll((items) =>
 			items.map((item) => item.getBoundingClientRect().toJSON()),
+		);
+		const incomeLabel = await incomeTotal.boundingBox();
+		if (!incomeLabel) throw new Error("Missing income total");
+		expect(income.y - (incomeLabel.y + incomeLabel.height)).toBe(
+			positions[0].top - (allocation.y + allocation.height),
 		);
 		expect(positions.every((rect) => rect.left >= 0 && rect.right <= width)).toBe(true);
 		expect(positions[3].top > positions[0].top).toBe(width === 280);
@@ -39,19 +71,26 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	}
 
 	await amount(5).fill("500");
-	await expect(legend).toHaveText(["Needs 48%", "Wants 27%", "Savings 25%"]);
+	await expect(panel.locator('[data-category="unallocated"]')).toHaveCount(0);
 	await amount(5).fill("504");
-	await expect(panel.getByText("<1% over income")).toBeVisible();
-	await amount(5).fill("752");
-	await expect(legend).toHaveText(["Needs 48%", "Wants 27%", "Savings 38%"]);
-	await expect(panel.getByText("13% over income")).toBeVisible();
-	const markerPosition = await panel.locator(".budget-income-marker").evaluate((marker) => {
-		const bar = marker.parentElement?.getBoundingClientRect();
-		if (!bar) throw new Error("Income marker is missing its bar");
-		const tick = marker.getBoundingClientRect();
-		return (tick.left + tick.width / 2 - bar.left) / bar.width;
-	});
-	expect(markerPosition).toBeCloseTo(1 / 1.126, 3);
+	await expect(panel.locator(".budget-income-marker")).toBeVisible();
+	await amount(5).fill("752.01");
+	await expect(legend).toHaveText([
+		"Needs 960.00 (48%)",
+		"Wants 540.00 (27%)",
+		"Savings 752.01 (38%)",
+	]);
+	await expect(panel.getByText(/over income/i)).toHaveCount(0);
+	const markerBox = await panel.locator(".budget-income-marker").boundingBox();
+	const barBox = await bar.boundingBox();
+	if (!markerBox || !barBox) throw new Error("Missing budget bar or income marker");
+	expect(markerBox.y).toBe(barBox.y);
+	expect(markerBox.height).toBe(barBox.height);
+	const markerPosition = (markerBox.x + markerBox.width / 2 - barBox.x) / barBox.width;
+	expect(markerPosition).toBeCloseTo(2000 / (960 + 540 + 752.01), 3);
+	expect(await incomeWidthFraction()).toBeCloseTo(markerPosition, 3);
+	await amount(5).fill("499.99");
+	await expect(legend.last()).toHaveText("Unallocated 0.01 (<1%)");
 
 	await mode.uncheck();
 	await expect(panel).toHaveCount(0);
