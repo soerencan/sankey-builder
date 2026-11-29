@@ -116,7 +116,7 @@ describe("import & export", () => {
 		expect(stored.settings.palette).toBe("balanced");
 		expect(stored.settings.linkColor).toBe("neutral");
 		expect(stored.settings.theme).toBe("light");
-		expect(byRole(document, "option", "Balanced").getAttribute("aria-selected")).toBe("true");
+		expect(byRole(document, "button", "Color for X")).toBeTruthy();
 		expect(byRole<HTMLSelectElement>(document, "combobox", "Link colors").value).toBe("neutral");
 
 		// An import without repairs isn't announced; the changed data is the

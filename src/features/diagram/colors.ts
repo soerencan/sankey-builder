@@ -1,7 +1,8 @@
-import type { Diagram, Node } from "../../model/graph";
+import { budgetColors } from "../../model/budget";
+import { type Diagram, type Node, nodeColor } from "../../model/graph";
+import { paletteColors } from "../../model/palettes";
 import type { Palette } from "../../model/settings";
 import { createBudgetItemColorResolver } from "../budget/colors";
-import { paletteColors } from "../settings/palettes";
 
 export type NodeColorResolver = (node: Pick<Node, "id">) => string;
 
@@ -15,12 +16,11 @@ export function createNodeColorResolver(
 	palette: Palette,
 ): NodeColorResolver {
 	// Resolve by id so layout nodes and editor swatches share the saved slot.
-	const colors = paletteColors(palette);
-	const index = new Map<string, number>();
+	const colors = new Map<string, string>();
 	for (const node of nodes) {
-		if (!index.has(node.id)) index.set(node.id, node.colorIndex);
+		if (!colors.has(node.id)) colors.set(node.id, nodeColor(node, palette));
 	}
-	return (node) => colors[(index.get(node.id) ?? 0) % colors.length];
+	return (node) => colors.get(node.id) ?? paletteColors(palette)[0];
 }
 
 export function createDiagramNodeColorResolver(
@@ -28,5 +28,5 @@ export function createDiagramNodeColorResolver(
 	mode = diagram.settings.mode,
 ): NodeColorResolver {
 	if (mode === "flow") return createNodeColorResolver(diagram.nodes, diagram.settings.palette);
-	return createBudgetItemColorResolver(diagram.links);
+	return createBudgetItemColorResolver(diagram.links, budgetColors(diagram.budgetColors));
 }

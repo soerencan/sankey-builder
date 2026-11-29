@@ -9,7 +9,6 @@ import type { IoNoticeActions } from "../../shared/notice";
 import { useDialog } from "../../shared/use-dialog";
 import { download } from "../files/download";
 import { SETTING_LABELS } from "../settings/options";
-import { PaletteSelect } from "../settings/palette-select";
 import { createPngBlob, createSvgBlob } from "./export";
 import { PreviewResizer } from "./preview-resizer";
 import { SankeySvg } from "./sankey-svg";
@@ -144,17 +143,6 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 			</ChoiceDialog>
 
 			<ChoiceDialog id="display-dialog" heading="Appearance" handle={displayDialog}>
-				{!isBudgetMode && (
-					<div class="setting-field">
-						<span id="setting-palette-label">Color saturation</span>
-						<PaletteSelect
-							id="setting-palette"
-							value={settings.palette}
-							labelledBy="setting-palette-label"
-							onSelect={(value) => actions.setDiagramSetting("palette", value)}
-						/>
-					</div>
-				)}
 				{(
 					[
 						[isBudgetMode ? "budgetLinkColor" : "linkColor", "Link colors"],

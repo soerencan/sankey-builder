@@ -6,9 +6,12 @@ import type { DataPanelActions } from "../features/editor/data-panel";
 import { DataPanel } from "../features/editor/data-panel";
 import type { LinkEditorActions } from "../features/editor/link-editor";
 import type { NodeEditorActions, NodeView } from "../features/editor/node-editor";
+import { SwatchPickerProvider } from "../features/settings/swatch-picker";
 import type { ThemeControlActions } from "../features/settings/theme-control";
 import { ThemeControl } from "../features/settings/theme-control";
+import { type BudgetCategory, budgetColors } from "../model/budget";
 import type { Diagram, State } from "../model/graph";
+import type { Swatch } from "../model/swatches";
 import type { Notice, NoticeKind } from "../shared/notice";
 import { NoticeRegion } from "../shared/notice";
 
@@ -17,6 +20,7 @@ export interface AppProps {
 	nodes: readonly NodeView[];
 	notices: Partial<Record<NoticeKind, Notice>>;
 	dismissIoNotice(): void;
+	onBudgetColorChange(category: BudgetCategory, color: Swatch): void;
 	lastValidDiagram: Diagram | null;
 	themeActions: ThemeControlActions;
 	diagramActions: DiagramPanelActions;
@@ -32,6 +36,7 @@ export function App({
 	nodes,
 	notices,
 	dismissIoNotice,
+	onBudgetColorChange,
 	lastValidDiagram,
 	themeActions,
 	diagramActions,
@@ -41,7 +46,7 @@ export function App({
 	signal,
 }: AppProps) {
 	return (
-		<>
+		<SwatchPickerProvider>
 			<header class="app-header">
 				<h1>Sankey Builder</h1>
 				<BudgetModeSwitch
@@ -62,7 +67,11 @@ export function App({
 				/>
 
 				{state.settings.mode === "budget" && lastValidDiagram && (
-					<BudgetSplitPanel links={lastValidDiagram.links} />
+					<BudgetSplitPanel
+						links={lastValidDiagram.links}
+						colors={budgetColors(state.budgetColors)}
+						onColorChange={onBudgetColorChange}
+					/>
 				)}
 
 				<section id="data-panel" class="data-card" aria-labelledby="data-heading">
@@ -82,6 +91,6 @@ export function App({
 				<a href="https://github.com/soerencan/sankey-builder/blob/main/LICENSE">MIT License</a>
 				<a href="./third-party-licenses.html">Third-party licenses</a>
 			</footer>
-		</>
+		</SwatchPickerProvider>
 	);
 }

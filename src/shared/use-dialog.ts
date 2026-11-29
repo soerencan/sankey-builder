@@ -48,24 +48,27 @@ export function useDialog(): DialogHandle {
 		dialog.close();
 	}
 
-	function open(trigger: HTMLElement): void {
-		const dialog = dialogRef.current;
-		if (!dialog) return;
-		triggerRef.current = trigger;
-		if (dialog.open) return;
-		// Native dismissal restores the element focused before showModal(), even for pointer opens.
-		trigger.focus({ preventScroll: true });
-		dialog.showModal();
-		position();
-		window.addEventListener("resize", position);
-		window.addEventListener("scroll", position, true);
-		const pressed = dialog.querySelector<HTMLElement>('[aria-pressed="true"]');
-		const initial =
-			pressed ??
-			dialog.querySelector(".dialog-content")?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
-			dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-		initial?.focus();
-	}
+	const open = useCallback(
+		(trigger: HTMLElement): void => {
+			const dialog = dialogRef.current;
+			if (!dialog) return;
+			triggerRef.current = trigger;
+			if (dialog.open) return;
+			// Native dismissal restores the element focused before showModal(), even for pointer opens.
+			trigger.focus({ preventScroll: true });
+			dialog.showModal();
+			position();
+			window.addEventListener("resize", position);
+			window.addEventListener("scroll", position, true);
+			const pressed = dialog.querySelector<HTMLElement>('[aria-pressed="true"]');
+			const initial =
+				pressed ??
+				dialog.querySelector(".dialog-content")?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
+				dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+			initial?.focus();
+		},
+		[position],
+	);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the dialog element is stable for the hook's lifetime and `close` reads dialogRef.current fresh each call.
 	useLayoutEffect(() => {

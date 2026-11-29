@@ -1,12 +1,15 @@
-import type { LinkCategory, LinkFrequency } from "./budget";
-import type { DiagramSettings, Settings } from "./settings";
+import type { BudgetColors, LinkCategory, LinkFrequency } from "./budget";
+import { paletteColors } from "./palettes";
+import type { DiagramSettings, Palette, Settings } from "./settings";
 import { DEFAULT_SETTINGS, pickDiagramSettings } from "./settings";
+import { nextNodeSwatch, type Swatch } from "./swatches";
 
 export interface Node {
 	id: string;
 	name: string;
 	/** Stable palette slot; legacy omissions are repaired by the codec. */
 	colorIndex: number;
+	swatch?: Swatch;
 }
 
 /**
@@ -39,9 +42,7 @@ export function withoutLinkId(link: Readonly<Link>): Omit<Link, "id"> {
 	return data;
 }
 
-export interface State {
-	nodes: Node[];
-	links: Link[];
+export interface State extends Diagram {
 	settings: Settings;
 }
 
@@ -60,12 +61,12 @@ export function nextLinkId(): string {
 export function defaultState(): State {
 	return {
 		nodes: [
-			{ id: "n1", name: "Salary", colorIndex: 0 },
-			{ id: "n2", name: "Freelance", colorIndex: 1 },
-			{ id: "n3", name: "Budget", colorIndex: 2 },
-			{ id: "n4", name: "Needs", colorIndex: 3 },
-			{ id: "n5", name: "Wants", colorIndex: 4 },
-			{ id: "n6", name: "Savings", colorIndex: 5 },
+			{ id: "n1", name: "Salary", colorIndex: 0, swatch: "#528bed" },
+			{ id: "n2", name: "Freelance", colorIndex: 1, swatch: "#f39b50" },
+			{ id: "n3", name: "Budget", colorIndex: 2, swatch: "#58b2a3" },
+			{ id: "n4", name: "Needs", colorIndex: 3, swatch: "#af85df" },
+			{ id: "n5", name: "Wants", colorIndex: 4, swatch: "#d46779" },
+			{ id: "n6", name: "Savings", colorIndex: 5, swatch: "#a1ad61" },
 		],
 		links: [
 			{ id: nextLinkId(), source: "n1", target: "n3", value: 1600 },
@@ -87,15 +88,15 @@ export function nextNodeId(state: State): string {
 	return `n${maxSuffix + 1}`;
 }
 
-export function addNode(state: State, paletteSize: number): void {
+export function nodeColor(node: Node, palette: Palette): string {
+	const colors = paletteColors(palette);
+	return node.swatch ?? colors[node.colorIndex % colors.length];
+}
+
+export function addNode(state: State): void {
 	const id = nextNodeId(state);
-	// Count displayed colors, including slots wrapped by a shorter palette.
-	const usage = Array<number>(paletteSize).fill(0);
-	for (const node of state.nodes) {
-		usage[node.colorIndex % paletteSize] += 1;
-	}
-	const colorIndex = usage.indexOf(Math.min(...usage));
-	state.nodes.push({ id, name: `Node ${id.slice(1)}`, colorIndex });
+	const swatch = nextNodeSwatch(state.nodes.map((node) => nodeColor(node, state.settings.palette)));
+	state.nodes.push({ id, name: `Node ${id.slice(1)}`, colorIndex: state.nodes.length, swatch });
 }
 
 export function renameNode(state: State, id: string, name: string): void {
@@ -143,6 +144,7 @@ export function moveLink(state: State, from: number, to: number): void {
 }
 
 export interface Diagram {
+	budgetColors?: Partial<BudgetColors>;
 	nodes: Node[];
 	links: Link[];
 	settings: DiagramSettings;
@@ -154,5 +156,6 @@ export function replaceDiagram(state: State, diagram: Diagram): void {
 	state.nodes.push(...diagram.nodes);
 	state.links.length = 0;
 	state.links.push(...diagram.links);
+	state.budgetColors = diagram.budgetColors;
 	Object.assign(state.settings, pickDiagramSettings(diagram.settings));
 }

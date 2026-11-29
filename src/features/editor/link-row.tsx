@@ -76,6 +76,7 @@ interface LinkValueDraft {
 }
 
 export interface LinkRowProps {
+	categoryColor?: string;
 	isBudgetMode: boolean;
 	sourceRef?: Ref<HTMLSelectElement>;
 	link: Readonly<Link>;
@@ -90,7 +91,15 @@ export interface LinkRowProps {
  * re-render triggered by an unrelated action never clobbers text the user is
  * still typing.
  */
-export function LinkRow({ isBudgetMode, link, index, nodes, actions, sourceRef }: LinkRowProps) {
+export function LinkRow({
+	categoryColor,
+	isBudgetMode,
+	link,
+	index,
+	nodes,
+	actions,
+	sourceRef,
+}: LinkRowProps) {
 	const [draft, setDraft] = useState<LinkValueDraft>(() => ({
 		text: String(link.value),
 		invalid: false,
@@ -202,6 +211,7 @@ export function LinkRow({ isBudgetMode, link, index, nodes, actions, sourceRef }
 						onChange={(frequency) => actions.updateLink(link.id, { frequency })}
 					/>
 					<CategorySelect
+						color={categoryColor}
 						linkNumber={index + 1}
 						category={link.category}
 						onChange={(category) => actions.updateLink(link.id, { category })}

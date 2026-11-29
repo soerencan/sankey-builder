@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeDiagram } from "../../model/codec";
 import { defaultState, deleteNode, moveNode, renameNode } from "../../model/graph";
-import { paletteColors } from "../settings/palettes";
+import { paletteColors } from "../../model/palettes";
 import { createNodeColorResolver } from "./colors";
 
 describe("createNodeColorResolver", () => {
@@ -14,8 +14,11 @@ describe("createNodeColorResolver", () => {
 		}
 	});
 
-	it("changes resolved colors when the active palette switches", () => {
+	it("changes legacy slot colors when the active palette switches", () => {
 		const state = defaultState();
+		state.nodes.forEach((node) => {
+			delete node.swatch;
+		});
 		const initial = createNodeColorResolver(state.nodes, state.settings.palette);
 		const before = state.nodes.map((n) => initial(n));
 

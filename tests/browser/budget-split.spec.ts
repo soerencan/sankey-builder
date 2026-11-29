@@ -31,9 +31,10 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	await expect(incomeTotal).toHaveText("Income 2000.00");
 	await expect(incomeTotal.locator("strong")).toHaveCSS("font-weight", "600");
 	await expect(incomeTotal).toHaveCSS("font-weight", "400");
-	expect(
-		await incomeTotal.evaluate((entry) => getComputedStyle(entry, "::before").backgroundColor),
-	).toBe("rgb(175, 133, 223)");
+	await expect(incomeTotal.locator(".color-swatch")).toHaveCSS(
+		"background-color",
+		"rgb(175, 133, 223)",
+	);
 	await expect(legend).toHaveText([
 		"Needs 960.00 (48%)",
 		"Wants 540.00 (27%)",
@@ -120,7 +121,7 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	const neutral = "rgb(150, 153, 158)";
 	await expect(strokes.nth(0)).toHaveCSS("stroke", income);
 	await expect(fills.nth(0)).toHaveCSS("fill", income);
-	await expect(page.locator(".node-swatch")).toHaveCount(0);
+	await expect(page.locator(".node-row .color-swatch")).toHaveCount(0);
 	await expect(category(2).locator("option").last()).toHaveText("Transfer");
 	await expect(category(2).locator("option:checked")).toHaveText("Transfer");
 	await expect(category(1)).toHaveCSS("background-image", /radial-gradient.*175, 133, 223/);
@@ -163,7 +164,7 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await expect(strokes.first()).toHaveCSS("stroke", income);
 	await dialog.getByRole("button", { name: "Close" }).click();
 	await mode.uncheck();
-	await expect(page.locator(".node-swatch")).toHaveCount(6);
+	await expect(page.locator(".node-row .color-swatch")).toHaveCount(6);
 	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
 	await expect(diagram.locator("linearGradient")).toHaveCount(5);
 	await appearance.click();

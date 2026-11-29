@@ -5,9 +5,8 @@ import { render } from "preact";
 import { describe, expect, it, vi } from "vitest";
 import { accessibleName, allByRole, byRole } from "../../../tests/helpers/dom-queries";
 import { SETTING_DOMAINS } from "../../model/settings";
-import { SwatchStrip, ThemeChoices } from "./choices";
+import { ThemeChoices } from "./choices";
 import { SETTING_LABELS } from "./options";
-import { PALETTE_SIZE, paletteColors } from "./palettes";
 
 function mount(vnode: ComponentChild) {
 	const container = document.createElement("div");
@@ -68,15 +67,5 @@ describe("labelledBy", () => {
 		const group = byRole(container, "group");
 		expect(group.getAttribute("aria-labelledby")).toBe("external-heading");
 		expect(group.hasAttribute("aria-label")).toBe(false);
-	});
-});
-
-describe("SwatchStrip", () => {
-	it("renders PALETTE_SIZE swatches with the palette's first colors", () => {
-		const container = mount(<SwatchStrip palette="muted" />);
-
-		const swatches = Array.from(container.querySelectorAll<HTMLElement>(".swatch"));
-		expect(swatches).toHaveLength(PALETTE_SIZE);
-		expect(swatches.map((swatch) => swatch.style.backgroundColor)).toEqual(paletteColors("muted"));
 	});
 });

@@ -280,15 +280,6 @@ body {
 	font-weight: 600;
 }
 
-.budget-split-total::before {
-	flex-shrink: 0;
-	background: var(--category-color);
-	content: "";
-	width: 0.75rem;
-	height: 0.75rem;
-	border-radius: 50%;
-}
-
 .data-section h2,
 .data-section h3 {
 	margin: 0;
@@ -375,8 +366,7 @@ button:disabled {
 
 input[type="text"],
 input[type="number"],
-select,
-.palette-trigger {
+select {
 	font-size: 1rem;
 	line-height: 1.25;
 	border: 1px solid var(--border);
@@ -391,8 +381,7 @@ select,
    the cost of the native arrow. The replacement chevron is two gradient
    squares meeting in a ▾; gradients can read var(--ink), so it follows both
    themes without duplicated SVG assets. */
-select,
-.palette-trigger {
+select {
 	-webkit-appearance: none;
 	appearance: none;
 	padding-right: 1.7rem;
@@ -429,15 +418,32 @@ select,
 	gap: 0.5rem;
 }
 
-.node-row:not(:has(.node-swatch)) {
+.node-row:not(:has(.color-swatch)) {
 	grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-.node-swatch {
+.color-button {
+	display: inline-grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 1.5rem;
+	min-height: 1.5rem;
+	padding: 0;
+	border: 0;
+}
+
+.color-swatch,
+.swatch-option span {
+	display: block;
 	width: 0.9rem;
 	height: 0.9rem;
-	border-radius: var(--radius-pill);
+	border-radius: 50%;
 	border: 1px solid var(--border);
+}
+
+.budget-split-total .color-swatch {
+	width: 0.75rem;
+	height: 0.75rem;
 }
 
 .node-name {
@@ -680,8 +686,7 @@ select,
 	margin-top: 1rem;
 }
 
-.setting-field select,
-.palette-trigger {
+.setting-field select {
 	font-size: 1rem;
 	width: 100%;
 }
@@ -691,19 +696,6 @@ select,
 	width: 1.25rem;
 	height: 1.25rem;
 	display: block;
-}
-
-.swatch-strip {
-	display: flex;
-	width: 100%;
-	height: 1.125rem;
-	border-radius: var(--radius-sm);
-	border: 1px solid var(--border);
-	overflow: hidden;
-}
-
-.swatch {
-	flex: 1 1 0;
 }
 
 /* ==========================================================================
@@ -751,6 +743,46 @@ dialog::backdrop {
 	min-height: 0;
 }
 
+#swatch-picker .dialog-content {
+	padding-inline: 0.5rem;
+}
+.swatch-grid {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.swatch-family {
+	margin-block: 0.5rem 0.25rem;
+	text-align: center;
+	font-size: 0.75rem;
+}
+
+.swatch-option {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	min-height: 2.375rem;
+	padding: 0;
+	border: 0;
+}
+.swatch-option span {
+	width: 1.625rem;
+	height: 1.625rem;
+}
+.swatch-option[aria-pressed="true"] span {
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+}
+@media (pointer: coarse) {
+	.color-button,
+	.swatch-option {
+		min-height: 44px;
+	}
+	.color-button {
+		width: 44px;
+	}
+}
+
 dialog[open] {
 	display: flex;
 	flex-direction: column;
@@ -762,37 +794,6 @@ dialog[open] {
 	gap: 0.25rem;
 }
 
-.palette-options {
-	position: absolute;
-	z-index: 1;
-	inset: calc(100% + 0.25rem) 0 auto;
-	display: flex;
-	flex-direction: column;
-	gap: 0.25rem;
-	max-height: min(12rem, calc(85dvh - 9rem));
-	padding: 0.25rem;
-	overflow-y: auto;
-	border: 1px solid var(--border);
-	border-radius: var(--radius-md);
-	background: var(--surface);
-	box-shadow: var(--shadow-floating);
-	font-size: 1rem;
-}
-
-.palette-options[hidden] {
-	display: none;
-}
-
-.palette-select {
-	position: relative;
-}
-
-.palette-trigger {
-	display: flex;
-	align-items: center;
-}
-
-.palette-option,
 .choice-option {
 	display: flex;
 	align-items: center;
@@ -803,12 +804,6 @@ dialog[open] {
 	min-height: 2.75rem;
 }
 
-.palette-option {
-	justify-content: space-between;
-	flex-shrink: 0;
-}
-
-.palette-option[aria-selected="true"],
 .choice-option[aria-pressed="true"] {
 	background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
@@ -818,11 +813,6 @@ dialog[open] {
 	width: 1em;
 	flex: 0 0 1em;
 	color: var(--accent);
-}
-
-.palette-trigger:focus-visible + .palette-options .palette-option[data-active="true"] {
-	outline: 1.5px solid var(--accent);
-	outline-offset: -2px;
 }
 
 .export-options {
@@ -986,10 +976,6 @@ dialog[open] {
 	button:disabled:hover,
 	.drag-handle:hover {
 		background: transparent;
-	}
-
-	.palette-trigger:hover {
-		background-color: var(--control);
 	}
 
 	.node-delete:hover,

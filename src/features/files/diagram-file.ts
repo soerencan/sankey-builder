@@ -10,7 +10,7 @@ export type ImportResult =
 /** Incomplete links are local working state and never travel. Pretty-printed for hand-editability. */
 export function serializeDiagramExport(state: State): string {
 	const exported = {
-		nodes: state.nodes,
+		...state,
 		links: state.links.filter(isComplete).map(withoutLinkId),
 		settings: pickDiagramSettings(state.settings),
 	};

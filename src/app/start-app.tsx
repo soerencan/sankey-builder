@@ -4,7 +4,6 @@ import type { DataPanelActions } from "../features/editor/data-panel";
 import type { LinkEditorActions } from "../features/editor/link-editor";
 import type { NodeEditorActions } from "../features/editor/node-editor";
 import { removeActiveDragClone } from "../features/editor/row-reorder";
-import { paletteColors } from "../features/settings/palettes";
 import { applyTheme } from "../features/settings/theme";
 import type { ThemeControlActions } from "../features/settings/theme-control";
 import type { Diagram, State } from "../model/graph";
@@ -78,6 +77,11 @@ export function startApp(doc: Document = globalThis.document): AppHandle {
 				notices={notices}
 				dismissIoNotice={ioNoticeActions.clearIoNotice}
 				lastValidDiagram={lastValidDiagram}
+				onBudgetColorChange={(category, color) =>
+					commit((s) => {
+						s.budgetColors = { ...s.budgetColors, [category]: color };
+					})
+				}
 				themeActions={themeControlActions}
 				diagramActions={diagramPanelActions}
 				nodeActions={nodeEditorActions}
@@ -107,8 +111,7 @@ export function startApp(doc: Document = globalThis.document): AppHandle {
 		notices.graph = result.ok ? undefined : { tone: "error", message: result.error };
 		if (result.ok) {
 			lastValidDiagram = structuredClone({
-				nodes: state.nodes,
-				links: state.links,
+				...state,
 				settings: pickDiagramSettings(state.settings),
 			});
 		}
@@ -125,7 +128,13 @@ export function startApp(doc: Document = globalThis.document): AppHandle {
 
 	const nodeEditorActions: NodeEditorActions = {
 		addNode() {
-			commit((s) => addNode(s, paletteColors(s.settings.palette).length));
+			commit((s) => addNode(s));
+		},
+		setNodeColor(id, color) {
+			commit((s) => {
+				const node = s.nodes.find((n) => n.id === id);
+				if (node) node.swatch = color;
+			});
 		},
 		deleteNode(id) {
 			commit((s) => deleteNode(s, id));

@@ -28,9 +28,8 @@ export function loadState(storage: Storage): State {
 export function saveState(storage: Storage, state: State): boolean {
 	try {
 		const persisted = {
-			nodes: state.nodes,
+			...state,
 			links: state.links.map(withoutLinkId),
-			settings: state.settings,
 		};
 		storage.setItem(STORAGE_KEY, JSON.stringify(persisted));
 		return true;

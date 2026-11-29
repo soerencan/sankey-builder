@@ -46,6 +46,73 @@ test("downloads JSON and imports it through the file chooser", async ({ page }) 
 	await expect(monthlyHeading).toBeVisible();
 });
 
+test("node and budget category swatches survive reload, mode switches, and JSON import", async ({
+	page,
+}) => {
+	await page.goto("./");
+	const picker = page.getByRole("dialog");
+	const node = page.getByRole("button", { name: "Color for Salary", exact: true });
+	await node.click();
+	await expect(picker.getByRole("button", { pressed: true })).toHaveAccessibleName("Blue");
+	await picker.getByRole("button", { name: "Blue", exact: true }).press("ArrowRight");
+	await expect(picker.getByRole("button", { name: "Violet", exact: true })).toBeFocused();
+	for (const [name, key] of [
+		["Soft Green", "ArrowUp"],
+		["Deep Teal", "ArrowDown"],
+	] as const) {
+		const swatch = picker.getByRole("button", { name, exact: true });
+		await swatch.press(key);
+		await expect(swatch).toBeFocused();
+	}
+	await page.keyboard.press("Escape");
+	await expect(node).toBeFocused();
+	await node.click();
+	await picker.getByRole("button", { name: "Deep Teal", exact: true }).click();
+	await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#297c71");
+	await page.getByRole("switch", { name: "Budget Mode" }).check();
+	await page
+		.getByRole("combobox", { name: "Category for link 1", exact: true })
+		.selectOption("income");
+	const categoryButton = page.getByRole("button", { name: "Color for Income", exact: true });
+	await page.setViewportSize({ width: 280, height: 360 });
+	await categoryButton.click();
+	const options = picker.locator(".swatch-option");
+	await expect(options).toHaveCount(48);
+	expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+	await picker.getByRole("button", { name: "Deep Rose", exact: true }).click();
+	const verifyIncome = async () => {
+		await expect(page.locator(".budget-split-bar [data-category=income]")).toHaveCSS(
+			"background-color",
+			"rgb(155, 81, 128)",
+		);
+		await expect(page.locator(".link-category").first()).toHaveCSS(
+			"background-image",
+			/155, 81, 128/,
+		);
+		await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#9b5180");
+		await expect(page.locator("#diagram path").first()).toHaveAttribute("stroke", "#9b5180");
+	};
+	await page.reload();
+	await verifyIncome();
+	const pending = page.waitForEvent("download");
+	await page.getByRole("button", { name: "Export JSON" }).click();
+	const data = await downloadBytes(await pending);
+	await page.locator("#import-file").setInputFiles({
+		name: "empty.json",
+		mimeType: "application/json",
+		buffer: Buffer.from('{"nodes":[],"links":[]}'),
+	});
+	await expect(node).toHaveCount(0);
+	await page
+		.locator("#import-file")
+		.setInputFiles({ name: "colors.json", mimeType: "application/json", buffer: data });
+	await verifyIncome();
+	await page.getByRole("switch", { name: "Budget Mode" }).uncheck();
+	await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#297c71");
+	await page.getByRole("button", { name: "Appearance", exact: true }).click();
+	await expect(picker.getByRole("combobox")).toHaveCount(3);
+});
+
 for (const theme of ["Light", "Dark"]) {
 	test(`SVG and PNG render transparent diagrams with gradients in ${theme}`, async ({ page }) => {
 		await page.goto("./");

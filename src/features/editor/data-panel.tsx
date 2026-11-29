@@ -1,5 +1,6 @@
 import type { TargetedMouseEvent } from "preact";
 import { useRef } from "preact/hooks";
+import { budgetColors } from "../../model/budget";
 import type { Diagram, State } from "../../model/graph";
 import { Icon } from "../../shared/icon";
 import type { IoNoticeActions } from "../../shared/notice";
@@ -113,6 +114,7 @@ export function DataPanel({
 
 				<section id="link-editor" class="data-section" aria-labelledby="link-editor-heading">
 					<LinkEditor
+						colors={budgetColors(state.budgetColors)}
 						isBudgetMode={isBudgetMode}
 						links={state.links}
 						nodes={nodes}

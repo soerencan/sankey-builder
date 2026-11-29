@@ -1,7 +1,7 @@
 import { converter, modeLrgb, useMode as registerColorSpace, wcagContrast } from "culori/fn";
 import { describe, expect, it } from "vitest";
-import { SETTING_DOMAINS } from "../../model/settings";
 import { PALETTE_SIZE, paletteColors } from "./palettes";
+import { SETTING_DOMAINS } from "./settings";
 
 registerColorSpace(modeLrgb);
 const toOklch = converter("oklch");

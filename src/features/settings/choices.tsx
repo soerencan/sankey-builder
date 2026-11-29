@@ -1,19 +1,7 @@
-import type { Palette, Theme } from "../../model/settings";
+import type { Theme } from "../../model/settings";
 import type { AccessibleName } from "../../shared/accessible-name";
 import { Icon } from "../../shared/icon";
 import { THEME_CHOICES } from "./options";
-import { paletteColors } from "./palettes";
-
-export function SwatchStrip({ palette }: { palette: Palette }) {
-	return (
-		<span class="swatch-strip" aria-hidden="true">
-			{paletteColors(palette).map((color) => (
-				<span key={color} class="swatch" style={{ backgroundColor: color }} />
-			))}
-		</span>
-	);
-}
-
 export type ThemeChoicesProps = {
 	value: Theme;
 	onSelect(value: Theme): void;

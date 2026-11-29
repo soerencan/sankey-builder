@@ -4,6 +4,8 @@ Build Sankey diagrams in the browser. Edit nodes and links, choose colors and al
 
 Turn on **Budget Mode** to view average monthly cash flow. Enter an amount, choose its frequency, and optionally assign a category to each link. Switching Budget Mode off restores the entered amounts in the diagram. Browser saves and JSON files remember the mode, frequencies, and categories.
 
+Click a node’s color circle to choose among 48 swatches. In Budget Mode, use the circles in Budget Split to set category colors across the chart, diagram, and cash-flow rows. Browser saves and JSON files remember both sets of choices.
+
 The app saves your work in the current browser and supports System, Light, and Dark themes.
 
 [Open Sankey Builder](https://soerencan.github.io/sankey-builder/)
@@ -104,7 +106,7 @@ Keep the Playwright image in [`compose.yaml`](compose.yaml) at the same version 
 | [`src/model/`](src/model/) | Graph edits, settings, validation, and data normalization |
 | [`src/features/editor/`](src/features/editor/) | Node and link editing, value drafts, and row reordering |
 | [`src/features/diagram/`](src/features/diagram/) | Layout, SVG rendering, preview sizing, and image conversion |
-| [`src/features/settings/`](src/features/settings/) | Setting controls, palettes, and theme application |
+| [`src/features/settings/`](src/features/settings/) | Setting controls, color picker, and theme application |
 | [`src/features/files/`](src/features/files/) | JSON import/export and browser downloads |
 | [`src/platform/`](src/platform/) | Browser storage |
 | [`src/shared/`](src/shared/) | Shared controls, dialogs, icons, and notices |

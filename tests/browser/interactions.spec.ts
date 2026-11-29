@@ -23,7 +23,7 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 	await page.goto("./");
 	for (const [triggerName, initialRole, initialName] of [
 		["Theme: System", "button", "System"],
-		["Appearance", "combobox", "Color saturation"],
+		["Appearance", "combobox", "Link colors"],
 		["Export diagram", "button", "SVG"],
 	] as const) {
 		const trigger = page.getByRole("button", { name: triggerName, exact: true });
@@ -75,24 +75,6 @@ test("closing Theme preserves focus moved to Appearance before the close event",
 		await closed;
 	});
 	await expect(appearance).toBeFocused();
-});
-
-test("palette Tab commits and advances focus in both directions", async ({ page, browserName }) => {
-	const tab = process.platform === "darwin" && browserName === "webkit" ? "Alt+Tab" : "Tab";
-	await page.goto("./");
-	await page.getByRole("button", { name: "Appearance", exact: true }).click();
-	const dialog = page.getByRole("dialog", { name: "Appearance", exact: true });
-	const palette = dialog.getByRole("combobox", { name: "Color saturation" });
-	await palette.press("End");
-	await palette.press(tab);
-	await expect(dialog.getByRole("combobox", { name: "Link colors" })).toBeFocused();
-	await expect(palette).toHaveAttribute("aria-expanded", "false");
-	await expect(palette).toContainText("Intense");
-	await palette.focus();
-	await palette.press("Home");
-	await palette.press(`Shift+${tab}`);
-	await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeFocused();
-	await expect(palette).toContainText("Grayscale");
 });
 
 for (const kind of ["node", "link"]) {

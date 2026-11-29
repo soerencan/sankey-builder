@@ -1,6 +1,8 @@
+import type { BudgetCategory, BudgetColors } from "../../model/budget";
 import { LINK_CATEGORIES, monthlyAverage } from "../../model/budget";
 import { isComplete, type Link } from "../../model/graph";
-import { BUDGET_COLORS } from "./colors";
+import type { Swatch } from "../../model/swatches";
+import { SwatchButton } from "../settings/swatch-picker";
 
 const percentFormat = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 });
 const amountFormat = new Intl.NumberFormat("en", {
@@ -15,7 +17,15 @@ function formatShare(share: number): string {
 	return share > 0 && share < 0.005 ? "<1%" : percentFormat.format(share);
 }
 
-export function BudgetSplitPanel({ links }: { links: readonly Link[] }) {
+export function BudgetSplitPanel({
+	links,
+	colors,
+	onColorChange,
+}: {
+	links: readonly Link[];
+	colors: BudgetColors;
+	onColorChange(category: BudgetCategory, color: Swatch): void;
+}) {
 	const totals = { income: 0, needs: 0, wants: 0, savings: 0, unallocated: 0 };
 	for (const link of links) {
 		if (link.category && isComplete(link)) {
@@ -37,29 +47,37 @@ export function BudgetSplitPanel({ links }: { links: readonly Link[] }) {
 		(category) => category !== "unallocated" || totals.unallocated > 0,
 	);
 
+	function colorButton(category: BudgetCategory) {
+		return (
+			<SwatchButton
+				label={`Color for ${labels[category]}`}
+				value={colors[category]}
+				onSelect={(color) => onColorChange(category, color)}
+			/>
+		);
+	}
+
 	return (
 		<section class="data-card budget-split" aria-labelledby="budget-split-heading">
 			<header class="data-card-header">
 				<h2 id="budget-split-heading">Budget Split</h2>
 			</header>
 			<div class="budget-split-body">
-				<p class="budget-split-total" style={{ "--category-color": BUDGET_COLORS.income }}>
+				<p class="budget-split-total">
+					{colorButton("income")}
 					<span>
 						<strong>{labels.income}</strong> {amountFormat.format(totals.income)}
 					</span>
 				</p>
 				<div class="budget-split-bar" aria-hidden="true">
-					<span
-						data-category="income"
-						style={{ background: BUDGET_COLORS.income, width: incomeWidth }}
-					/>
+					<span data-category="income" style={{ background: colors.income, width: incomeWidth }} />
 					<div class="budget-allocation-band">
 						{visibleCategories.map((category) => (
 							<span
 								key={category}
 								data-category={category}
 								style={{
-									background: BUDGET_COLORS[category],
+									background: colors[category],
 									width: `${(totals[category] / scale) * 100}%`,
 								}}
 							/>
@@ -69,12 +87,8 @@ export function BudgetSplitPanel({ links }: { links: readonly Link[] }) {
 				</div>
 				<ul class="budget-split-legend">
 					{visibleCategories.map((category) => (
-						<li
-							key={category}
-							class="budget-split-total"
-							data-category={category}
-							style={{ "--category-color": BUDGET_COLORS[category] }}
-						>
+						<li key={category} class="budget-split-total" data-category={category}>
+							{colorButton(category)}
 							<span>
 								<strong>{labels[category]}</strong> {amountFormat.format(totals[category])} (
 								{formatShare(totals[category] / totals.income)})

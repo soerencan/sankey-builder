@@ -1,7 +1,7 @@
 import { useMemo } from "preact/hooks";
+import { type BudgetColors, budgetColors } from "../../model/budget";
 import type { Diagram } from "../../model/graph";
 import type { LinkColorMode, Settings } from "../../model/settings";
-import { cashFlowColor } from "../budget/colors";
 import type { NodeColorResolver } from "./colors";
 import { createDiagramNodeColorResolver } from "./colors";
 import type { LayoutLink } from "./layout";
@@ -10,8 +10,9 @@ import { layoutDiagram } from "./layout";
 function linkStroke(
 	mode: LinkColorMode | Settings["budgetLinkColor"],
 	nodeColor: NodeColorResolver,
+	colors: BudgetColors,
 ): (d: LayoutLink) => string {
-	if (mode === "solid") return (link) => cashFlowColor(link.category);
+	if (mode === "solid") return (link) => colors[link.category ?? "unallocated"];
 	if (mode === "source") return (d) => nodeColor(d.source);
 	if (mode === "target") return (d) => nodeColor(d.target);
 	if (mode === "neutral") return () => "#aaa";
@@ -44,7 +45,7 @@ export function SankeySvg({ diagram, displayMode }: SankeySvgProps) {
 	const { width, height, nodes, links } = layout;
 	const linkColor =
 		displayMode === "budget" ? diagram.settings.budgetLinkColor : diagram.settings.linkColor;
-	const stroke = linkStroke(linkColor, nodeColor);
+	const stroke = linkStroke(linkColor, nodeColor, budgetColors(diagram.budgetColors));
 
 	return (
 		// role="img" and aria-label name the svg without a <title>, which export.ts's clone would otherwise leak into exported files.

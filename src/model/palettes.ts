@@ -6,7 +6,7 @@ import {
 	useMode as registerColorSpace,
 } from "culori/fn";
 import openColor from "open-color";
-import type { Palette } from "../../model/settings";
+import type { Palette } from "./settings";
 
 registerColorSpace(modeRgb);
 const toOklch = registerColorSpace(modeOklch);

@@ -1,12 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, it } from "vitest";
-import {
-	PALETTE_CHOICES,
-	SETTING_LABELS,
-	THEME_CHOICES,
-} from "../../src/features/settings/options";
-import { paletteColors } from "../../src/features/settings/palettes";
+import { SETTING_LABELS, THEME_CHOICES } from "../../src/features/settings/options";
 import { defaultState } from "../../src/model/graph";
 import { SETTING_DOMAINS } from "../../src/model/settings";
 import {
@@ -40,84 +35,6 @@ function addIsolatedNode(): void {
 }
 
 describe("toolbar & settings", () => {
-	it("Appearance focuses the palette dropdown and exposes all palette options", async () => {
-		mountApp();
-
-		click(byRole(document, "button", "Appearance"));
-
-		const dialog = document.getElementById("display-dialog") as HTMLDialogElement;
-		expect(dialog.open).toBe(true);
-		const dropdown = byRole(dialog, "combobox", "Color saturation");
-		expect(document.activeElement).toBe(dropdown);
-		click(dropdown);
-		await tick();
-		expect(dropdown.getAttribute("aria-expanded")).toBe("true");
-		const options = allByRole<HTMLButtonElement>(byRole(dialog, "listbox"), "option");
-		expect(options.map((option) => accessibleName(option))).toEqual(
-			PALETTE_CHOICES.map((option) => option.label),
-		);
-		expect(options.find((option) => option.getAttribute("aria-selected") === "true")).toBe(
-			byRole(dialog, "option", SETTING_LABELS.palette.balanced),
-		);
-	});
-
-	it("choosing a palette closes its dropdown and leaves Appearance open for further edits", async () => {
-		mountApp();
-
-		const trigger = byRole(document, "button", "Appearance");
-		click(trigger);
-
-		const dialog = document.getElementById("display-dialog") as HTMLDialogElement;
-		const dropdown = byRole(dialog, "combobox", "Color saturation");
-		click(dropdown);
-		await tick();
-		const mutedOption = byRole<HTMLButtonElement>(dialog, "option", SETTING_LABELS.palette.muted);
-		click(mutedOption);
-		await tick();
-
-		const stored = getStoredState();
-		expect(stored.settings.palette).toBe("muted");
-		expect(mutedOption.getAttribute("aria-selected")).toBe("true");
-		expect(
-			byRole<HTMLButtonElement>(dialog, "option", SETTING_LABELS.palette.balanced).getAttribute(
-				"aria-selected",
-			),
-		).toBe("false");
-		expect(dialog.open).toBe(true);
-		expect(dropdown.getAttribute("aria-expanded")).toBe("false");
-		expect(document.activeElement).toBe(dropdown);
-		click(byRole(dialog, "button", "Close"));
-		expect(dialog.open).toBe(false);
-		expect(document.activeElement).toBe(trigger);
-	});
-
-	it("palette keyboard navigation can cancel without changing colors or commit a selection", async () => {
-		mountApp();
-		click(byRole(document, "button", "Appearance"));
-		const dialog = document.getElementById("display-dialog") as HTMLDialogElement;
-		const dropdown = byRole(dialog, "combobox", "Color saturation");
-		async function press(key: string): Promise<void> {
-			dropdown.dispatchEvent(
-				new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
-			);
-			await tick();
-		}
-
-		await press("ArrowDown");
-		await press("ArrowDown");
-		expect(dropdown.getAttribute("aria-activedescendant")).toBe("setting-palette-vivid");
-		await press("Escape");
-		expect(dropdown.getAttribute("aria-expanded")).toBe("false");
-		expect(dialog.open).toBe(true);
-		expect(getStoredState().settings?.palette ?? defaultState().settings.palette).toBe("balanced");
-
-		await press("End");
-		await press("Enter");
-		expect(getStoredState().settings.palette).toBe("intense");
-		expect(dropdown.getAttribute("aria-expanded")).toBe("false");
-		expect(document.activeElement).toBe(dropdown);
-	});
-
 	it("Appearance opens labelled native settings, stays open during edits, and restores focus on close", () => {
 		mountApp();
 		const trigger = byRole(document, "button", "Appearance");
@@ -308,32 +225,6 @@ describe("a diagram-setting change made while the graph is invalid", () => {
 	});
 });
 
-// Unlike the diagram-only settings, a palette change reaches the node
-// editor's swatches, but as a style patch, not a rebuild.
-describe("palette changes patch node-editor swatches", () => {
-	it("choosing a palette from the dialog updates swatch colors, redraws the SVG, and persists", async () => {
-		mountApp();
-
-		const svgHtmlBefore = document.querySelector("#diagram svg")?.outerHTML;
-
-		click(byRole(document, "button", "Appearance"));
-		const dialog = document.getElementById("display-dialog") as HTMLDialogElement;
-		click(byRole(dialog, "combobox", "Color saturation"));
-		await tick();
-		click(byRole(dialog, "option", SETTING_LABELS.palette.muted));
-		await tick();
-
-		const swatches = Array.from(
-			document.querySelectorAll<HTMLElement>("#node-editor .node-swatch"),
-		);
-		const expectedColors = paletteColors("muted").slice(0, swatches.length);
-		expect(swatches.map((s) => s.style.backgroundColor)).toEqual(expectedColors);
-
-		expect(document.querySelector("#diagram svg")?.outerHTML).not.toBe(svgHtmlBefore);
-		expect(getStoredState().settings.palette).toBe("muted");
-	});
-});
-
 describe("theme changes leave the diagram and its notices unchanged", () => {
 	it("on a valid graph: persists, applies data-theme, and leaves a seeded I/O notice and the rendered SVG untouched", async () => {
 		mountApp();
@@ -406,16 +297,6 @@ describe("theme changes leave the diagram and its notices unchanged", () => {
 });
 
 describe("dialog markup vs settings metadata contract", () => {
-	it("Appearance palette options: order and labels match PALETTE_CHOICES", () => {
-		mountApp();
-
-		const dialog = document.getElementById("display-dialog") as HTMLDialogElement;
-		const options = allByRole<HTMLButtonElement>(byRole(dialog, "listbox"), "option");
-		expect(options.map((option) => accessibleName(option))).toEqual(
-			PALETTE_CHOICES.map((option) => option.label),
-		);
-	});
-
 	it.each([
 		["alignment", "Node alignment"],
 		["aspectRatio", "Aspect ratio"],

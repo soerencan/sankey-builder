@@ -14,7 +14,13 @@ function mount(nodes: NodeView[], actions: NodeEditorActions) {
 }
 
 function noopActions(): NodeEditorActions {
-	return { addNode: vi.fn(), deleteNode: vi.fn(), renameNode: vi.fn(), moveNode: vi.fn() };
+	return {
+		addNode: vi.fn(),
+		setNodeColor: vi.fn(),
+		deleteNode: vi.fn(),
+		renameNode: vi.fn(),
+		moveNode: vi.fn(),
+	};
 }
 
 describe("NodeEditor", () => {
@@ -35,7 +41,7 @@ describe("NodeEditor", () => {
 			const node = nodes[i];
 			byRole(row, "button", `Reorder ${node.name}`);
 
-			const swatch = row.querySelector<HTMLElement>(".node-swatch");
+			const swatch = row.querySelector<HTMLElement>(".color-swatch");
 			expect(swatch?.style.backgroundColor).toBe(node.swatchColor);
 
 			const nameInput = byRole<HTMLInputElement>(row, "textbox", `Name for ${node.name}`);

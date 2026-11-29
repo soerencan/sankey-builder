@@ -1,14 +1,22 @@
-import { isLinkCategory, isLinkFrequency } from "./budget";
+import {
+	type BudgetCategory,
+	type BudgetColors,
+	DEFAULT_BUDGET_COLORS,
+	isLinkCategory,
+	isLinkFrequency,
+} from "./budget";
 import type { Diagram, Link, Node, State } from "./graph";
 import { defaultState, nextLinkId } from "./graph";
 import type { DiagramSettingKey, DiagramSettings } from "./settings";
 import { assignSetting, DEFAULT_SETTINGS, DIAGRAM_SETTING_KEYS, isSettingValue } from "./settings";
+import { isSwatch } from "./swatches";
 import { MAX_LINK_VALUE } from "./validation";
 
 export interface RawDiagram {
 	nodes: unknown[];
 	links: unknown[];
 	settings?: unknown;
+	budgetColors?: unknown;
 }
 
 export function isRawDiagram(value: unknown): value is RawDiagram {
@@ -49,7 +57,7 @@ function normalizeSettings(settings: unknown, repairs?: string[]): DiagramSettin
 	// colorMode is a legacy setting; only its "manual" value is worth a
 	// repair notice, since the user loses per-node colors.
 	if (s.colorMode === "manual") {
-		repairs?.push("settings: manual colors are no longer supported — using the saved palette");
+		repairs?.push("settings: legacy manual colors replaced with palette colors");
 	}
 
 	return result;
@@ -81,7 +89,12 @@ function normalizeNodes(rawNodes: unknown[], repairs?: string[]): Node[] {
 		}
 		const colorIndex = slots.get(value.id) ?? (validIndex ? savedIndex : slots.size);
 		slots.set(value.id, colorIndex);
-		nodes.push({ id: value.id, name: value.name, colorIndex });
+		const node: Node = { id: value.id, name: value.name, colorIndex };
+		const swatch = asRecord(value).swatch;
+		if (isSwatch(swatch)) node.swatch = swatch;
+		else if (swatch !== undefined)
+			repairs?.push(`node ${index + 1}: unknown swatch — using saved palette`);
+		nodes.push(node);
 	});
 	return nodes;
 }
@@ -133,7 +146,19 @@ export function normalizeDiagram(raw: RawDiagram, repairs?: string[]): Diagram {
 	const nodeIds = new Set(nodes.map((n) => n.id));
 	const links = normalizeLinks(raw.links, nodeIds, repairs);
 	const settings = normalizeSettings(raw.settings, repairs);
-	return { nodes, links, settings };
+	const diagram: Diagram = { nodes, links, settings };
+	if (raw.budgetColors !== undefined) {
+		const saved = asRecord(raw.budgetColors);
+		const overrides: Partial<BudgetColors> = {};
+		for (const category of Object.keys(DEFAULT_BUDGET_COLORS) as BudgetCategory[]) {
+			const swatch = saved[category];
+			if (isSwatch(swatch)) overrides[category] = swatch;
+			else if (swatch !== undefined)
+				repairs?.push(`budget colors: unknown ${category} swatch — using default`);
+		}
+		if (Object.keys(overrides).length) diagram.budgetColors = overrides;
+	}
+	return diagram;
 }
 
 /** `theme` is never reported in repairs: the import path drops it and the load path keeps it. */

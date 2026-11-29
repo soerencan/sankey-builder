@@ -173,9 +173,9 @@ describe("SankeySvg", () => {
 		const markupBefore = container.querySelector("svg")?.outerHTML;
 
 		// The default graph's depths are fixed regardless of alignment, so
-		// alignment alone wouldn't move a pixel; palette reliably repaints.
+		// alignment alone wouldn't move a pixel; link color reliably repaints.
 		const changed = defaultState();
-		changed.settings.palette = "muted";
+		changed.settings.linkColor = "neutral";
 		mount(container, diagramOf(changed));
 
 		expect(container.querySelector("svg")?.outerHTML).not.toBe(markupBefore);

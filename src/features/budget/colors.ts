@@ -1,20 +1,11 @@
-import type { LinkCategory } from "../../model/budget";
+import { type BudgetCategory, type BudgetColors, DEFAULT_BUDGET_COLORS } from "../../model/budget";
 import { isComplete, type Link, type Node } from "../../model/graph";
 
-export const BUDGET_COLORS = {
-	income: "#af85df",
-	needs: "#528bed",
-	wants: "#f39b50",
-	savings: "#65b982",
-	unallocated: "#96999e",
-} as const;
-
-export function cashFlowColor(category?: LinkCategory): string {
-	return BUDGET_COLORS[category ?? "unallocated"];
-}
-
-export function createBudgetItemColorResolver(links: readonly Link[]) {
-	const categoryByItem = new Map<string, LinkCategory | "unallocated">();
+export function createBudgetItemColorResolver(
+	links: readonly Link[],
+	colors: BudgetColors = DEFAULT_BUDGET_COLORS,
+) {
+	const categoryByItem = new Map<string, BudgetCategory>();
 	const incomeSources = new Set<string>();
 	for (const link of links) {
 		if (!isComplete(link)) continue;
@@ -28,7 +19,7 @@ export function createBudgetItemColorResolver(links: readonly Link[]) {
 	}
 	return (node: Pick<Node, "id">) => {
 		// An income source stays recognizable even when it also has other cash flows.
-		if (incomeSources.has(node.id)) return BUDGET_COLORS.income;
-		return BUDGET_COLORS[categoryByItem.get(node.id) ?? "unallocated"];
+		if (incomeSources.has(node.id)) return colors.income;
+		return colors[categoryByItem.get(node.id) ?? "unallocated"];
 	};
 }

@@ -54,16 +54,6 @@ export const THEME_ICONS: Record<Theme, IconId> = {
 	dark: "icon-theme-dark",
 };
 
-export interface PaletteChoice {
-	value: Settings["palette"];
-	label: string;
-}
-
-export const PALETTE_CHOICES: readonly PaletteChoice[] = SETTING_DOMAINS.palette.map((value) => ({
-	value,
-	label: SETTING_LABELS.palette[value],
-}));
-
 export interface ThemeChoice {
 	value: Theme;
 	label: string;

@@ -1,5 +1,7 @@
 import { useRef } from "preact/hooks";
+import type { Swatch } from "../../model/swatches";
 import { Icon } from "../../shared/icon";
+import { SwatchButton } from "../settings/swatch-picker";
 import { ReorderFeedback } from "./reorder-feedback";
 import { useRowFocus } from "./use-row-focus";
 import { useRowSortable } from "./use-row-sortable";
@@ -12,6 +14,7 @@ export interface NodeView {
 
 export interface NodeEditorActions {
 	addNode(): void;
+	setNodeColor(id: string, color: Swatch): void;
 	deleteNode(id: string): void;
 	renameNode(id: string, name: string): void;
 	moveNode(from: number, to: number): void;
@@ -48,7 +51,11 @@ export function NodeEditor({ isBudgetMode, nodes, actions }: NodeEditorProps) {
 							<Icon id="icon-grip-vertical" />
 						</button>
 						{node.swatchColor && (
-							<span class="node-swatch" style={{ backgroundColor: node.swatchColor }} />
+							<SwatchButton
+								label={`Color for ${node.name}`}
+								value={node.swatchColor}
+								onSelect={(color) => actions.setNodeColor(node.id, color)}
+							/>
 						)}
 						<input
 							type="text"

@@ -1,4 +1,5 @@
 import { useRef } from "preact/hooks";
+import type { BudgetColors } from "../../model/budget";
 import type { Link } from "../../model/graph";
 import { Icon } from "../../shared/icon";
 import { LinkRow } from "./link-row";
@@ -15,13 +16,14 @@ export interface LinkEditorActions {
 }
 
 export interface LinkEditorProps {
+	colors: BudgetColors;
 	isBudgetMode: boolean;
 	links: readonly Readonly<Link>[];
 	nodes: readonly NodeView[];
 	actions: LinkEditorActions;
 }
 
-export function LinkEditor({ isBudgetMode, links, nodes, actions }: LinkEditorProps) {
+export function LinkEditor({ colors, isBudgetMode, links, nodes, actions }: LinkEditorProps) {
 	const rowsRef = useRef<HTMLDivElement>(null);
 	const focus = useRowFocus(links);
 	const reorder = useRowSortable(rowsRef, {
@@ -49,6 +51,7 @@ export function LinkEditor({ isBudgetMode, links, nodes, actions }: LinkEditorPr
 						key={link.id}
 						isBudgetMode={isBudgetMode}
 						link={link}
+						categoryColor={link.category && colors[link.category]}
 						index={index}
 						nodes={nodes}
 						actions={rowActions}

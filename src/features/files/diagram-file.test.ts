@@ -179,9 +179,7 @@ describe("parseImport repairs", () => {
 			{ id: "n2", name: "B", colorIndex: 1 },
 		]);
 		expect(result.diagram.settings.palette).toBe("balanced");
-		expect(result.repairs).toEqual([
-			"settings: manual colors are no longer supported — using the saved palette",
-		]);
+		expect(result.repairs).toEqual(["settings: legacy manual colors replaced with palette colors"]);
 	});
 
 	it("ignores an unrecognized legacy colorMode value silently", () => {
@@ -339,7 +337,7 @@ describe("normalizeState and parseImport agreement", () => {
 			"settings: unknown link color — using default",
 			"settings: unknown alignment — using default",
 			"settings: unknown aspect ratio — using default",
-			"settings: manual colors are no longer supported — using the saved palette",
+			"settings: legacy manual colors replaced with palette colors",
 		]);
 	});
 });

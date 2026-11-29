@@ -1,20 +1,20 @@
 import { isLinkCategory, LINK_CATEGORIES, type LinkCategory } from "../../model/budget";
-import { BUDGET_COLORS } from "./colors";
 
 const categoryOptions = Object.entries({ ...LINK_CATEGORIES, "": "Transfer" });
 
 interface CategorySelectProps {
+	color?: string;
 	category?: LinkCategory;
 	linkNumber: number;
 	onChange(category: LinkCategory | undefined): void;
 }
 
-export function CategorySelect({ category, linkNumber, onChange }: CategorySelectProps) {
+export function CategorySelect({ color, category, linkNumber, onChange }: CategorySelectProps) {
 	const selected = category ?? "";
 	return (
 		<select
 			class="link-category"
-			style={category ? { "--category-color": BUDGET_COLORS[category] } : undefined}
+			style={color ? { "--category-color": color } : undefined}
 			aria-label={`Category for link ${linkNumber}`}
 			value={selected}
 			onChange={(event) => {
