@@ -159,7 +159,7 @@ for (const theme of ["Light", "Dark"]) {
 }
 
 for (const savedMode of ["flow", "budget"] as const) {
-	test(`remembers ${savedMode} mode and link frequencies across reload and JSON round trip`, async ({
+	test(`remembers ${savedMode} mode, frequencies, and categories across reload and JSON round trip`, async ({
 		page,
 	}) => {
 		const legacy = {
@@ -176,18 +176,23 @@ for (const savedMode of ["flow", "budget"] as const) {
 		);
 		await page.reload();
 		const mode = page.getByRole("switch", { name: "Budget Mode" });
+		const firstCategory = page.getByRole("combobox", { name: "Category for link 1" });
+		const secondCategory = page.getByRole("combobox", { name: "Category for link 2" });
 		const firstFrequency = page.getByRole("combobox", { name: "Frequency for link 1" });
 		const secondFrequency = page.getByRole("combobox", { name: "Frequency for link 2" });
 		const amount = page.getByRole("textbox", { name: "Value for link 1" });
 		await expect(mode).not.toBeChecked();
 		await mode.check();
 		await expect(firstFrequency).toHaveValue("monthly");
+		await expect(firstCategory).toHaveValue("");
 		await firstFrequency.selectOption("annually");
+		await firstCategory.selectOption("income");
 		await expect(page.locator("#diagram text")).toHaveText(["Income", "Budget"]);
 		await expect(amount).toHaveValue("121");
 
 		await mode.uncheck();
 		await expect(firstFrequency).toHaveCount(0);
+		await expect(firstCategory).toHaveCount(0);
 		await expect(page.locator("#diagram text").first()).toHaveText("Income");
 		await page.getByRole("button", { name: "Add link" }).click();
 		await page.getByRole("combobox", { name: "Source for link 2" }).selectOption("a");
@@ -198,6 +203,8 @@ for (const savedMode of ["flow", "budget"] as const) {
 		await mode.check();
 		await expect(firstFrequency).toHaveValue("annually");
 		await expect(secondFrequency).toHaveValue("monthly");
+		await expect(firstCategory).toHaveValue("income");
+		await expect(secondCategory).toHaveValue("");
 		await mode.setChecked(savedMode === "budget");
 
 		const pending = page.waitForEvent("download");
@@ -205,10 +212,10 @@ for (const savedMode of ["flow", "budget"] as const) {
 		const buffer = await downloadBytes(await pending);
 		expect(JSON.parse(buffer.toString())).toMatchObject({
 			settings: { mode: savedMode },
-			links: [{ value: 121, frequency: "annually" }, { value: 1 }],
+			links: [{ value: 121, frequency: "annually", category: "income" }, { value: 1 }],
 		});
 
-		// Loading an older file replaces the current mode and link frequencies.
+		// Loading an older file replaces the current mode and link selections.
 		await mode.check();
 		await page.locator("#import-file").setInputFiles({
 			name: "legacy.json",
@@ -218,6 +225,7 @@ for (const savedMode of ["flow", "budget"] as const) {
 		await expect(mode).not.toBeChecked();
 		await mode.check();
 		await expect(firstFrequency).toHaveValue("monthly");
+		await expect(firstCategory).toHaveValue("");
 		await mode.setChecked(savedMode !== "budget");
 		await page
 			.locator("#import-file")
@@ -226,6 +234,8 @@ for (const savedMode of ["flow", "budget"] as const) {
 		await mode.check();
 		await expect(firstFrequency).toHaveValue("annually");
 		await expect(secondFrequency).toHaveValue("monthly");
+		await expect(firstCategory).toHaveValue("income");
+		await expect(secondCategory).toHaveValue("");
 		await expect(amount).toHaveValue("121");
 	});
 }

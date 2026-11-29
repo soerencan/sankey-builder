@@ -58,6 +58,25 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 	}
 });
 
+test("closing Theme preserves focus moved to Appearance before the close event", async ({
+	page,
+}) => {
+	await page.goto("./");
+	const appearance = page.getByRole("button", { name: "Appearance", exact: true });
+	await page.getByRole("button", { name: "Theme: System" }).click();
+	await appearance.evaluate(async (nextTrigger) => {
+		const dialog = document.querySelector("dialog[open]");
+		if (!(dialog instanceof HTMLDialogElement)) throw new Error("Theme dialog is missing");
+		const closed = new Promise<void>((resolve) =>
+			dialog.addEventListener("close", () => resolve(), { once: true }),
+		);
+		dialog.close();
+		nextTrigger.focus();
+		await closed;
+	});
+	await expect(appearance).toBeFocused();
+});
+
 test("palette Tab commits and advances focus in both directions", async ({ page, browserName }) => {
 	const tab = process.platform === "darwin" && browserName === "webkit" ? "Alt+Tab" : "Tab";
 	await page.goto("./");
@@ -82,12 +101,17 @@ for (const kind of ["node", "link"]) {
 		if (kind === "link") {
 			await page.getByRole("switch", { name: "Budget Mode" }).check();
 			await page.getByRole("combobox", { name: "Frequency for link 1" }).selectOption("quarterly");
+			await page.getByRole("combobox", { name: "Category for link 1" }).selectOption("income");
 		}
 		const rows = page.locator(`#${kind}-editor .${kind}-row:not(.row-fallback)`);
 		const handles = rows.locator(".drag-handle");
 		const originalNames = await handles.evaluateAll((elements) =>
 			elements.map((element) => element.getAttribute("aria-label")),
 		);
+		// Tagging income inserts the budget split above the editor. Both drag coordinates
+		// must be measured after scrolling the destination into view.
+		await handles.nth(0).scrollIntoViewIfNeeded();
+		await handles.nth(1).scrollIntoViewIfNeeded();
 		const first = await handles.nth(0).boundingBox();
 		const second = await handles.nth(1).boundingBox();
 		if (!first || !second) throw new Error("Reorder handles have no layout");
@@ -102,6 +126,7 @@ for (const kind of ["node", "link"]) {
 			await expect(clone.locator(".link-target")).toHaveValue("n3");
 			await expect(clone.locator(".link-value")).toHaveValue("1600");
 			await expect(clone.locator(".link-frequency")).toHaveValue("quarterly");
+			await expect(clone.locator(".link-category")).toHaveValue("income");
 		}
 		await page.mouse.move(second.x + second.width / 2, second.y + second.height - 2, { steps: 12 });
 		await expect(rows.nth(1).locator(".drag-handle")).toHaveAttribute(

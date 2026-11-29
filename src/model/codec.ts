@@ -1,4 +1,4 @@
-import { isLinkFrequency } from "./budget";
+import { isLinkCategory, isLinkFrequency } from "./budget";
 import type { Diagram, Link, Node, State } from "./graph";
 import { defaultState, nextLinkId } from "./graph";
 import type { DiagramSettingKey, DiagramSettings } from "./settings";
@@ -112,6 +112,11 @@ function normalizeLinks(rawLinks: unknown[], nodeIds: Set<string>, repairs?: str
 			link.frequency = value.frequency;
 		} else if (value.frequency !== undefined) {
 			repairs?.push(`link ${index + 1}: unknown frequency — using Monthly`);
+		}
+		if (isLinkCategory(value.category)) {
+			link.category = value.category;
+		} else if (value.category !== undefined) {
+			repairs?.push(`link ${index + 1}: unknown category — left unassigned`);
 		}
 		links.push(link);
 	});

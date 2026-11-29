@@ -1,4 +1,4 @@
-import type { LinkFrequency } from "./budget";
+import type { LinkCategory, LinkFrequency } from "./budget";
 import type { DiagramSettings, Settings } from "./settings";
 import { DEFAULT_SETTINGS, pickDiagramSettings } from "./settings";
 
@@ -20,6 +20,7 @@ export interface Link {
 	value: number;
 	/** An omitted frequency represents Monthly in legacy files and new rows. */
 	frequency?: LinkFrequency;
+	category?: LinkCategory;
 }
 
 export type CompleteLink = Link & { source: string; target: string };

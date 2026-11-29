@@ -66,9 +66,10 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 	await page.getByRole("switch", { name: "Budget Mode" }).check();
 	const row = page.locator(".link-row").first();
 	await row.getByRole("combobox", { name: "Frequency for link 1" }).selectOption("biannually");
-	await row.getByRole("textbox").fill("888888.8888");
+	await row.getByRole("combobox", { name: "Category for link 1" }).selectOption("savings");
+	await row.getByRole("textbox").fill("888888888.88");
 	for (const width of [
-		280, 320, 360, 390, 600, 659, 660, 661, 768, 959, 960, 961, 1024, 1280, 1440,
+		280, 320, 360, 390, 525, 526, 527, 600, 767, 768, 769, 1023, 1024, 1025, 1280, 1440,
 	]) {
 		await page.setViewportSize({ width, height: 900 });
 		const positions = await row.evaluate((element) => {
@@ -82,21 +83,28 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 				target: rect(".link-target"),
 				amount: rect(".link-value"),
 				frequency: rect(".link-frequency"),
+				category: rect(".link-category"),
 				remove: rect(".link-delete"),
 			};
 		});
-		const { source, target, amount, frequency, remove } = positions;
-		expect(frequency.top).toBe(remove.top);
-		expect(frequency.right).toBeLessThan(remove.left);
-		if (width < 660) {
+		const { source, target, amount, frequency, category, remove } = positions;
+		expect(category.top).toBe(remove.top);
+		expect(category.right).toBeLessThan(remove.left);
+		if (width < 526) {
 			expect(source.bottom).toBeLessThan(target.top);
 			expect(target.bottom).toBeLessThan(amount.top);
 			expect(amount.bottom).toBeLessThan(frequency.top);
+			expect(frequency.bottom).toBeLessThan(category.top);
 			expect(amount.right).toBe(source.right);
 		} else {
-			expect(source.top).toBe(frequency.top);
-			expect(amount.right).toBeLessThan(frequency.left);
+			expect(source.top).toBe(target.top);
 			expect(Math.abs(source.width - target.width)).toBeLessThan(1);
+			expect(amount.top).toBe(frequency.top);
+			expect(frequency.top).toBe(category.top);
+			expect(amount.right).toBeLessThan(frequency.left);
+			expect(frequency.right).toBeLessThan(category.left);
+			if (width < 768) expect(target.bottom).toBeLessThan(amount.top);
+			else expect(source.top).toBe(amount.top);
 		}
 		const heading = await page.locator("#diagram-heading").evaluate((element) => ({
 			height: element.getBoundingClientRect().height,
@@ -105,7 +113,7 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 		}));
 		expect(heading.height).toBe(heading.lineHeight);
 		if (width === 280) expect(heading.truncated).toBe(true);
-		if (width >= 660) expect(heading.truncated).toBe(false);
+		if (width >= 768) expect(heading.truncated).toBe(false);
 		const switchBounds = await page.locator(".budget-mode-switch").boundingBox();
 		const themeBounds = await page.locator("#theme-button").boundingBox();
 		if (!switchBounds || !themeBounds) throw new Error("Missing header control");

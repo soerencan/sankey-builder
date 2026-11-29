@@ -53,6 +53,8 @@ export function useDialog(): DialogHandle {
 		if (!dialog) return;
 		triggerRef.current = trigger;
 		if (dialog.open) return;
+		// Native dismissal restores the element focused before showModal(), even for pointer opens.
+		trigger.focus({ preventScroll: true });
 		dialog.showModal();
 		position();
 		window.addEventListener("resize", position);
@@ -65,15 +67,18 @@ export function useDialog(): DialogHandle {
 		initial?.focus();
 	}
 
-	// Focus is restored from the native "close" event, the one point every
-	// close path (close(), backdrop click, Escape) goes through.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the dialog element is stable for the hook's lifetime and `close` reads dialogRef.current fresh each call.
 	useLayoutEffect(() => {
 		const dialog = dialogRef.current;
 		if (!dialog) return;
 		function handleClose(): void {
+			if (!dialog || dialog.open) return;
 			stopPositioning();
-			triggerRef.current?.focus();
+			const doc = dialog.ownerDocument;
+			// The close event can arrive after the user has moved focus to another control.
+			if (doc.activeElement === doc.body || dialog.contains(doc.activeElement)) {
+				triggerRef.current?.focus();
+			}
 		}
 		function handleClick(event: MouseEvent): void {
 			if (event.target !== dialog || !dialog) return;

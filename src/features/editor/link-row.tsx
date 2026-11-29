@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import type { Link } from "../../model/graph";
 import { MAX_LINK_VALUE } from "../../model/validation";
 import { Icon } from "../../shared/icon";
+import { CategorySelect } from "../budget/category-select";
 import { FrequencySelect } from "../budget/frequency-select";
 import type { LinkEditorActions } from "./link-editor";
 import {
@@ -194,11 +195,18 @@ export function LinkRow({ isBudgetMode, link, index, nodes, actions, sourceRef }
 				onChange={handleChange}
 			/>
 			{isBudgetMode && (
-				<FrequencySelect
-					linkNumber={index + 1}
-					frequency={link.frequency}
-					onChange={(frequency) => actions.updateLink(link.id, { frequency })}
-				/>
+				<>
+					<FrequencySelect
+						linkNumber={index + 1}
+						frequency={link.frequency}
+						onChange={(frequency) => actions.updateLink(link.id, { frequency })}
+					/>
+					<CategorySelect
+						linkNumber={index + 1}
+						category={link.category}
+						onChange={(category) => actions.updateLink(link.id, { category })}
+					/>
+				</>
 			)}
 			<button
 				type="button"
