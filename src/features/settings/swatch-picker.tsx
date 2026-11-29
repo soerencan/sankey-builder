@@ -37,11 +37,12 @@ export function SwatchButton(choice: ColorChoice) {
 }
 
 const columns = 6;
-const groups = [COLOR_FAMILIES.slice(0, columns), COLOR_FAMILIES.slice(columns)].map(
+const pickerFamilies = Object.entries(COLOR_FAMILIES);
+const groups = [pickerFamilies.slice(0, columns), pickerFamilies.slice(columns)].map(
 	(families) => ({
 		families,
 		options: tones.flatMap((tone, row) =>
-			families.map(([family, ...colors]) => ({
+			families.map(([family, colors]) => ({
 				color: colors[row],
 				name: family === "Gray" ? grays[row] : [tone, family].filter(Boolean).join(" "),
 			})),

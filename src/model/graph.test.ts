@@ -18,6 +18,7 @@ import {
 	withoutLinkId,
 } from "./graph";
 import { DEFAULT_SETTINGS, pickDiagramSettings } from "./settings";
+import { COLOR_FAMILIES } from "./swatches";
 
 describe("defaultState", () => {
 	it("returns the starting graph and settings", () => {
@@ -360,6 +361,16 @@ describe("withoutLinkId", () => {
 });
 
 describe("node color allocation", () => {
+	it("visits all twelve families before moving to the next shade", () => {
+		const state: State = { nodes: [], links: [], settings: { ...DEFAULT_SETTINGS } };
+		const { Blue, Orange, Teal, Violet, Red, Olive, Rose, Gold, Cyan, Green, Coral, Gray } =
+			COLOR_FAMILIES;
+		const families = [Blue, Orange, Teal, Violet, Red, Olive, Rose, Gold, Cyan, Green, Coral, Gray];
+		const expected = [...families.map((shades) => shades[1]), Blue[0]];
+		for (let index = 0; index < expected.length; index++) addNode(state);
+		expect(state.nodes.map((node) => node.swatch)).toEqual(expected);
+	});
+
 	it("keeps surviving colors after edits and exhausts all 48 swatches before repeating", () => {
 		const state = defaultState();
 		deleteNode(state, "n2");
@@ -367,9 +378,15 @@ describe("node color allocation", () => {
 		const before = structuredClone(state.nodes);
 		while (state.nodes.length < 48) addNode(state);
 		expect(state.nodes.slice(0, before.length)).toEqual(before);
-		expect(new Set(state.nodes.map((node) => node.swatch)).size).toBe(48);
+		expect(new Set(state.nodes.map((node) => node.swatch))).toEqual(
+			new Set(Object.values(COLOR_FAMILIES).flat()),
+		);
 		addNode(state);
 		addNode(state);
-		expect(state.nodes[48].swatch).not.toBe(state.nodes[49].swatch);
+		expect(state.nodes[48].swatch).toBe("#528bed");
+		expect(state.nodes[49].swatch).toBe("#f39b50");
+		state.nodes[48].swatch = state.nodes[49].swatch;
+		addNode(state);
+		expect(state.nodes[50].swatch).toBe("#528bed");
 	});
 });

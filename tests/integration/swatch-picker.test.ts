@@ -3,7 +3,7 @@
 import { expect, it } from "vitest";
 import { byRole, click, getStoredState, mountApp, tick } from "../helpers/mount-app";
 
-it("starts at the node's color and applies the selected swatch only to that node", async () => {
+it("recolors only the selected node and reuses its freed swatch for the next node", async () => {
 	mountApp();
 	const trigger = byRole(document, "button", "Color for Salary");
 	click(trigger);
@@ -18,4 +18,7 @@ it("starts at the node's color and applies the selected swatch only to that node
 	expect(getStoredState().nodes[0].swatch).toBe("#7753a3");
 	expect(document.querySelector("#diagram rect")?.getAttribute("fill")).toBe("#7753a3");
 	expect(document.querySelectorAll("#diagram rect")[1].getAttribute("fill")).toBe("#f39b50");
+	click(byRole(document, "button", "Add node"));
+	await tick();
+	expect(getStoredState().nodes.at(-1)?.swatch).toBe("#528bed");
 });
