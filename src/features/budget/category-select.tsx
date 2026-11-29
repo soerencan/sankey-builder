@@ -1,4 +1,5 @@
 import { isLinkCategory, LINK_CATEGORIES, type LinkCategory } from "../../model/budget";
+import { COLOR_FAMILIES } from "../../model/swatches";
 
 const categoryOptions = Object.entries({ ...LINK_CATEGORIES, "": "Transfer" });
 
@@ -14,7 +15,7 @@ export function CategorySelect({ color, category, linkNumber, onChange }: Catego
 	return (
 		<select
 			class="link-category"
-			style={color ? { "--category-color": color } : undefined}
+			style={{ "--category-color": color ?? COLOR_FAMILIES.Gray[0] }}
 			aria-label={`Category for link ${linkNumber}`}
 			value={selected}
 			onChange={(event) => {

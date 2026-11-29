@@ -147,14 +147,8 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await expect(category(2).locator("option").last()).toHaveText("Transfer");
 	await expect(category(2).locator("option:checked")).toHaveText("Transfer");
 	await expect(category(1)).toHaveCSS("background-image", /radial-gradient.*88, 178, 163/);
-	const transferStyle = await category(2).evaluate((select) => {
-		const { color, backgroundImage } = getComputedStyle(select);
-		return { color, backgroundImage };
-	});
-	expect(transferStyle.backgroundImage).toMatch(
-		/radial-gradient\([^,]+, (transparent|rgba\(0, 0, 0, 0\))/,
-	);
-	expect(transferStyle.backgroundImage.split("radial-gradient")[1]).toContain(transferStyle.color);
+	const silverDot = /radial-gradient\([^,]+, rgb\(189, 194, 202\) 94%/;
+	await expect(category(2)).toHaveCSS("background-image", silverDot);
 	await expect(category(3)).toHaveCSS("background-image", /radial-gradient.*82, 139, 237/);
 	await expect(strokes.nth(1)).toHaveCSS("stroke", neutral);
 	await expect(fills.nth(2)).toHaveCSS("fill", neutral);
@@ -167,7 +161,7 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await expect(strokes.nth(2)).toHaveCSS("stroke", "rgb(82, 139, 237)");
 	await category(4).selectOption({ label: "Transfer" });
 	await expect(category(4)).toHaveValue("");
-	await expect(category(4)).toHaveCSS("background-image", transferStyle.backgroundImage);
+	await expect(category(4)).toHaveCSS("background-image", silverDot);
 	await expect(strokes.nth(3)).toHaveCSS("stroke", neutral);
 
 	await settingsButton.click();

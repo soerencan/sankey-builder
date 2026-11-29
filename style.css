@@ -506,12 +506,6 @@ select,
 		0.8rem 0.8rem;
 }
 
-.link-category:has(option[value=""]:checked) {
-	background-image:
-		var(--select-arrow),
-		radial-gradient(circle closest-side, transparent 66%, currentColor 73% 94%, transparent);
-}
-
 .link-row select[data-placeholder="true"],
 .link-row option[value=""]:disabled {
 	color: color-mix(in srgb, var(--ink) 60%, var(--control));
