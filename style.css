@@ -98,7 +98,8 @@ body {
 .app-header h1,
 .diagram-toolbar h2,
 .data-card-header h2,
-.data-section h3 {
+.data-section h3,
+#swatch-picker-heading {
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
