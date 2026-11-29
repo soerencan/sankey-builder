@@ -366,7 +366,8 @@ button:disabled {
 
 input[type="text"],
 input[type="number"],
-select {
+select,
+.color-button {
 	font-size: 1rem;
 	line-height: 1.25;
 	border: 1px solid var(--border);
@@ -381,7 +382,8 @@ select {
    the cost of the native arrow. The replacement chevron is two gradient
    squares meeting in a ▾; gradients can read var(--ink), so it follows both
    themes without duplicated SVG assets. */
-select {
+select,
+.color-button {
 	-webkit-appearance: none;
 	appearance: none;
 	padding-right: 1.7rem;
@@ -423,13 +425,10 @@ select {
 }
 
 .color-button {
-	display: inline-grid;
-	place-items: center;
+	display: inline-flex;
+	align-items: center;
 	flex: 0 0 auto;
-	width: 1.5rem;
-	min-height: 1.5rem;
-	padding: 0;
-	border: 0;
+	width: 3.25rem;
 }
 
 .color-swatch,
@@ -774,12 +773,8 @@ dialog::backdrop {
 	outline-offset: 2px;
 }
 @media (pointer: coarse) {
-	.color-button,
 	.swatch-option {
 		min-height: 44px;
-	}
-	.color-button {
-		width: 44px;
 	}
 }
 
