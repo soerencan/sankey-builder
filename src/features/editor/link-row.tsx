@@ -29,6 +29,7 @@ function linkValueErrorId(id: string): string {
 function linkValueErrorMessage(reason: LinkValueInvalidReason, maxFractionDigits: number): string {
 	switch (reason) {
 		case "precision":
+			if (maxFractionDigits === 0) return "Enter a whole number.";
 			return `Enter a number with up to ${maxFractionDigits} decimal places.`;
 		case "above-maximum":
 			return `Enter a number no greater than ${MAX_LINK_VALUE}.`;
@@ -113,10 +114,11 @@ export function LinkRow({
 	const [draft, setDraft] = useState<LinkValueDraft | null>(null);
 	const activeDraft = draft?.currency === currency ? draft : null;
 	const hasCurrency = currency !== "none";
-	const maxFractionDigits = hasCurrency ? 2 : DEFAULT_MAX_FRACTION_DIGITS;
+	const currencyFormatter = hasCurrency ? getBudgetAmountFormatter(currency) : null;
+	const maxFractionDigits =
+		currencyFormatter?.resolvedOptions().maximumFractionDigits ?? DEFAULT_MAX_FRACTION_DIGITS;
 	const valueText =
-		activeDraft?.text ??
-		(hasCurrency ? getBudgetAmountFormatter(currency).format(link.value) : String(link.value));
+		activeDraft?.text ?? currencyFormatter?.format(link.value) ?? String(link.value);
 
 	function commitDraft(text: string): void {
 		const parsed = parseLinkValue(text, maxFractionDigits);

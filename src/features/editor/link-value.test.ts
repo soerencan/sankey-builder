@@ -62,6 +62,10 @@ describe("truncateFractionDigits", () => {
 });
 
 describe.each([".", ","])("currency precision with %s as the decimal separator", (separator) => {
+	it("truncates a pasted whole-currency amount at the separator", () => {
+		expect(truncateFractionDigits(`12${separator}345`, 0)).toBe("12");
+	});
+
 	it("applies the same two-digit cap to parsing, typing, and paste", () => {
 		const valid = `12${separator}34`;
 		const overPrecise = `${valid}56`;

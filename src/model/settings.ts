@@ -7,7 +7,7 @@ export const SETTING_DOMAINS = {
 	linkColor: ["target", "source", "gradient", "neutral"],
 	budgetLinkColor: ["solid", "gradient"],
 	showAmounts: ["off", "on"],
-	currency: ["none", "EUR", "USD", "GBP"],
+	currency: ["none", ...(Intl.supportedValuesOf?.("currency") ?? ["EUR", "GBP", "USD"])],
 	alignment: ["left", "center", "right", "justify"],
 	aspectRatio: ["a-series", "3:2", "16:9", "2:1", "3:1"],
 	theme: ["auto", "light", "dark"],
@@ -42,8 +42,11 @@ export function isSettingValue<K extends keyof Settings>(
 	key: K,
 	value: unknown,
 ): value is Settings[K] {
+	if (typeof value !== "string") return false;
+	// A file can contain a currency offered by another browser's version of Intl.
+	if (key === "currency") return value === "none" || /^[A-Z]{3}$/.test(value);
 	const domain: readonly string[] = SETTING_DOMAINS[key];
-	return typeof value === "string" && domain.includes(value);
+	return domain.includes(value);
 }
 
 export function pickDiagramSettings(settings: DiagramSettings): DiagramSettings {

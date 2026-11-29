@@ -103,26 +103,26 @@ test.describe("localized amounts", () => {
 		await expect(income).toHaveText("Income 1.600,00");
 		await settings.click();
 		await expect(currency).toHaveValue("none");
-		await expect(currency.getByRole("option")).toHaveText([
-			"None",
-			"Euros (€)",
-			"Dollars ($)",
-			"Pounds (£)",
-		]);
-		await currency.selectOption({ label: "Dollars ($)" });
+		expect(
+			await currency.evaluate((select: HTMLSelectElement) =>
+				Array.from(select.options, (option) => option.value),
+			),
+		).toEqual(await page.evaluate(() => ["none", ...Intl.supportedValuesOf("currency")]));
+		await expect(currency.locator('option[value="USD"]')).toHaveText(/USD — .*Dollar/i);
+		await currency.selectOption("USD");
 		await page.keyboard.press("Escape");
 		await expect(income).toHaveText("Income 1.600,00 $");
 		await settings.click();
-		await currency.selectOption("EUR");
+		await currency.selectOption("KWD");
 		await page.keyboard.press("Escape");
-		await expect(income).toHaveText("Income 1.600,00 €");
+		await expect(income).toHaveText("Income 1.600,000 KWD");
 		await expect(page.getByRole("textbox", { name: "Value for link 1", exact: true })).toHaveValue(
-			/1\.600,00\s€/,
+			/1\.600,000\sKWD/,
 		);
 		await mode.uncheck();
 		await page.reload();
 		await mode.check();
-		await expect(income).toHaveText("Income 1.600,00 €");
+		await expect(income).toHaveText("Income 1.600,000 KWD");
 
 		const pending = page.waitForEvent("download");
 		await page.getByRole("button", { name: "Export JSON" }).click();
@@ -131,10 +131,22 @@ test.describe("localized amounts", () => {
 		await currency.selectOption("none");
 		await page.keyboard.press("Escape");
 		await expect(income).toHaveText("Income 1.600,00");
+		// Import into a browser whose currency picker omits the saved code.
+		await page.addInitScript(() => {
+			const supportedValuesOf = Intl.supportedValuesOf;
+			Intl.supportedValuesOf = (key) => supportedValuesOf(key).filter((value) => value !== "KWD");
+		});
+		await page.reload();
+		await settings.click();
+		await expect(currency.locator('option[value="KWD"]')).toHaveCount(0);
+		await page.keyboard.press("Escape");
 		await page
 			.locator("#import-file")
 			.setInputFiles({ name: "budget.json", mimeType: "application/json", buffer });
-		await expect(income).toHaveText("Income 1.600,00 €");
+		await expect(income).toHaveText("Income 1.600,000 KWD");
+		await page.reload();
+		await settings.click();
+		await expect(currency).toHaveValue("KWD");
 	});
 });
 

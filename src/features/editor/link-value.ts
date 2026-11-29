@@ -52,5 +52,7 @@ export function truncateFractionDigits(
 	maxFractionDigits = DEFAULT_MAX_FRACTION_DIGITS,
 ): string {
 	const separator = raw.search(/[.,]/);
-	return separator === -1 ? raw : raw.slice(0, separator + 1 + maxFractionDigits);
+	if (separator === -1) return raw;
+	if (maxFractionDigits === 0) return raw.slice(0, separator);
+	return raw.slice(0, separator + 1 + maxFractionDigits);
 }

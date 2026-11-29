@@ -7,7 +7,7 @@ import {
 import { ChoiceDialog } from "../../shared/choice-dialog";
 import { Icon } from "../../shared/icon";
 import { useDialog } from "../../shared/use-dialog";
-import { SETTING_LABELS } from "./options";
+import { currencyLabel, SETTING_LABELS } from "./options";
 
 export type SetDiagramSetting = <K extends DiagramSettingKey>(key: K, value: Settings[K]) => void;
 
@@ -38,6 +38,9 @@ export function SettingsControl({
 							{SETTING_LABELS[key][value as Settings[K]]}
 						</option>
 					))}
+					{key === "currency" && !SETTING_DOMAINS.currency.includes(settings.currency) && (
+						<option value={settings.currency}>{currencyLabel(settings.currency)}</option>
+					)}
 				</select>
 			</label>
 		);

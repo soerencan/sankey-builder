@@ -7,10 +7,16 @@ import type { Settings, Theme } from "../../model/settings";
 import { SETTING_DOMAINS } from "../../model/settings";
 import type { IconId } from "../../shared/icon";
 
+const currencyNames = new Intl.DisplayNames(undefined, { type: "currency", fallback: "none" });
+
+export function currencyLabel(code: string): string {
+	if (code === "none") return "None";
+	const name = currencyNames.of(code);
+	return name ? `${code} — ${name}` : code;
+}
+
 /**
- * One outer record over every setting, each inner record over every value,
- * so a new setting or a new value without a label fails typecheck. A
- * standalone `Record<Palette, string>` would only catch the latter.
+ * Static choices require a label at compile time. Currency choices come from Intl.
  */
 export const SETTING_LABELS: { [K in keyof Settings]: Record<Settings[K], string> } = {
 	mode: { flow: "Flow", budget: "Budget Mode" },
@@ -28,7 +34,7 @@ export const SETTING_LABELS: { [K in keyof Settings]: Record<Settings[K], string
 		neutral: "Neutral",
 	},
 	showAmounts: { off: "Off", on: "On" },
-	currency: { none: "None", EUR: "Euros (€)", USD: "Dollars ($)", GBP: "Pounds (£)" },
+	currency: Object.fromEntries(SETTING_DOMAINS.currency.map((code) => [code, currencyLabel(code)])),
 	budgetLinkColor: { solid: "Solid", gradient: "Gradient" },
 	alignment: {
 		left: "Left",

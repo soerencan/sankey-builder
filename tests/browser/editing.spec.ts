@@ -132,6 +132,44 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 test.describe("currency amount editing", () => {
 	test.use({ locale: "de-DE" });
 
+	test("uses the currency precision in the editor, Budget Split, and diagram", async ({ page }) => {
+		await page.goto("./");
+		await page.getByRole("switch", { name: "Budget Mode" }).check();
+		await page
+			.getByRole("combobox", { name: "Category for link 1", exact: true })
+			.selectOption("income");
+		const settings = page.getByRole("button", { name: "Settings", exact: true });
+		const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+		const income = page.getByRole("region", { name: "Budget Split" }).getByRole("listitem").first();
+		const salary = page.locator("#diagram text").filter({ hasText: "Salary" });
+		for (const [currency, value] of [
+			["JPY", 12],
+			["KWD", 12.345],
+		] as const) {
+			await settings.click();
+			await page.getByRole("combobox", { name: "Currency" }).selectOption(currency);
+			await page.getByRole("switch", { name: "Show amounts" }).check();
+			await page.keyboard.press("Escape");
+			const formatted = await page.evaluate(
+				([currency, value]) =>
+					new Intl.NumberFormat("de-DE", {
+						style: "currency",
+						currency,
+						currencyDisplay: "narrowSymbol",
+					}).format(value),
+				[currency, value] as const,
+			);
+			for (const separator of [",", "."]) {
+				await amount.fill("");
+				await amount.pressSequentially(`12${separator}3456`);
+				await amount.blur();
+				await expect(amount).toHaveValue(formatted);
+				await expect(income).toHaveText(`Income ${formatted}`);
+				await expect(salary).toHaveText(`Salary ${formatted}`);
+			}
+		}
+	});
+
 	test("preserves existing precision and edits currency amounts with either decimal separator", async ({
 		page,
 	}) => {
