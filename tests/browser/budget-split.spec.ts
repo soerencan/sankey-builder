@@ -56,3 +56,50 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	await mode.uncheck();
 	await expect(panel).toHaveCount(0);
 });
+
+test("switching modes keeps Budget item swatches and diagram colors in sync and restores Flow gradients", async ({
+	page,
+}) => {
+	await page.goto("./");
+	const appearance = page.getByRole("button", { name: "Appearance" });
+	const dialog = page.getByRole("dialog", { name: "Appearance" });
+	const linkColors = dialog.getByRole("combobox", { name: "Link colors" });
+	await appearance.click();
+	await linkColors.selectOption("gradient");
+	await dialog.getByRole("button", { name: "Close" }).click();
+
+	const mode = page.getByRole("switch", { name: "Budget Mode" });
+	await mode.check();
+	const category = (row: number) =>
+		page.getByRole("combobox", { name: `Category for link ${row}` });
+	await category(1).selectOption("income");
+	await category(3).selectOption("needs");
+	const diagram = page.getByRole("img", { name: "Sankey diagram" });
+	const fills = diagram.locator("rect");
+	const strokes = diagram.locator("path");
+	const swatches = page.locator(".node-swatch");
+	const income = "rgb(175, 133, 223)";
+	const neutral = "rgb(150, 153, 158)";
+	await expect(strokes.nth(0)).toHaveCSS("stroke", income);
+	await expect(fills.nth(0)).toHaveCSS("fill", income);
+	await expect(swatches.nth(0)).toHaveCSS("background-color", income);
+	await expect(strokes.nth(1)).toHaveCSS("stroke", neutral);
+	await expect(fills.nth(2)).toHaveCSS("fill", neutral);
+	await expect(diagram.locator("linearGradient")).toHaveCount(0);
+
+	// Budget already has mixed flows. Making it an income source takes precedence.
+	await category(4).selectOption("income");
+	await expect(fills.nth(2)).toHaveCSS("fill", income);
+	await expect(swatches.nth(2)).toHaveCSS("background-color", income);
+	await expect(strokes.nth(2)).toHaveCSS("stroke", "rgb(82, 139, 237)");
+
+	await appearance.click();
+	await expect(dialog.getByRole("combobox", { name: "Color saturation" })).toHaveCount(0);
+	await expect(linkColors).toHaveCount(0);
+	await dialog.getByRole("button", { name: "Close" }).click();
+	await mode.uncheck();
+	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
+	await expect(diagram.locator("linearGradient")).toHaveCount(5);
+	await appearance.click();
+	await expect(linkColors).toHaveValue("gradient");
+});

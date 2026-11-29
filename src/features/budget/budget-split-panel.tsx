@@ -1,5 +1,6 @@
 import { LINK_CATEGORIES, monthlyAverage } from "../../model/budget";
 import { isComplete, type Link } from "../../model/graph";
+import { BUDGET_COLORS } from "./colors";
 
 const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 });
 const labels = { ...LINK_CATEGORIES, unallocated: "Unallocated" };
@@ -41,7 +42,10 @@ export function BudgetSplitPanel({ links }: { links: readonly Link[] }) {
 						<span
 							key={category}
 							data-category={category}
-							style={{ width: `${(totals[category] / scale) * 100}%` }}
+							style={{
+								background: BUDGET_COLORS[category],
+								width: `${(totals[category] / scale) * 100}%`,
+							}}
 						/>
 					))}
 					{overIncome && (
@@ -53,7 +57,11 @@ export function BudgetSplitPanel({ links }: { links: readonly Link[] }) {
 				</div>
 				<ul class="budget-split-legend">
 					{segments.map((category) => (
-						<li key={category} data-category={category}>
+						<li
+							key={category}
+							data-category={category}
+							style={{ "--category-color": BUDGET_COLORS[category] }}
+						>
 							{labels[category]} {formatShare(totals[category] / totals.income)}
 						</li>
 					))}

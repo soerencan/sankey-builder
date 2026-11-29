@@ -7,16 +7,13 @@ import {
 	sankeyLinkHorizontal,
 	sankeyRight,
 } from "d3-sankey";
-import { monthlyAverage } from "../../model/budget";
+import { type LinkCategory, monthlyAverage } from "../../model/budget";
 import type { CompleteLink, Diagram, Node } from "../../model/graph";
 import { isComplete } from "../../model/graph";
 import type { Alignment } from "../../model/settings";
 import { aspectRatioOption } from "../../model/settings";
 
-// Not `Record<string, unknown>`: SankeyLink<N, L> is `L & SankeyLinkMinimal`,
-// and `Link`, an interface without an index signature, can't satisfy that
-// intersection. `object` has no index signature to satisfy.
-type LinkExtra = object;
+type LinkExtra = Pick<CompleteLink, "category">;
 
 type SankeyGraphNode = SankeyNode<Node, LinkExtra>;
 type SankeyGraphLink = SankeyLink<Node, LinkExtra>;
@@ -54,6 +51,7 @@ export interface LayoutNode {
 }
 
 export interface LayoutLink {
+	category?: LinkCategory;
 	index: number;
 	source: LayoutNode;
 	target: LayoutNode;
@@ -133,6 +131,7 @@ export function layoutDiagram(
 		nodes,
 		links: graph.links.map((link) => ({
 			index: link.index,
+			category: link.category,
 			source: lookup(link.source),
 			target: lookup(link.target),
 			width: link.width,

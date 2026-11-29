@@ -144,41 +144,45 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 			</ChoiceDialog>
 
 			<ChoiceDialog id="display-dialog" heading="Appearance" handle={displayDialog}>
-				<div class="setting-field">
-					<span id="setting-palette-label">Color saturation</span>
-					<PaletteSelect
-						id="setting-palette"
-						value={settings.palette}
-						labelledBy="setting-palette-label"
-						onSelect={(value) => actions.setDiagramSetting("palette", value)}
-					/>
-				</div>
+				{!isBudgetMode && (
+					<div class="setting-field">
+						<span id="setting-palette-label">Color saturation</span>
+						<PaletteSelect
+							id="setting-palette"
+							value={settings.palette}
+							labelledBy="setting-palette-label"
+							onSelect={(value) => actions.setDiagramSetting("palette", value)}
+						/>
+					</div>
+				)}
 				{(
 					[
 						["linkColor", "Link colors"],
 						["alignment", "Node alignment"],
 						["aspectRatio", "Aspect ratio"],
 					] as const
-				).map(([key, label]) => (
-					<label class="setting-field" key={key}>
-						<span id={`setting-${key}-label`}>{label}</span>
-						<select
-							aria-labelledby={`setting-${key}-label`}
-							value={settings[key]}
-							onChange={(event) => {
-								const value = event.currentTarget.value;
-								const option = SETTING_DOMAINS[key].find((option) => option === value);
-								if (option) actions.setDiagramSetting(key, option);
-							}}
-						>
-							{SETTING_DOMAINS[key].map((value) => (
-								<option key={value} value={value}>
-									{(SETTING_LABELS[key] as Record<string, string>)[value]}
-								</option>
-							))}
-						</select>
-					</label>
-				))}
+				)
+					.filter(([key]) => key !== "linkColor" || !isBudgetMode)
+					.map(([key, label]) => (
+						<label class="setting-field" key={key}>
+							<span id={`setting-${key}-label`}>{label}</span>
+							<select
+								aria-labelledby={`setting-${key}-label`}
+								value={settings[key]}
+								onChange={(event) => {
+									const value = event.currentTarget.value;
+									const option = SETTING_DOMAINS[key].find((option) => option === value);
+									if (option) actions.setDiagramSetting(key, option);
+								}}
+							>
+								{SETTING_DOMAINS[key].map((value) => (
+									<option key={value} value={value}>
+										{(SETTING_LABELS[key] as Record<string, string>)[value]}
+									</option>
+								))}
+							</select>
+						</label>
+					))}
 			</ChoiceDialog>
 
 			<div id="diagram" ref={diagramRef} style={diagramStyle}>

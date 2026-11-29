@@ -1,12 +1,17 @@
 import { useMemo } from "preact/hooks";
 import type { Diagram } from "../../model/graph";
 import type { LinkColorMode, Settings } from "../../model/settings";
+import { cashFlowColor } from "../budget/colors";
 import type { NodeColorResolver } from "./colors";
-import { createNodeColorResolver } from "./colors";
+import { createDiagramNodeColorResolver } from "./colors";
 import type { LayoutLink } from "./layout";
 import { layoutDiagram } from "./layout";
 
-function linkStroke(mode: LinkColorMode, nodeColor: NodeColorResolver): (d: LayoutLink) => string {
+function linkStroke(
+	mode: LinkColorMode | "category",
+	nodeColor: NodeColorResolver,
+): (d: LayoutLink) => string {
+	if (mode === "category") return (link) => cashFlowColor(link.category);
 	if (mode === "source") return (d) => nodeColor(d.source);
 	if (mode === "target") return (d) => nodeColor(d.target);
 	if (mode === "neutral") return () => "#aaa";
@@ -31,13 +36,14 @@ export function SankeySvg({ diagram, displayMode }: SankeySvgProps) {
 		if (!diagram) return null;
 		const layout = layoutDiagram(diagram, displayMode);
 		if (!layout) return null;
-		return { layout, nodeColor: createNodeColorResolver(diagram.nodes, diagram.settings.palette) };
+		return { layout, nodeColor: createDiagramNodeColorResolver(diagram, displayMode) };
 	}, [diagram, displayMode]);
 
 	if (!diagram || !positioned) return null;
 	const { layout, nodeColor } = positioned;
 	const { width, height, nodes, links } = layout;
-	const stroke = linkStroke(diagram.settings.linkColor, nodeColor);
+	const linkColor = displayMode === "budget" ? "category" : diagram.settings.linkColor;
+	const stroke = linkStroke(linkColor, nodeColor);
 
 	return (
 		// role="img" and aria-label name the svg without a <title>, which export.ts's clone would otherwise leak into exported files.
@@ -48,7 +54,7 @@ export function SankeySvg({ diagram, displayMode }: SankeySvgProps) {
 			<g fill="none" stroke-opacity={0.5}>
 				{links.map((link) => (
 					<g key={link.index}>
-						{diagram.settings.linkColor === "gradient" && (
+						{linkColor === "gradient" && (
 							<linearGradient
 								id={`link-grad-${link.index}`}
 								gradientUnits="userSpaceOnUse"

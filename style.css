@@ -236,33 +236,12 @@ body {
 	padding: 1rem;
 }
 
-.budget-split [data-category="needs"] {
-	--category-color: #528bed;
-}
-
-.budget-split [data-category="wants"] {
-	--category-color: #f39b50;
-}
-
-.budget-split [data-category="savings"] {
-	--category-color: #65b982;
-}
-
-.budget-split [data-category="unallocated"] {
-	--category-color: #96999e;
-}
-
 .budget-split-bar {
 	position: relative;
 	display: flex;
 	height: 1rem;
 	border-radius: var(--radius-sm);
 	overflow: hidden;
-}
-
-.budget-split-bar [data-category],
-.budget-split-legend li::before {
-	background: var(--category-color);
 }
 
 .budget-income-marker {
@@ -291,6 +270,7 @@ body {
 }
 
 .budget-split-legend li::before {
+	background: var(--category-color);
 	content: "";
 	width: 0.75rem;
 	height: 0.75rem;
