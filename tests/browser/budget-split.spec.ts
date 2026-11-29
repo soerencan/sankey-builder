@@ -110,7 +110,18 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 
 	await appearance.click();
 	await expect(dialog.getByRole("combobox", { name: "Color saturation" })).toHaveCount(0);
-	await expect(linkColors).toHaveCount(0);
+	await expect(linkColors.locator("option")).toHaveText(["Solid", "Gradient"]);
+	await expect(linkColors).toHaveValue("solid");
+	await linkColors.selectOption("gradient");
+	const incomeGradient = diagram.locator("#link-grad-0 stop");
+	await expect(incomeGradient.first()).toHaveCSS("stop-color", income);
+	await expect(incomeGradient.last()).toHaveCSS("stop-color", neutral);
+	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
+	await page.reload();
+	await appearance.click();
+	await expect(linkColors).toHaveValue("gradient");
+	await linkColors.selectOption("solid");
+	await expect(strokes.first()).toHaveCSS("stroke", income);
 	await dialog.getByRole("button", { name: "Close" }).click();
 	await mode.uncheck();
 	await expect(page.locator(".node-swatch")).toHaveCount(6);

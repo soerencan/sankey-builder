@@ -157,32 +157,30 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 				)}
 				{(
 					[
-						["linkColor", "Link colors"],
+						[isBudgetMode ? "budgetLinkColor" : "linkColor", "Link colors"],
 						["alignment", "Node alignment"],
 						["aspectRatio", "Aspect ratio"],
 					] as const
-				)
-					.filter(([key]) => key !== "linkColor" || !isBudgetMode)
-					.map(([key, label]) => (
-						<label class="setting-field" key={key}>
-							<span id={`setting-${key}-label`}>{label}</span>
-							<select
-								aria-labelledby={`setting-${key}-label`}
-								value={settings[key]}
-								onChange={(event) => {
-									const value = event.currentTarget.value;
-									const option = SETTING_DOMAINS[key].find((option) => option === value);
-									if (option) actions.setDiagramSetting(key, option);
-								}}
-							>
-								{SETTING_DOMAINS[key].map((value) => (
-									<option key={value} value={value}>
-										{(SETTING_LABELS[key] as Record<string, string>)[value]}
-									</option>
-								))}
-							</select>
-						</label>
-					))}
+				).map(([key, label]) => (
+					<label class="setting-field" key={key}>
+						<span id={`setting-${key}-label`}>{label}</span>
+						<select
+							aria-labelledby={`setting-${key}-label`}
+							value={settings[key]}
+							onChange={(event) => {
+								const value = event.currentTarget.value;
+								const option = SETTING_DOMAINS[key].find((option) => option === value);
+								if (option) actions.setDiagramSetting(key, option);
+							}}
+						>
+							{SETTING_DOMAINS[key].map((value) => (
+								<option key={value} value={value}>
+									{(SETTING_LABELS[key] as Record<string, string>)[value]}
+								</option>
+							))}
+						</select>
+					</label>
+				))}
 			</ChoiceDialog>
 
 			<div id="diagram" ref={diagramRef} style={diagramStyle}>

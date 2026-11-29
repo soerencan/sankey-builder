@@ -63,6 +63,7 @@ describe("DEFAULT_SETTINGS", () => {
 			mode: "flow",
 			palette: "balanced",
 			linkColor: "target",
+			budgetLinkColor: "solid",
 			alignment: "left",
 			aspectRatio: "16:9",
 			theme: "auto",
@@ -91,6 +92,7 @@ describe("pickDiagramSettings", () => {
 			mode: DEFAULT_SETTINGS.mode,
 			palette: DEFAULT_SETTINGS.palette,
 			linkColor: DEFAULT_SETTINGS.linkColor,
+			budgetLinkColor: DEFAULT_SETTINGS.budgetLinkColor,
 			alignment: DEFAULT_SETTINGS.alignment,
 			aspectRatio: DEFAULT_SETTINGS.aspectRatio,
 		});

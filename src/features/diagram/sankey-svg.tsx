@@ -8,10 +8,10 @@ import type { LayoutLink } from "./layout";
 import { layoutDiagram } from "./layout";
 
 function linkStroke(
-	mode: LinkColorMode | "category",
+	mode: LinkColorMode | Settings["budgetLinkColor"],
 	nodeColor: NodeColorResolver,
 ): (d: LayoutLink) => string {
-	if (mode === "category") return (link) => cashFlowColor(link.category);
+	if (mode === "solid") return (link) => cashFlowColor(link.category);
 	if (mode === "source") return (d) => nodeColor(d.source);
 	if (mode === "target") return (d) => nodeColor(d.target);
 	if (mode === "neutral") return () => "#aaa";
@@ -42,7 +42,8 @@ export function SankeySvg({ diagram, displayMode }: SankeySvgProps) {
 	if (!diagram || !positioned) return null;
 	const { layout, nodeColor } = positioned;
 	const { width, height, nodes, links } = layout;
-	const linkColor = displayMode === "budget" ? "category" : diagram.settings.linkColor;
+	const linkColor =
+		displayMode === "budget" ? diagram.settings.budgetLinkColor : diagram.settings.linkColor;
 	const stroke = linkStroke(linkColor, nodeColor);
 
 	return (

@@ -27,6 +27,7 @@ export const SETTING_LABELS: { [K in keyof Settings]: Record<Settings[K], string
 		gradient: "Gradient",
 		neutral: "Neutral",
 	},
+	budgetLinkColor: { solid: "Solid", gradient: "Gradient" },
 	alignment: {
 		left: "Left",
 		center: "Center",

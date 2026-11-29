@@ -21,6 +21,7 @@ export const SETTING_NAMES: Record<DiagramSettingKey, string> = {
 	mode: "mode",
 	palette: "palette",
 	linkColor: "link color",
+	budgetLinkColor: "budget link color",
 	alignment: "alignment",
 	aspectRatio: "aspect ratio",
 };

@@ -15,6 +15,7 @@ function sampleState(): State {
 			...DEFAULT_SETTINGS,
 			palette: "grayscale",
 			linkColor: "neutral",
+			budgetLinkColor: "gradient",
 			alignment: "center",
 			aspectRatio: "16:9",
 			theme: "dark",
@@ -227,6 +228,7 @@ describe("parseImport repairs", () => {
 				mode: "flow",
 				palette: "balanced",
 				linkColor: "source",
+				budgetLinkColor: "solid",
 				alignment: "center",
 				aspectRatio: "2:1",
 			});
