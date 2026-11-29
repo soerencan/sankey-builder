@@ -251,14 +251,11 @@ input[role="switch"]:checked::before {
 	gap: 1rem;
 }
 
-.budget-ring-frame {
-	flex: 0 1 10rem;
-	max-width: 100%;
-}
-
 .budget-rings {
 	display: block;
-	width: 100%;
+	flex: none;
+	align-self: center;
+	width: min(15rem, 100%);
 	aspect-ratio: 1;
 }
 
@@ -888,10 +885,6 @@ dialog[open] {
 		width: calc(15ch + 1rem + 3px);
 	}
 
-	.budget-ring-frame {
-		flex-basis: clamp(7rem, calc(var(--diagram-preview-height, 360px) / 2), 18rem);
-	}
-
 	.sankey-canvas {
 		width: min(100%, calc(var(--diagram-preview-height, 360px) * var(--diagram-aspect-number, 2)));
 	}
@@ -914,7 +907,6 @@ dialog[open] {
 
 @media (min-width: 64rem) {
 	.budget-split-body {
-		flex: 1;
 		flex-direction: column;
 		flex-wrap: nowrap;
 		align-items: stretch;
@@ -922,19 +914,6 @@ dialog[open] {
 
 	.budget-split-legend {
 		flex: 0 1 auto;
-	}
-
-	.budget-ring-frame {
-		/* The Sankey sets the preview height. Give the rings the space above the legend. */
-		container-type: size;
-		display: grid;
-		place-items: center;
-		flex: 1;
-		min-height: 5rem;
-	}
-
-	.budget-rings {
-		width: min(100cqw, 100cqh);
 	}
 
 	.data-sections {

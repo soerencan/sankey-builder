@@ -50,32 +50,30 @@ function BudgetRings({
 		.reverse();
 
 	return (
-		<div class="budget-ring-frame">
-			<svg class="budget-rings" viewBox="-50 -50 100 100" aria-hidden="true">
-				<g fill="none" stroke-width={strokeWidth} transform="rotate(-90)">
-					<circle r={incomeRadius} stroke="var(--border)" />
-					<circle r={allocationRadius} stroke="var(--border)" />
+		<svg class="budget-rings" viewBox="-50 -50 100 100" aria-hidden="true">
+			<g fill="none" stroke-width={strokeWidth} transform="rotate(-90)">
+				<circle r={incomeRadius} stroke="var(--border)" />
+				<circle r={allocationRadius} stroke="var(--border)" />
+				<circle
+					r={incomeRadius}
+					pathLength="1"
+					data-category="income"
+					stroke={colors.income}
+					stroke-dasharray={overIncome ? `${incomeFraction} 1` : undefined}
+				/>
+				{/* Paint cumulative arcs back to front so neighboring colors meet on a solid stroke. */}
+				{allocationArcs.map(({ category, end }, index) => (
 					<circle
-						r={incomeRadius}
+						key={category}
+						r={allocationRadius}
 						pathLength="1"
-						data-category="income"
-						stroke={colors.income}
-						stroke-dasharray={overIncome ? `${incomeFraction} 1` : undefined}
+						data-category={category}
+						stroke={colors[category]}
+						stroke-dasharray={index === 0 && totals.unallocated === 0 ? undefined : `${end} 1`}
 					/>
-					{/* Paint cumulative arcs back to front so neighboring colors meet on a solid stroke. */}
-					{allocationArcs.map(({ category, end }, index) => (
-						<circle
-							key={category}
-							r={allocationRadius}
-							pathLength="1"
-							data-category={category}
-							stroke={colors[category]}
-							stroke-dasharray={index === 0 && totals.unallocated === 0 ? undefined : `${end} 1`}
-						/>
-					))}
-				</g>
-			</svg>
-		</div>
+				))}
+			</g>
+		</svg>
 	);
 }
 

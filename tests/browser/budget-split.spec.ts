@@ -74,6 +74,8 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
 	for (const width of [1280, 1024, 1023, 768, 280]) {
 		await page.setViewportSize({ width, height: 900 });
+		const bodyWidth = await panel.locator(".budget-split-body").evaluate((el) => el.clientWidth);
+		await expect(rings).toHaveCSS("height", `${Math.min(240, bodyWidth)}px`);
 		const chart = await cashFlow.boundingBox();
 		const split = await panel.boundingBox();
 		const items = await budgetItems.boundingBox();
@@ -106,9 +108,13 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 	}
 	await page.setViewportSize({ width: 1280, height: 900 });
-	const diameter = (await rings.boundingBox())?.width ?? 0;
+	const canvas = cashFlow.locator(".sankey-canvas");
+	const initialWidth = (await canvas.boundingBox())?.width ?? 0;
 	await handle.press("End");
-	await expect.poll(async () => (await rings.boundingBox())?.width ?? 0).toBeGreaterThan(diameter);
+	await expect
+		.poll(async () => (await canvas.boundingBox())?.width ?? 0)
+		.toBeGreaterThan(initialWidth);
+	await expect(rings).toHaveCSS("height", "240px");
 
 	await amount(5).fill("500");
 	await expect(arc("savings")).toHaveCSS("stroke-dasharray", "none");
