@@ -30,6 +30,7 @@ describe("defaultState", () => {
 			palette: "balanced",
 			linkColor: "target",
 			budgetLinkColor: "solid",
+			currency: "none",
 			alignment: "left",
 			aspectRatio: "16:9",
 			theme: "auto",

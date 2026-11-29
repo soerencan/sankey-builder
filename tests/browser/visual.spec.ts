@@ -21,12 +21,13 @@ for (const width of [390, 768, 1280]) {
 }
 
 for (const width of [390, 1280]) {
-	test(`Appearance panel at ${width}px`, async ({ page }) => {
+	test(`Settings panel at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto("./");
-		await page.getByRole("button", { name: "Appearance", exact: true }).click();
-		await expect(page.getByRole("dialog", { name: "Appearance", exact: true })).toBeVisible();
-		await expect(page).toHaveScreenshot(`appearance-${width}.png`);
+		await page.getByRole("switch", { name: "Budget Mode" }).check();
+		await page.getByRole("button", { name: "Settings", exact: true }).click();
+		await expect(page.getByRole("dialog", { name: "Settings", exact: true })).toBeVisible();
+		await expect(page).toHaveScreenshot(`settings-${width}.png`);
 	});
 
 	for (const colorScheme of ["light", "dark"] as const) {

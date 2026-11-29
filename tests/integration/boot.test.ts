@@ -76,7 +76,7 @@ describe("application boot", () => {
 
 	it.each([
 		["Theme: System", "Theme"],
-		["Appearance", "Appearance"],
+		["Settings", "Settings"],
 		["Export diagram", "Export diagram"],
 	])("opening %s preserves the page banner and labels the dialog", (trigger, heading) => {
 		mountApp();

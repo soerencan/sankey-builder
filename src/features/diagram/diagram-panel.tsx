@@ -1,14 +1,13 @@
 import { useRef } from "preact/hooks";
 import type { Diagram } from "../../model/graph";
-import type { DiagramSettingKey, Settings } from "../../model/settings";
-import { aspectRatioOption, SETTING_DOMAINS } from "../../model/settings";
+import type { Settings } from "../../model/settings";
+import { aspectRatioOption } from "../../model/settings";
 import type { AccessibleName } from "../../shared/accessible-name";
 import { ChoiceDialog } from "../../shared/choice-dialog";
 import { Icon } from "../../shared/icon";
 import type { IoNoticeActions } from "../../shared/notice";
 import { useDialog } from "../../shared/use-dialog";
 import { download } from "../files/download";
-import { SETTING_LABELS } from "../settings/options";
 import { createPngBlob, createSvgBlob } from "./export";
 import { PreviewResizer } from "./preview-resizer";
 import { SankeySvg } from "./sankey-svg";
@@ -16,15 +15,11 @@ import { SankeySvg } from "./sankey-svg";
 const EXPORT_SVG_FILENAME = "sankey.svg";
 const EXPORT_PNG_FILENAME = "sankey.png";
 
-export interface DiagramPanelActions extends IoNoticeActions {
-	setDiagramSetting<K extends DiagramSettingKey>(key: K, value: Settings[K]): void;
-}
-
 export interface DiagramPanelProps {
 	/** Last valid snapshot; settings may already reflect edits to an invalid graph. */
 	diagram: Diagram | null;
 	settings: Readonly<Settings>;
-	actions: DiagramPanelActions;
+	actions: IoNoticeActions;
 	signal: AbortSignal;
 }
 
@@ -62,7 +57,6 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 	};
 
 	const diagramExportDialog = useDialog();
-	const displayDialog = useDialog();
 
 	function withVisibleDiagram(fn: (svg: SVGSVGElement) => void): void {
 		actions.clearIoNotice();
@@ -104,30 +98,17 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 				<h2 id="diagram-heading" class={isBudgetMode ? undefined : "visually-hidden"}>
 					{isBudgetMode ? "Average Monthly Cash Flow" : "Diagram"}
 				</h2>
-				<div class="diagram-actions">
-					<button
-						type="button"
-						id="display-button"
-						aria-label="Appearance"
-						title="Appearance"
-						class="icon-button"
-						aria-haspopup="dialog"
-						onClick={(event) => displayDialog.open(event.currentTarget)}
-					>
-						<Icon id="icon-appearance" />
-					</button>
-					<button
-						type="button"
-						id="diagram-export-button"
-						aria-label="Export diagram"
-						title="Export diagram"
-						class="icon-button"
-						aria-haspopup="dialog"
-						onClick={(event) => diagramExportDialog.open(event.currentTarget)}
-					>
-						<Icon id="icon-export" />
-					</button>
-				</div>
+				<button
+					type="button"
+					id="diagram-export-button"
+					aria-label="Export diagram"
+					title="Export diagram"
+					class="icon-button"
+					aria-haspopup="dialog"
+					onClick={(event) => diagramExportDialog.open(event.currentTarget)}
+				>
+					<Icon id="icon-export" />
+				</button>
 			</header>
 
 			<ChoiceDialog
@@ -140,35 +121,6 @@ export function DiagramPanel({ diagram, settings, actions, signal }: DiagramPane
 					onExportSvg={exportSvg}
 					onExportPng={exportPng}
 				/>
-			</ChoiceDialog>
-
-			<ChoiceDialog id="display-dialog" heading="Appearance" handle={displayDialog}>
-				{(
-					[
-						[isBudgetMode ? "budgetLinkColor" : "linkColor", "Link colors"],
-						["alignment", "Node alignment"],
-						["aspectRatio", "Aspect ratio"],
-					] as const
-				).map(([key, label]) => (
-					<label class="setting-field" key={key}>
-						<span id={`setting-${key}-label`}>{label}</span>
-						<select
-							aria-labelledby={`setting-${key}-label`}
-							value={settings[key]}
-							onChange={(event) => {
-								const value = event.currentTarget.value;
-								const option = SETTING_DOMAINS[key].find((option) => option === value);
-								if (option) actions.setDiagramSetting(key, option);
-							}}
-						>
-							{SETTING_DOMAINS[key].map((value) => (
-								<option key={value} value={value}>
-									{(SETTING_LABELS[key] as Record<string, string>)[value]}
-								</option>
-							))}
-						</select>
-					</label>
-				))}
 			</ChoiceDialog>
 
 			<div id="diagram" ref={diagramRef} style={diagramStyle}>

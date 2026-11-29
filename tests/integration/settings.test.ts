@@ -35,11 +35,11 @@ function addIsolatedNode(): void {
 }
 
 describe("toolbar & settings", () => {
-	it("Appearance opens labelled native settings, stays open during edits, and restores focus on close", () => {
+	it("Settings opens labelled native settings, stays open during edits, and restores focus on close", () => {
 		mountApp();
-		const trigger = byRole(document, "button", "Appearance");
+		const trigger = byRole(document, "button", "Settings");
 		click(trigger);
-		const dialog = document.getElementById("display-dialog") as HTMLDialogElement;
+		const dialog = document.getElementById("settings-dialog") as HTMLDialogElement;
 		expect(dialog.open).toBe(true);
 		chooseSetting("Node alignment", "justify");
 		chooseSetting("Aspect ratio", "3:1");

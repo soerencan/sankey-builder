@@ -6,28 +6,31 @@ import {
 	monthlyAverage,
 } from "../../model/budget";
 import { isComplete, type Link } from "../../model/graph";
+import type { Settings } from "../../model/settings";
 import type { Swatch } from "../../model/swatches";
 import { SwatchButton } from "../settings/swatch-picker";
 
-const percentFormat = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 0 });
-const amountFormat = new Intl.NumberFormat("en", {
-	minimumFractionDigits: 2,
-	maximumFractionDigits: 2,
-	useGrouping: false,
+const percentFormat = new Intl.NumberFormat(undefined, {
+	style: "percent",
+	maximumFractionDigits: 0,
 });
 const labels = { ...LINK_CATEGORIES, unallocated: "Unallocated" };
 const allocationCategories = ["needs", "wants", "savings"] as const;
 
 function formatShare(share: number): string {
-	return share > 0 && share < 0.005 ? "<1%" : percentFormat.format(share);
+	return share > 0 && share < 0.005
+		? `<${percentFormat.format(0.01)}`
+		: percentFormat.format(share);
 }
 
 export function BudgetSplitPanel({
 	links,
+	currency,
 	colors,
 	onColorChange,
 }: {
 	links: readonly Link[];
+	currency: Settings["currency"];
 	colors: BudgetColors;
 	onColorChange(category: LinkCategory, color: Swatch): void;
 }) {
@@ -39,6 +42,12 @@ export function BudgetSplitPanel({
 	}
 	if (!totals.income) return null;
 
+	const amountFormat = new Intl.NumberFormat(
+		undefined,
+		currency === "none"
+			? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+			: { style: "currency", currency, currencyDisplay: "narrowSymbol" },
+	);
 	const allocated = allocationCategories.reduce((sum, category) => sum + totals[category], 0);
 	const balance = totals.income - allocated;
 	// Monthly conversion and summation can leave a rounding residue in a balanced budget.

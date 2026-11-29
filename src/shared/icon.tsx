@@ -19,7 +19,7 @@ const ICONS = {
 	"icon-theme-dark": Moon,
 	"icon-import": Upload,
 	"icon-export": Download,
-	"icon-appearance": Settings,
+	"icon-settings": Settings,
 	"icon-minus": Minus,
 	"icon-plus": Plus,
 	"icon-close": X,

@@ -1,9 +1,9 @@
 import { render } from "preact";
-import type { DiagramPanelActions } from "../features/diagram/diagram-panel";
 import type { DataPanelActions } from "../features/editor/data-panel";
 import type { LinkEditorActions } from "../features/editor/link-editor";
 import type { NodeEditorActions } from "../features/editor/node-editor";
 import { removeActiveDragClone } from "../features/editor/row-reorder";
+import type { SetDiagramSetting } from "../features/settings/settings-control";
 import { applyTheme } from "../features/settings/theme";
 import type { ThemeControlActions } from "../features/settings/theme-control";
 import type { Diagram, State } from "../model/graph";
@@ -75,7 +75,6 @@ export function startApp(doc: Document = globalThis.document): AppHandle {
 				state={state}
 				nodes={projectNodes(state)}
 				notices={notices}
-				dismissIoNotice={ioNoticeActions.clearIoNotice}
 				lastValidDiagram={lastValidDiagram}
 				onBudgetColorChange={(category, color) =>
 					commit((s) => {
@@ -83,7 +82,8 @@ export function startApp(doc: Document = globalThis.document): AppHandle {
 					})
 				}
 				themeActions={themeControlActions}
-				diagramActions={diagramPanelActions}
+				ioNoticeActions={ioNoticeActions}
+				setDiagramSetting={setDiagramSetting}
 				nodeActions={nodeEditorActions}
 				linkActions={linkEditorActions}
 				dataActions={dataPanelActions}
@@ -198,13 +198,10 @@ export function startApp(doc: Document = globalThis.document): AppHandle {
 		},
 	};
 
-	const diagramPanelActions: DiagramPanelActions = {
-		setDiagramSetting(key, value) {
-			commit((s) => {
-				s.settings[key] = value;
-			});
-		},
-		...ioNoticeActions,
+	const setDiagramSetting: SetDiagramSetting = (key, value) => {
+		commit((s) => {
+			s.settings[key] = value;
+		});
 	};
 
 	// A graph a previous session left invalid must show its notice at boot.

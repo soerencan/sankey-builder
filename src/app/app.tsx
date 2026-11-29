@@ -1,29 +1,29 @@
 import { BudgetModeSwitch } from "../features/budget/budget-mode-switch";
 import { BudgetSplitPanel } from "../features/budget/budget-split-panel";
-import type { DiagramPanelActions } from "../features/diagram/diagram-panel";
 import { DiagramPanel } from "../features/diagram/diagram-panel";
 import type { DataPanelActions } from "../features/editor/data-panel";
 import { DataPanel } from "../features/editor/data-panel";
 import type { LinkEditorActions } from "../features/editor/link-editor";
 import type { NodeEditorActions, NodeView } from "../features/editor/node-editor";
+import { type SetDiagramSetting, SettingsControl } from "../features/settings/settings-control";
 import { SwatchPickerProvider } from "../features/settings/swatch-picker";
 import type { ThemeControlActions } from "../features/settings/theme-control";
 import { ThemeControl } from "../features/settings/theme-control";
 import { budgetColors, type LinkCategory } from "../model/budget";
 import type { Diagram, State } from "../model/graph";
 import type { Swatch } from "../model/swatches";
-import type { Notice, NoticeKind } from "../shared/notice";
+import type { IoNoticeActions, Notice, NoticeKind } from "../shared/notice";
 import { NoticeRegion } from "../shared/notice";
 
 export interface AppProps {
 	state: State;
 	nodes: readonly NodeView[];
 	notices: Partial<Record<NoticeKind, Notice>>;
-	dismissIoNotice(): void;
 	onBudgetColorChange(category: LinkCategory, color: Swatch): void;
 	lastValidDiagram: Diagram | null;
 	themeActions: ThemeControlActions;
-	diagramActions: DiagramPanelActions;
+	setDiagramSetting: SetDiagramSetting;
+	ioNoticeActions: IoNoticeActions;
 	nodeActions: NodeEditorActions;
 	linkActions: LinkEditorActions;
 	dataActions: DataPanelActions;
@@ -35,11 +35,11 @@ export function App({
 	state,
 	nodes,
 	notices,
-	dismissIoNotice,
 	onBudgetColorChange,
 	lastValidDiagram,
 	themeActions,
-	diagramActions,
+	setDiagramSetting,
+	ioNoticeActions,
 	nodeActions,
 	linkActions,
 	dataActions,
@@ -51,24 +51,26 @@ export function App({
 				<h1>Sankey Builder</h1>
 				<BudgetModeSwitch
 					mode={state.settings.mode}
-					onChange={(mode) => diagramActions.setDiagramSetting("mode", mode)}
+					onChange={(mode) => setDiagramSetting("mode", mode)}
 				/>
+				<SettingsControl settings={state.settings} onChange={setDiagramSetting} />
 				<ThemeControl theme={state.settings.theme} actions={themeActions} />
 			</header>
 
-			<NoticeRegion notices={notices} dismissIo={dismissIoNotice} />
+			<NoticeRegion notices={notices} dismissIo={ioNoticeActions.clearIoNotice} />
 
 			<main class="app-layout">
 				<DiagramPanel
 					diagram={lastValidDiagram}
 					settings={state.settings}
-					actions={diagramActions}
+					actions={ioNoticeActions}
 					signal={signal}
 				/>
 
 				{state.settings.mode === "budget" && lastValidDiagram && (
 					<BudgetSplitPanel
 						links={lastValidDiagram.links}
+						currency={state.settings.currency}
 						colors={budgetColors(state.budgetColors)}
 						onColorChange={onBudgetColorChange}
 					/>

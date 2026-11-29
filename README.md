@@ -2,7 +2,7 @@
 
 Build Sankey diagrams in the browser. Edit nodes and links, choose colors and alignment, and see the diagram update as you work.
 
-Turn on **Budget Mode** to view average monthly cash flow. Enter an amount, choose its frequency, and optionally assign a category to each link. Switching Budget Mode off restores the entered amounts in the diagram. Browser saves and JSON files remember the mode, frequencies, and categories.
+Turn on **Budget Mode** to view average monthly cash flow. Enter an amount, choose its frequency, and optionally assign a category to each link. Switching Budget Mode off restores the entered amounts in the diagram. In Settings beside Theme, choose an optional currency for Budget Split totals. Totals follow your browser’s locale. Browser saves and JSON files remember the mode, frequencies, categories, and currency.
 
 Click a node’s color circle to choose among 48 swatches. In Budget Mode, use the circles in Budget Split to set category colors across the chart, diagram, and cash-flow rows. Browser saves and JSON files remember both sets of choices.
 

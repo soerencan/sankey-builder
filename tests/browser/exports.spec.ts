@@ -46,6 +46,62 @@ test("downloads JSON and imports it through the file chooser", async ({ page }) 
 	await expect(monthlyHeading).toBeVisible();
 });
 
+test.describe("Budget Split currency", () => {
+	test.use({ locale: "de-DE" });
+
+	test("formats totals in the browser locale and restores currency from storage and JSON", async ({
+		page,
+	}) => {
+		await page.goto("./");
+		const settings = page.getByRole("banner").getByRole("button", { name: "Settings" });
+		const mode = page.getByRole("switch", { name: "Budget Mode" });
+		const currency = page.getByRole("combobox", { name: "Currency" });
+		const income = page.getByRole("region", { name: "Budget Split" }).getByRole("listitem").first();
+		await settings.click();
+		await expect(currency).toHaveCount(0);
+		await page.keyboard.press("Escape");
+		await mode.check();
+		await page
+			.getByRole("combobox", { name: "Category for link 1", exact: true })
+			.selectOption("income");
+		await expect(income).toHaveText("Income 1.600,00");
+		await settings.click();
+		await expect(currency).toHaveValue("none");
+		await expect(currency.getByRole("option")).toHaveText([
+			"None",
+			"Euros (€)",
+			"Dollars ($)",
+			"Pounds (£)",
+		]);
+		await currency.selectOption({ label: "Dollars ($)" });
+		await page.keyboard.press("Escape");
+		await expect(income).toHaveText("Income 1.600,00 $");
+		await settings.click();
+		await currency.selectOption("EUR");
+		await page.keyboard.press("Escape");
+		await expect(income).toHaveText("Income 1.600,00 €");
+		await expect(page.getByRole("textbox", { name: "Value for link 1", exact: true })).toHaveValue(
+			"1600",
+		);
+		await mode.uncheck();
+		await page.reload();
+		await mode.check();
+		await expect(income).toHaveText("Income 1.600,00 €");
+
+		const pending = page.waitForEvent("download");
+		await page.getByRole("button", { name: "Export JSON" }).click();
+		const buffer = await downloadBytes(await pending);
+		await settings.click();
+		await currency.selectOption("none");
+		await page.keyboard.press("Escape");
+		await expect(income).toHaveText("Income 1.600,00");
+		await page
+			.locator("#import-file")
+			.setInputFiles({ name: "budget.json", mimeType: "application/json", buffer });
+		await expect(income).toHaveText("Income 1.600,00 €");
+	});
+});
+
 test("node and budget category swatches survive reload, mode switches, and JSON import", async ({
 	page,
 }) => {
@@ -109,7 +165,7 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	await verifyIncome();
 	await page.getByRole("switch", { name: "Budget Mode" }).uncheck();
 	await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#297c71");
-	await page.getByRole("button", { name: "Appearance", exact: true }).click();
+	await page.getByRole("button", { name: "Settings", exact: true }).click();
 	await expect(picker.getByRole("combobox")).toHaveCount(3);
 });
 
@@ -118,7 +174,7 @@ for (const theme of ["Light", "Dark"]) {
 		await page.goto("./");
 		await page.getByRole("button", { name: "Theme: System", exact: true }).click();
 		await page.getByRole("button", { name: theme, exact: true }).click();
-		await page.getByRole("button", { name: "Appearance", exact: true }).click();
+		await page.getByRole("button", { name: "Settings", exact: true }).click();
 		await page.getByRole("combobox", { name: "Link colors" }).selectOption("gradient");
 		await page.getByRole("button", { name: "Close", exact: true }).click();
 		const svgDownload = await exportDiagram(page, "SVG");

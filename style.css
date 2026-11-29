@@ -89,9 +89,9 @@ body {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
+	gap: clamp(0.25rem, 5vw - 0.625rem, 0.75rem);
 	min-height: 4rem;
-	padding: 0.5rem 1.5rem;
+	padding: 0.5rem clamp(0.5rem, 10vw - 1.25rem, 1.5rem);
 	border-bottom: 1px solid var(--border);
 }
 
@@ -359,8 +359,12 @@ button:disabled {
 	outline-offset: -2px;
 }
 
+#diagram-export-button {
+	margin-inline-start: auto;
+}
+
 .app-header:has(#theme-dialog[open]) #theme-button,
-.diagram-panel:has(#display-dialog[open]) #display-button,
+.app-header:has(#settings-dialog[open]) #settings-button,
 .diagram-panel:has(#diagram-export-dialog[open]) #diagram-export-button {
 	background-color: var(--border);
 }
@@ -668,12 +672,18 @@ select,
 }
 
 /* ==========================================================================
-   Diagram toolbar and appearance settings.
+   Diagram toolbar and settings.
    ========================================================================== */
-.diagram-actions {
-	display: flex;
-	gap: 0.5rem;
-	margin-inline-start: auto;
+.settings-section-heading {
+	margin: 0 0 0.5rem;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.setting-field + .settings-section-heading {
+	margin-top: 1rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--border);
 }
 
 .setting-field {

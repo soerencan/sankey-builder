@@ -42,14 +42,14 @@ The page switches to its medium layout at 48rem and its wide layout at 64rem (76
 
 ## Panels and diagram controls
 
-Theme, Appearance, Export diagram, and the color picker use native dialogs. Appearance settings use native selects.
+Theme, Settings, Export diagram, and the color picker use native dialogs. Settings uses native selects.
 
-- [ ] Appearance and Export remain visible on one toolbar row without clipped icons, including below 320px.
+- [ ] Settings and Theme stay visible beside the Budget Mode switch as the app title truncates, including at 280px. Export stays at the right of the diagram toolbar.
 - [ ] In wide and medium layouts, panels anchor near their trigger and stay within the viewport. Open one, then scroll or resize to check repositioning.
 - [ ] In compact layouts, panels become full-width bottom sheets with rounded top corners, a transparent backdrop, and scrollable content. Close remains reachable, and the page behind the panel cannot be used until dismissal.
 - [ ] Selected choices have a tint and checkmark distinct from the keyboard focus ring.
 - [ ] Outside clicks dismiss panels without activating controls behind them.
-- [ ] Theme, Appearance, and Export diagram triggers keep the same gray background as their hover state while their panel is open, even after moving the pointer away or opening by keyboard or touch. The highlight follows the open panel rather than focus: edits in Appearance retain it, while Close, Escape, outside clicks, and selections that close a panel clear it. After dismissal, a hover-capable pointer still over the trigger may retain the ordinary hover background; move it away to confirm the open-state highlight has cleared. Add and JSON action buttons do not acquire a persistent selected highlight.
+- [ ] Theme, Settings, and Export diagram triggers keep the same gray background as their hover state while their panel is open, even after moving the pointer away or opening by keyboard or touch. The highlight follows the open panel rather than focus: edits in Settings retain it, while Close, Escape, outside clicks, and selections that close a panel clear it. After dismissal, a hover-capable pointer still over the trigger may retain the ordinary hover background; move it away to confirm the open-state highlight has cleared. Add and JSON action buttons do not acquire a persistent selected highlight.
 - [ ] Open a node or Budget Split color circle in both themes. At 280px all six swatch columns fit across, and the bottom row stays reachable by scrolling. Arrow keys move focus, Escape cancels, and choosing a swatch closes the picker and restores focus.
 - [ ] Selected colors agree across node circles, Budget Split, cash-flow category dots, diagram fills and links, and image exports.
 - [ ] Export diagram presents SVG and PNG without clipping at every screen size.

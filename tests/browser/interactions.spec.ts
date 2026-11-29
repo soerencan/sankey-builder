@@ -23,7 +23,7 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 	await page.goto("./");
 	for (const [triggerName, initialRole, initialName] of [
 		["Theme: System", "button", "System"],
-		["Appearance", "combobox", "Link colors"],
+		["Settings", "combobox", "Link colors"],
 		["Export diagram", "button", "SVG"],
 	] as const) {
 		const trigger = page.getByRole("button", { name: triggerName, exact: true });
@@ -58,13 +58,11 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 	}
 });
 
-test("closing Theme preserves focus moved to Appearance before the close event", async ({
-	page,
-}) => {
+test("closing Theme preserves focus moved to Settings before the close event", async ({ page }) => {
 	await page.goto("./");
-	const appearance = page.getByRole("button", { name: "Appearance", exact: true });
+	const settingsButton = page.getByRole("button", { name: "Settings", exact: true });
 	await page.getByRole("button", { name: "Theme: System" }).click();
-	await appearance.evaluate(async (nextTrigger) => {
+	await settingsButton.evaluate(async (nextTrigger) => {
 		const dialog = document.querySelector("dialog[open]");
 		if (!(dialog instanceof HTMLDialogElement)) throw new Error("Theme dialog is missing");
 		const closed = new Promise<void>((resolve) =>
@@ -74,7 +72,7 @@ test("closing Theme preserves focus moved to Appearance before the close event",
 		nextTrigger.focus();
 		await closed;
 	});
-	await expect(appearance).toBeFocused();
+	await expect(settingsButton).toBeFocused();
 });
 
 for (const kind of ["node", "link"]) {

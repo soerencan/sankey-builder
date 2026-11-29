@@ -115,9 +115,13 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 		if (width === 280) expect(heading.truncated).toBe(true);
 		if (width >= 768) expect(heading.truncated).toBe(false);
 		const switchBounds = await page.locator(".budget-mode-switch").boundingBox();
+		const settingsBounds = await page
+			.getByRole("button", { name: "Settings", exact: true })
+			.boundingBox();
 		const themeBounds = await page.locator("#theme-button").boundingBox();
-		if (!switchBounds || !themeBounds) throw new Error("Missing header control");
-		expect(switchBounds.x + switchBounds.width).toBeLessThan(themeBounds.x);
+		if (!switchBounds || !settingsBounds || !themeBounds) throw new Error("Missing header control");
+		expect(switchBounds.x + switchBounds.width).toBeLessThan(settingsBounds.x);
+		expect(settingsBounds.x + settingsBounds.width).toBeLessThan(themeBounds.x);
 		expect(themeBounds.x + themeBounds.width).toBeLessThanOrEqual(width);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 			width,

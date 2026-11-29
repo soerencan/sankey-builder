@@ -35,7 +35,7 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 		"rgb(88, 178, 163)",
 	);
 	await expect(legend).toHaveText([
-		"Income 2000.00",
+		"Income 2,000.00",
 		"Needs 960.00 (48%)",
 		"Wants 540.00 (27%)",
 		"Savings 400.00 (20%)",
@@ -98,7 +98,7 @@ test("shows the monthly split of tagged income and wraps its legend on small scr
 	await expect(panel.locator(".budget-income-marker")).toBeVisible();
 	await amount(5).fill("752.01");
 	await expect(legend).toHaveText([
-		"Income 2000.00",
+		"Income 2,000.00",
 		"Needs 960.00 (48%)",
 		"Wants 540.00 (27%)",
 		"Savings 752.01 (38%)",
@@ -123,10 +123,10 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	page,
 }) => {
 	await page.goto("./");
-	const appearance = page.getByRole("button", { name: "Appearance" });
-	const dialog = page.getByRole("dialog", { name: "Appearance" });
+	const settingsButton = page.getByRole("button", { name: "Settings" });
+	const dialog = page.getByRole("dialog", { name: "Settings" });
 	const linkColors = dialog.getByRole("combobox", { name: "Link colors" });
-	await appearance.click();
+	await settingsButton.click();
 	await linkColors.selectOption("gradient");
 	await dialog.getByRole("button", { name: "Close" }).click();
 
@@ -170,7 +170,7 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await expect(category(4)).toHaveCSS("background-image", transferStyle.backgroundImage);
 	await expect(strokes.nth(3)).toHaveCSS("stroke", neutral);
 
-	await appearance.click();
+	await settingsButton.click();
 	await expect(dialog.getByRole("combobox", { name: "Color saturation" })).toHaveCount(0);
 	await expect(linkColors.locator("option")).toHaveText(["Solid", "Gradient"]);
 	await expect(linkColors).toHaveValue("solid");
@@ -180,7 +180,7 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await expect(incomeGradient.last()).toHaveCSS("stop-color", neutral);
 	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
 	await page.reload();
-	await appearance.click();
+	await settingsButton.click();
 	await expect(linkColors).toHaveValue("gradient");
 	await linkColors.selectOption("solid");
 	await expect(strokes.first()).toHaveCSS("stroke", income);
@@ -189,6 +189,6 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await expect(page.locator(".node-row .color-swatch")).toHaveCount(6);
 	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
 	await expect(diagram.locator("linearGradient")).toHaveCount(5);
-	await appearance.click();
+	await settingsButton.click();
 	await expect(linkColors).toHaveValue("gradient");
 });
