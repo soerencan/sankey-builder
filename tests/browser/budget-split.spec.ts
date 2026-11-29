@@ -41,11 +41,11 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 		"rgb(88, 178, 163)",
 	);
 	await expect(legend).toHaveText([
-		"Income 2,000.00",
-		"Needs 960.00 (48%)",
-		"Wants 540.00 (27%)",
-		"Savings 400.00 (20%)",
-		"Unallocated 100.00 (5%)",
+		"Income €2,000.00",
+		"Needs €960.00 (48%)",
+		"Wants €540.00 (27%)",
+		"Savings €400.00 (20%)",
+		"Unallocated €100.00 (5%)",
 	]);
 	await expect(legend.locator("strong")).toHaveText([
 		"Income",
@@ -125,17 +125,17 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${2000 / 2004} 1`);
 	await amount(5).fill("752.01");
 	await expect(legend).toHaveText([
-		"Income 2,000.00",
-		"Needs 960.00 (48%)",
-		"Wants 540.00 (27%)",
-		"Savings 752.01 (38%)",
+		"Income €2,000.00",
+		"Needs €960.00 (48%)",
+		"Wants €540.00 (27%)",
+		"Savings €752.01 (38%)",
 	]);
 	await expect(panel.getByText(/over income/i)).toHaveCount(0);
 	const incomeShare = 2000 / (960 + 540 + 752.01);
 	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${incomeShare} 1`);
 	await expect(rings.locator("line")).toHaveCount(0);
 	await amount(5).fill("499.99");
-	await expect(legend.last()).toHaveText("Unallocated 0.01 (<1%)");
+	await expect(legend.last()).toHaveText("Unallocated €0.01 (<1%)");
 	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
 
 	await mode.uncheck();

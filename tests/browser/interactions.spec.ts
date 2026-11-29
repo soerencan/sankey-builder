@@ -104,7 +104,7 @@ for (const kind of ["node", "link"]) {
 		else {
 			await expect(clone.locator(".link-source")).toHaveValue("n1");
 			await expect(clone.locator(".link-target")).toHaveValue("n3");
-			await expect(clone.locator(".link-value")).toHaveValue("1600");
+			await expect(clone.locator(".link-value")).toHaveValue("€1,600.00");
 			await expect(clone.locator(".link-frequency")).toHaveValue("quarterly");
 			await expect(clone.locator(".link-category")).toHaveValue("income");
 		}

@@ -45,7 +45,8 @@ function normalizeSettings(settings: unknown, repairs?: string[]): DiagramSettin
 	const result = {} as DiagramSettings;
 
 	for (const key of DIAGRAM_SETTING_KEYS) {
-		const value = s[key];
+		// Older budgets used "none" before a currency was required.
+		const value = key === "currency" && s[key] === "none" ? DEFAULT_SETTINGS.currency : s[key];
 		if (isSettingValue(key, value)) {
 			assignSetting(result, key, value);
 		} else {

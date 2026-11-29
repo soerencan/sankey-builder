@@ -115,7 +115,7 @@ export function DataPanel({
 				<section id="link-editor" class="data-section" aria-labelledby="link-editor-heading">
 					<LinkEditor
 						colors={budgetColors(state.budgetColors)}
-						currency={isBudgetMode ? state.settings.currency : "none"}
+						currency={state.settings.currency}
 						isBudgetMode={isBudgetMode}
 						links={state.links}
 						nodes={nodes}

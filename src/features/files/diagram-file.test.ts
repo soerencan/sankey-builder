@@ -229,7 +229,7 @@ describe("parseImport repairs", () => {
 				linkColor: "source",
 				budgetLinkColor: "solid",
 				showAmounts: "off",
-				currency: "none",
+				currency: "EUR",
 				alignment: "center",
 				aspectRatio: "2:1",
 			});

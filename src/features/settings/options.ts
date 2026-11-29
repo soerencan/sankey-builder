@@ -10,7 +10,6 @@ import type { IconId } from "../../shared/icon";
 const currencyNames = new Intl.DisplayNames(undefined, { type: "currency", fallback: "none" });
 
 export function currencyLabel(code: string): string {
-	if (code === "none") return "None";
 	const name = currencyNames.of(code);
 	return name ? `${code} — ${name}` : code;
 }

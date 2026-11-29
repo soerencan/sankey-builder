@@ -31,7 +31,7 @@ describe("defaultState", () => {
 			linkColor: "target",
 			budgetLinkColor: "solid",
 			showAmounts: "off",
-			currency: "none",
+			currency: "EUR",
 			alignment: "left",
 			aspectRatio: "16:9",
 			theme: "auto",

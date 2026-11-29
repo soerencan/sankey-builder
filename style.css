@@ -490,6 +490,10 @@ select,
 	width: 100%;
 }
 
+:where(.budget-link-row) .link-value {
+	text-align: right;
+}
+
 :where(.budget-link-row) .link-value,
 .link-frequency {
 	grid-column: 2 / -1;
@@ -881,7 +885,7 @@ dialog[open] {
 		width: calc(11.25ch + 1rem + 3px);
 	}
 
-	.link-value[data-currency] {
+	:where(.budget-link-row) .link-value {
 		width: calc(15ch + 1rem + 3px);
 	}
 

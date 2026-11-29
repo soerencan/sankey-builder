@@ -7,7 +7,7 @@ export const SETTING_DOMAINS = {
 	linkColor: ["target", "source", "gradient", "neutral"],
 	budgetLinkColor: ["solid", "gradient"],
 	showAmounts: ["off", "on"],
-	currency: ["none", ...(Intl.supportedValuesOf?.("currency") ?? ["EUR", "GBP", "USD"])],
+	currency: Intl.supportedValuesOf?.("currency") ?? ["EUR", "GBP", "USD"],
 	alignment: ["left", "center", "right", "justify"],
 	aspectRatio: ["a-series", "3:2", "16:9", "2:1", "3:1"],
 	theme: ["auto", "light", "dark"],
@@ -44,7 +44,7 @@ export function isSettingValue<K extends keyof Settings>(
 ): value is Settings[K] {
 	if (typeof value !== "string") return false;
 	// A file can contain a currency offered by another browser's version of Intl.
-	if (key === "currency") return value === "none" || /^[A-Z]{3}$/.test(value);
+	if (key === "currency") return /^[A-Z]{3}$/.test(value);
 	const domain: readonly string[] = SETTING_DOMAINS[key];
 	return domain.includes(value);
 }
@@ -101,7 +101,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	linkColor: "target",
 	budgetLinkColor: "solid",
 	showAmounts: "off",
-	currency: "none",
+	currency: "EUR",
 	alignment: "left",
 	aspectRatio: "16:9",
 	theme: "auto",

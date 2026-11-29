@@ -80,7 +80,7 @@ function renderLinkOptions(
 
 interface LinkValueDraft {
 	readonly text: string;
-	readonly currency: Settings["currency"];
+	readonly currency: Settings["currency"] | null;
 	readonly message: string;
 }
 
@@ -103,7 +103,7 @@ export interface LinkRowProps {
  */
 export function LinkRow({
 	categoryColor,
-	currency,
+	currency: budgetCurrency,
 	isBudgetMode,
 	link,
 	index,
@@ -112,9 +112,9 @@ export function LinkRow({
 	sourceRef,
 }: LinkRowProps) {
 	const [draft, setDraft] = useState<LinkValueDraft | null>(null);
+	const currency = isBudgetMode ? budgetCurrency : null;
 	const activeDraft = draft?.currency === currency ? draft : null;
-	const hasCurrency = currency !== "none";
-	const currencyFormatter = hasCurrency ? getBudgetAmountFormatter(currency) : null;
+	const currencyFormatter = currency ? getBudgetAmountFormatter(currency) : null;
 	const maxFractionDigits =
 		currencyFormatter?.resolvedOptions().maximumFractionDigits ?? DEFAULT_MAX_FRACTION_DIGITS;
 	const valueText =
@@ -208,9 +208,8 @@ export function LinkRow({
 				// Mirrored as an attribute so Sortable's cloneNode drag ghost is
 				// not a blank field.
 				ref={(el) => el?.setAttribute("value", valueText)}
-				data-currency={hasCurrency || undefined}
 				onFocus={(event) => {
-					if (!hasCurrency) return;
+					if (!isBudgetMode) return;
 					// Edit the stored amount, including any precision from before currency was enabled.
 					const text = String(link.value).replace(".", editDecimalSeparator);
 					event.currentTarget.value = text;
@@ -218,12 +217,12 @@ export function LinkRow({
 					setDraft({ text, currency, message: "" });
 				}}
 				onBlur={() => {
-					if (hasCurrency) setDraft(null);
+					if (isBudgetMode) setDraft(null);
 				}}
 				onInput={handleInput}
 				onBeforeInput={handleBeforeInput}
 				// Enter can fire change while focused. Restore currency formatting only on blur.
-				onChange={hasCurrency ? undefined : restoreInvalidDraft}
+				onChange={isBudgetMode ? undefined : restoreInvalidDraft}
 			/>
 			{isBudgetMode && (
 				<>

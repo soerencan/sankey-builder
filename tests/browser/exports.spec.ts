@@ -67,10 +67,7 @@ test.describe("localized amounts", () => {
 		await page
 			.getByRole("combobox", { name: "Frequency for link 1", exact: true })
 			.selectOption("quarterly");
-		await expect(salary).toHaveText("Salary 533,33");
-		await settings.click();
-		await page.getByRole("combobox", { name: "Currency" }).selectOption("EUR");
-		await page.keyboard.press("Escape");
+		await expect(salary).toHaveText("Salary 533,33 €");
 		await page.reload();
 		await expect(salary).toHaveText("Salary 533,33 €");
 		const svg = await downloadBytes(await exportDiagram(page, "SVG"));
@@ -100,14 +97,14 @@ test.describe("localized amounts", () => {
 		await page
 			.getByRole("combobox", { name: "Category for link 1", exact: true })
 			.selectOption("income");
-		await expect(income).toHaveText("Income 1.600,00");
+		await expect(income).toHaveText("Income 1.600,00 €");
 		await settings.click();
-		await expect(currency).toHaveValue("none");
+		await expect(currency).toHaveValue("EUR");
 		expect(
 			await currency.evaluate((select: HTMLSelectElement) =>
 				Array.from(select.options, (option) => option.value),
 			),
-		).toEqual(await page.evaluate(() => ["none", ...Intl.supportedValuesOf("currency")]));
+		).toEqual(await page.evaluate(() => Intl.supportedValuesOf("currency")));
 		await expect(currency.locator('option[value="USD"]')).toHaveText(/USD — .*Dollar/i);
 		await currency.selectOption("USD");
 		await page.keyboard.press("Escape");
@@ -128,9 +125,9 @@ test.describe("localized amounts", () => {
 		await page.getByRole("button", { name: "Export JSON" }).click();
 		const buffer = await downloadBytes(await pending);
 		await settings.click();
-		await currency.selectOption("none");
+		await currency.selectOption("EUR");
 		await page.keyboard.press("Escape");
-		await expect(income).toHaveText("Income 1.600,00");
+		await expect(income).toHaveText("Income 1.600,00 €");
 		// Import into a browser whose currency picker omits the saved code.
 		await page.addInitScript(() => {
 			const supportedValuesOf = Intl.supportedValuesOf;
@@ -334,6 +331,7 @@ for (const savedMode of ["flow", "budget"] as const) {
 		page,
 	}) => {
 		const legacy = {
+			settings: { currency: "none" },
 			nodes: [
 				{ id: "a", name: "Income" },
 				{ id: "b", name: "Budget" },
@@ -359,7 +357,7 @@ for (const savedMode of ["flow", "budget"] as const) {
 		await firstFrequency.selectOption("annually");
 		await firstCategory.selectOption("income");
 		await expect(page.locator("#diagram text")).toHaveText(["Income", "Budget"]);
-		await expect(amount).toHaveValue("121");
+		await expect(amount).toHaveValue("€121.00");
 
 		await mode.uncheck();
 		await expect(firstFrequency).toHaveCount(0);
@@ -382,7 +380,7 @@ for (const savedMode of ["flow", "budget"] as const) {
 		await page.getByRole("button", { name: "Export JSON" }).click();
 		const buffer = await downloadBytes(await pending);
 		expect(JSON.parse(buffer.toString())).toMatchObject({
-			settings: { mode: savedMode },
+			settings: { mode: savedMode, currency: "EUR" },
 			links: [{ value: 121, frequency: "annually", category: "income" }, { value: 1 }],
 		});
 
@@ -407,6 +405,6 @@ for (const savedMode of ["flow", "budget"] as const) {
 		await expect(secondFrequency).toHaveValue("monthly");
 		await expect(firstCategory).toHaveValue("income");
 		await expect(secondCategory).toHaveValue("");
-		await expect(amount).toHaveValue("121");
+		await expect(amount).toHaveValue("€121.00");
 	});
 }

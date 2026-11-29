@@ -6,12 +6,11 @@ export function getBudgetAmountFormatter(currency: Settings["currency"]): Intl.N
 	const cached = formatters.get(currency);
 	if (cached) return cached;
 
-	const formatter = new Intl.NumberFormat(
-		undefined,
-		currency === "none"
-			? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-			: { style: "currency", currency, currencyDisplay: "narrowSymbol" },
-	);
+	const formatter = new Intl.NumberFormat(undefined, {
+		style: "currency",
+		currency,
+		currencyDisplay: "narrowSymbol",
+	});
 	formatters.set(currency, formatter);
 	return formatter;
 }
