@@ -9,6 +9,7 @@ import { isComplete, type Link } from "../../model/graph";
 import type { Settings } from "../../model/settings";
 import type { Swatch } from "../../model/swatches";
 import { SwatchButton } from "../settings/swatch-picker";
+import { getBudgetAmountFormatter } from "./amount-format";
 
 const percentFormat = new Intl.NumberFormat(undefined, {
 	style: "percent",
@@ -42,12 +43,7 @@ export function BudgetSplitPanel({
 	}
 	if (!totals.income) return null;
 
-	const amountFormat = new Intl.NumberFormat(
-		undefined,
-		currency === "none"
-			? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-			: { style: "currency", currency, currencyDisplay: "narrowSymbol" },
-	);
+	const amountFormatter = getBudgetAmountFormatter(currency);
 	const allocated = allocationCategories.reduce((sum, category) => sum + totals[category], 0);
 	const balance = totals.income - allocated;
 	// Monthly conversion and summation can leave a rounding residue in a balanced budget.
@@ -93,7 +89,7 @@ export function BudgetSplitPanel({
 								/>
 							)}
 							<span>
-								<strong>{labels[category]}</strong> {amountFormat.format(totals[category])}
+								<strong>{labels[category]}</strong> {amountFormatter.format(totals[category])}
 								{category !== "income" && ` (${formatShare(totals[category] / totals.income)})`}
 							</span>
 						</li>

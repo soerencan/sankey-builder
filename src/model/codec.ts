@@ -30,6 +30,7 @@ export const SETTING_NAMES: Record<DiagramSettingKey, string> = {
 	palette: "palette",
 	linkColor: "link color",
 	budgetLinkColor: "budget link color",
+	showAmounts: "show amounts",
 	currency: "currency",
 	alignment: "alignment",
 	aspectRatio: "aspect ratio",

@@ -4,7 +4,7 @@ import { render } from "preact";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Diagram, State } from "../../model/graph";
 import { defaultState } from "../../model/graph";
-import type { LinkColorMode } from "../../model/settings";
+import { DEFAULT_SETTINGS, type LinkColorMode } from "../../model/settings";
 import { layoutDiagram } from "./layout";
 import { SankeySvg } from "./sankey-svg";
 
@@ -24,7 +24,13 @@ function mount(
 	diagram: Diagram | null,
 	displayMode = diagram?.settings.mode ?? "flow",
 ): void {
-	render(<SankeySvg diagram={diagram} displayMode={displayMode} />, container);
+	render(
+		<SankeySvg
+			diagram={diagram}
+			settings={{ ...(diagram?.settings ?? DEFAULT_SETTINGS), mode: displayMode }}
+		/>,
+		container,
+	);
 }
 
 beforeEach(() => {

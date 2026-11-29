@@ -71,6 +71,18 @@ export function SettingsControl({
 				{renderSetting(isBudgetMode ? "budgetLinkColor" : "linkColor", "Link colors")}
 				{renderSetting("alignment", "Node alignment")}
 				{renderSetting("aspectRatio", "Aspect ratio")}
+				<label class="setting-field amounts-switch">
+					Show amounts
+					<input
+						type="checkbox"
+						role="switch"
+						aria-checked={settings.showAmounts === "on"}
+						checked={settings.showAmounts === "on"}
+						onChange={(event) =>
+							onChange("showAmounts", event.currentTarget.checked ? "on" : "off")
+						}
+					/>
+				</label>
 			</ChoiceDialog>
 		</>
 	);

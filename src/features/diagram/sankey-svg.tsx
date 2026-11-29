@@ -2,10 +2,13 @@ import { useMemo } from "preact/hooks";
 import { type BudgetColors, budgetColors } from "../../model/budget";
 import type { Diagram } from "../../model/graph";
 import type { LinkColorMode, Settings } from "../../model/settings";
+import { getBudgetAmountFormatter } from "../budget/amount-format";
 import type { NodeColorResolver } from "./colors";
 import { createDiagramNodeColorResolver } from "./colors";
 import type { LayoutLink } from "./layout";
 import { layoutDiagram } from "./layout";
+
+const flowAmountFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 });
 
 function linkStroke(
 	mode: LinkColorMode | Settings["budgetLinkColor"],
@@ -21,8 +24,8 @@ function linkStroke(
 
 export interface SankeySvgProps {
 	diagram: Diagram | null;
-	/** The active mode also applies while an invalid edit keeps the last valid graph on screen. */
-	displayMode: Settings["mode"];
+	/** Display settings also apply while an invalid edit keeps the last valid graph on screen. */
+	settings: Readonly<Pick<Settings, "mode" | "showAmounts" | "currency">>;
 }
 
 /**
@@ -32,7 +35,8 @@ export interface SankeySvgProps {
  * The memo is only an optimization: the controller keeps the last valid
  * diagram on screen by leaving the reference unchanged, not by relying on it.
  */
-export function SankeySvg({ diagram, displayMode }: SankeySvgProps) {
+export function SankeySvg({ diagram, settings }: SankeySvgProps) {
+	const displayMode = settings.mode;
 	const positioned = useMemo(() => {
 		if (!diagram) return null;
 		const layout = layoutDiagram(diagram, displayMode);
@@ -43,6 +47,8 @@ export function SankeySvg({ diagram, displayMode }: SankeySvgProps) {
 	if (!diagram || !positioned) return null;
 	const { layout, nodeColor } = positioned;
 	const { width, height, nodes, links } = layout;
+	const amountFormatter =
+		displayMode === "budget" ? getBudgetAmountFormatter(settings.currency) : flowAmountFormatter;
 	const linkColor =
 		displayMode === "budget" ? diagram.settings.budgetLinkColor : diagram.settings.linkColor;
 	const stroke = linkStroke(linkColor, nodeColor, budgetColors(diagram.budgetColors));
@@ -93,7 +99,14 @@ export function SankeySvg({ diagram, displayMode }: SankeySvgProps) {
 						text-anchor={node.x0 < width / 2 ? "start" : "end"}
 						fill="currentColor"
 					>
-						{node.name}
+						{settings.showAmounts === "on" ? (
+							<>
+								<tspan font-weight="600">{node.name}</tspan>
+								{` ${amountFormatter.format(node.value)}`}
+							</>
+						) : (
+							node.name
+						)}
 					</text>
 				))}
 			</g>

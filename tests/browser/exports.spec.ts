@@ -46,8 +46,44 @@ test("downloads JSON and imports it through the file chooser", async ({ page }) 
 	await expect(monthlyHeading).toBeVisible();
 });
 
-test.describe("Budget Split currency", () => {
+test.describe("localized amounts", () => {
 	test.use({ locale: "de-DE" });
+
+	test("shows optional node totals in the diagram and SVG export", async ({ page }) => {
+		await page.goto("./");
+		const mode = page.getByRole("switch", { name: "Budget Mode" });
+		const settings = page.getByRole("button", { name: "Settings", exact: true });
+		const toggle = page.getByRole("switch", { name: "Show amounts" });
+		const salary = page.locator("#diagram text").filter({ hasText: "Salary" });
+		await settings.click();
+		await expect(toggle).not.toBeChecked();
+		await toggle.check();
+		await page.keyboard.press("Escape");
+		await expect(salary).toHaveText("Salary 1.600");
+		await expect(page.locator("#diagram text").filter({ hasText: "Budget" })).toHaveText(
+			"Budget 2.000",
+		);
+		await mode.check();
+		await page
+			.getByRole("combobox", { name: "Frequency for link 1", exact: true })
+			.selectOption("quarterly");
+		await expect(salary).toHaveText("Salary 533,33");
+		await settings.click();
+		await page.getByRole("combobox", { name: "Currency" }).selectOption("EUR");
+		await page.keyboard.press("Escape");
+		await page.reload();
+		await expect(salary).toHaveText("Salary 533,33 €");
+		const svg = await downloadBytes(await exportDiagram(page, "SVG"));
+		await expect(salary).toHaveCSS("font-weight", "400");
+		await expect(salary.locator("tspan")).toHaveCSS("font-weight", "600");
+		expect(svg.toString()).toMatch(/<tspan font-weight="600">Salary<\/tspan> 533,33\s€/);
+		await mode.uncheck();
+		await expect(salary).toHaveText("Salary 1.600");
+		await settings.click();
+		await toggle.uncheck();
+		await page.keyboard.press("Escape");
+		await expect(salary).toHaveText("Salary");
+	});
 
 	test("formats totals in the browser locale and restores currency from storage and JSON", async ({
 		page,

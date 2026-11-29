@@ -22,6 +22,7 @@ type SankeyGraphLink = SankeyLink<Node, LinkExtra>;
 // they are always present, and `??` fallbacks would paper over a real
 // layout bug.
 type PositionedNode = SankeyGraphNode & {
+	value: number;
 	x0: number;
 	x1: number;
 	y0: number;
@@ -42,6 +43,7 @@ const ALIGN_FNS: Record<Alignment, typeof sankeyJustify> = {
 };
 
 export interface LayoutNode {
+	value: number;
 	id: string;
 	name: string;
 	x0: number;
@@ -67,8 +69,8 @@ export interface SankeyLayout {
 }
 
 function toLayoutNode(node: PositionedNode): LayoutNode {
-	const { id, name, x0, x1, y0, y1 } = node;
-	return { id, name, x0, x1, y0, y1 };
+	const { id, name, value, x0, x1, y0, y1 } = node;
+	return { id, name, value, x0, x1, y0, y1 };
 }
 
 /**

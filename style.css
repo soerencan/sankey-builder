@@ -125,7 +125,7 @@ body {
 	cursor: pointer;
 }
 
-.budget-mode-switch input {
+input[role="switch"] {
 	appearance: none;
 	width: 2rem;
 	height: 1.125rem;
@@ -138,7 +138,7 @@ body {
 	cursor: inherit;
 }
 
-.budget-mode-switch input::before {
+input[role="switch"]::before {
 	content: "";
 	display: block;
 	width: 0.75rem;
@@ -147,12 +147,12 @@ body {
 	background: currentColor;
 }
 
-.budget-mode-switch input:checked {
+input[role="switch"]:checked {
 	background: var(--accent);
 	color: var(--surface);
 }
 
-.budget-mode-switch input:checked::before {
+input[role="switch"]:checked::before {
 	margin-inline-start: auto;
 }
 
@@ -688,6 +688,14 @@ select,
 
 .setting-field + .setting-field {
 	margin-top: 1rem;
+}
+
+.amounts-switch {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: var(--icon-button-size);
+	cursor: pointer;
 }
 
 .setting-field select {

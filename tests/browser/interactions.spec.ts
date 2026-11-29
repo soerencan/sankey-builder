@@ -33,7 +33,7 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByRole(initialRole, { name: initialName, exact: true })).toBeFocused();
 		const close = dialog.getByRole("button", { name: "Close", exact: true });
-		const controls = dialog.locator("button:visible, select:visible");
+		const controls = dialog.locator("button:visible, select:visible, input:visible");
 		await close.focus();
 		await page.keyboard.press(tab);
 		await expect(controls.nth(1)).toBeFocused();
