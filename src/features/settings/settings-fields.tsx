@@ -17,6 +17,7 @@ function SettingSwitch({
 			{label}
 			<input
 				type="checkbox"
+				tabIndex={0}
 				role="switch"
 				aria-checked={checked}
 				checked={checked}

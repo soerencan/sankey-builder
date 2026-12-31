@@ -1,6 +1,7 @@
 import type { TargetedMouseEvent } from "preact";
 import { useRef } from "preact/hooks";
 import type { Diagram, State } from "../../model/graph";
+import { Button } from "../../shared/button";
 import { Icon } from "../../shared/icon";
 import type { IoNoticeActions } from "../../shared/notice";
 import { parseImport, serializeDiagramExport } from "./diagram-file";
@@ -49,8 +50,7 @@ export function ImportJsonButton({
 
 	return (
 		<>
-			<button
-				type="button"
+			<Button
 				aria-label="Import JSON"
 				title="Import JSON"
 				onClick={() => {
@@ -60,7 +60,7 @@ export function ImportJsonButton({
 			>
 				<Icon id="icon-import" />
 				JSON
-			</button>
+			</Button>
 			<input
 				type="file"
 				id="import-file"
@@ -91,15 +91,9 @@ export function ExportJsonButton({
 	}
 
 	return (
-		<button
-			id="export-button"
-			type="button"
-			aria-label="Export JSON"
-			title="Export JSON"
-			onClick={handleExport}
-		>
+		<Button id="export-button" aria-label="Export JSON" title="Export JSON" onClick={handleExport}>
 			<Icon id="icon-export" />
 			JSON
-		</button>
+		</Button>
 	);
 }

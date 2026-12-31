@@ -2,6 +2,7 @@ import { useRef } from "preact/hooks";
 import type { BudgetColors } from "../../model/budget";
 import type { Link } from "../../model/graph";
 import type { Settings } from "../../model/settings";
+import { Button } from "../../shared/button";
 import { Icon } from "../../shared/icon";
 import { LinkRow } from "./link-row";
 import type { NodeView } from "./node-editor";
@@ -71,15 +72,14 @@ export function LinkEditor({
 					/>
 				))}
 			</div>
-			<button
-				type="button"
+			<Button
 				class="add-link"
 				ref={focus.addButtonRef}
 				onClick={() => focus.addRow(actions.addLink)}
 			>
 				<Icon id="icon-plus" />
 				{isBudgetMode ? "Add cash flow" : "Add link"}
-			</button>
+			</Button>
 		</>
 	);
 }

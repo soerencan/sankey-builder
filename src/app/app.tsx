@@ -41,6 +41,7 @@ export function App({
 	signal,
 }: AppProps) {
 	const diagramRef = useRef<HTMLDivElement>(null);
+	const menuButtonRef = useRef<HTMLButtonElement>(null);
 	return (
 		<SwatchPickerProvider>
 			<header class="app-header">
@@ -50,11 +51,18 @@ export function App({
 					signal={signal}
 					setSetting={setSetting}
 					diagramRef={diagramRef}
+					triggerRef={menuButtonRef}
 				/>
 				<h1>Sankey Builder</h1>
 			</header>
 
-			<NoticeRegion notices={notices} dismissIo={fileActions.clearIoNotice} />
+			<NoticeRegion
+				notices={notices}
+				dismissIo={(event) => {
+					fileActions.clearIoNotice();
+					if (event.detail === 0) menuButtonRef.current?.focus();
+				}}
+			/>
 
 			<main class="app-layout">
 				<DiagramPanel diagram={lastValidDiagram} settings={state.settings} diagramRef={diagramRef}>
@@ -79,9 +87,15 @@ export function App({
 			</main>
 
 			<footer class="app-footer">
-				<a href="https://github.com/soerencan/sankey-builder">Source on GitHub</a>
-				<a href="https://github.com/soerencan/sankey-builder/blob/main/LICENSE">MIT License</a>
-				<a href="./third-party-licenses.html">Third-party licenses</a>
+				<a tabIndex={0} href="https://github.com/soerencan/sankey-builder">
+					Source on GitHub
+				</a>
+				<a tabIndex={0} href="https://github.com/soerencan/sankey-builder/blob/main/LICENSE">
+					MIT License
+				</a>
+				<a tabIndex={0} href="./third-party-licenses.html">
+					Third-party licenses
+				</a>
 			</footer>
 		</SwatchPickerProvider>
 	);

@@ -6,6 +6,7 @@ import {
 } from "preact";
 import { useContext, useLayoutEffect, useState } from "preact/hooks";
 import { COLOR_FAMILIES, isSwatch, type Swatch } from "../../model/swatches";
+import { Button } from "../../shared/button";
 import { ChoiceDialog } from "../../shared/choice-dialog";
 import { useDialog } from "../../shared/use-dialog";
 
@@ -24,15 +25,14 @@ const grays = ["Silver", "Gray", "Slate", "Charcoal"];
 export function SwatchButton(choice: ColorChoice) {
 	const openPicker = useContext(OpenPicker);
 	return (
-		<button
-			type="button"
+		<Button
 			class="color-button"
 			aria-label={choice.label}
 			aria-haspopup="dialog"
 			onClick={(event) => openPicker(choice, event.currentTarget)}
 		>
 			<span aria-hidden="true" class="color-swatch" style={{ backgroundColor: choice.value }} />
-		</button>
+		</Button>
 	);
 }
 
@@ -104,8 +104,7 @@ function SwatchGrid({
 						</span>
 					))}
 					{options.map(({ color, name }) => (
-						<button
-							type="button"
+						<Button
 							class="swatch-option"
 							key={color}
 							aria-label={name}
@@ -117,7 +116,7 @@ function SwatchGrid({
 							onClick={() => onSelect(color)}
 						>
 							<span aria-hidden="true" style={{ backgroundColor: color }} />
-						</button>
+						</Button>
 					))}
 				</Fragment>
 			))}

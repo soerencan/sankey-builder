@@ -7,6 +7,7 @@ import {
 } from "../features/files/data-file-actions";
 import { type SetSetting, SettingsFields } from "../features/settings/settings-fields";
 import type { State } from "../model/graph";
+import { Button } from "../shared/button";
 import { ChoiceDialog } from "../shared/choice-dialog";
 import { Icon } from "../shared/icon";
 import { menuFocusHandlers } from "../shared/menu-focus";
@@ -18,23 +19,31 @@ interface AppMenuProps {
 	setSetting: SetSetting;
 	signal: AbortSignal;
 	diagramRef: RefObject<HTMLDivElement | null>;
+	triggerRef: RefObject<HTMLButtonElement | null>;
 }
 
-export function AppMenu({ state, fileActions, setSetting, signal, diagramRef }: AppMenuProps) {
+export function AppMenu({
+	state,
+	fileActions,
+	setSetting,
+	signal,
+	diagramRef,
+	triggerRef,
+}: AppMenuProps) {
 	const menu = useDialog("sidebar");
 
 	return (
 		<div class="menu-controls" {...menuFocusHandlers}>
-			<button
-				type="button"
+			<Button
 				id="app-menu-button"
+				ref={triggerRef}
 				class="icon-button"
 				aria-label="Menu"
 				aria-haspopup="dialog"
 				onClick={(event) => menu.open(event.currentTarget)}
 			>
 				<Icon id="icon-menu" />
-			</button>
+			</Button>
 			<ChoiceDialog id="app-menu" heading="Menu" handle={menu}>
 				<SettingsFields settings={state.settings} onChange={setSetting} />
 				<section class="data-files" aria-labelledby="data-files-heading">

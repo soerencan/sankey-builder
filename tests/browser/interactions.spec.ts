@@ -22,16 +22,29 @@ test.describe("Menu pointer focus", () => {
 			if (action === "tap") await page.setViewportSize({ width: 390, height: 844 });
 			await page.goto("./");
 			const trigger = page.getByRole("button", { name: "Menu", exact: true });
-			const close = page.getByRole("button", { name: "Close", exact: true });
+			const menu = page.getByRole("dialog", { name: "Menu", exact: true });
+			const close = menu.getByRole("button", { name: "Close", exact: true });
 			await trigger[action]();
-			await expect(close).toBeFocused();
+			await expect(menu).toBeFocused();
+			await page.keyboard.press("Meta");
+			await expect(menu).toHaveCSS("outline-style", "none");
 			await expect(close).toHaveCSS("outline-style", "none");
+			await page.keyboard.press("Space");
+			await expect(menu).toBeVisible();
 			await close[action]();
 			await expect(trigger).toBeFocused();
+			await page.keyboard.press("Meta");
 			await expect(trigger).toHaveCSS("outline-style", "none");
 
 			await trigger[action]();
-			await expect(close).toHaveCSS("outline-style", "none");
+			await page.keyboard.press("Tab");
+			await expect(close).toBeFocused();
+			await expect(close).toHaveCSS("outline-style", "solid");
+			await page.keyboard.press("Space");
+			await expect(menu).toBeHidden();
+			await expect(trigger).toBeFocused();
+
+			await trigger[action]();
 			await page.keyboard.press("Escape");
 			await expect(trigger).toBeFocused();
 			await expect(trigger).toHaveCSS("outline-style", "solid");
@@ -39,12 +52,28 @@ test.describe("Menu pointer focus", () => {
 	}
 });
 
+test("plain Tab reaches each Budget Split color picker and Escape returns to its button", async ({
+	page,
+}) => {
+	await page.goto("./");
+	await setMode(page, "budget");
+	for (const category of ["Income", "Needs", "Wants", "Savings"]) {
+		const button = page.getByRole("button", { name: `Color for ${category}`, exact: true });
+		await page.keyboard.press("Tab");
+		await expect(button).toBeFocused();
+		await expect(button).toHaveCSS("outline-style", "solid");
+		await page.keyboard.press("Space");
+		await expect(page.getByRole("dialog").locator('[aria-pressed="true"]')).toBeFocused();
+		await page.keyboard.press("Escape");
+		await expect(button).toBeFocused();
+	}
+	await page.keyboard.press("Shift+Tab");
+	await expect(page.getByRole("button", { name: "Color for Wants" })).toBeFocused();
+});
+
 test("dialogs set initial focus, leave the background inert during Tab, and restore focus on Escape", async ({
 	page,
-	browserName,
 }) => {
-	// macOS WebKit uses Option+Tab to include buttons without changing system preferences.
-	const tab = process.platform === "darwin" && browserName === "webkit" ? "Alt+Tab" : "Tab";
 	await page.goto("./");
 	const trigger = page.getByRole("button", { name: "Menu", exact: true });
 	const before = await page.locator(".diagram-panel").boundingBox();
@@ -54,26 +83,16 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 	await expect(dialog).toBeVisible();
 	expect(await page.locator(".diagram-panel").boundingBox()).toEqual(before);
 	const close = dialog.getByRole("button", { name: "Close", exact: true });
-	const controls = dialog.locator("button:visible, select:visible, input:visible");
 	await expect(close).toBeFocused();
 	await expect(close).toHaveCSS("outline-style", "solid");
-	await page.keyboard.press(tab);
+	await page.keyboard.press("Tab");
 	await expect(dialog.getByRole("combobox", { name: "Theme" })).toBeFocused();
-	await page.keyboard.press(`Shift+${tab}`);
+	await page.keyboard.press("Shift+Tab");
 	await expect(close).toBeFocused();
-	for (const key of [tab, `Shift+${tab}`]) {
-		for (let index = 0; index < (await controls.count()) + 2; index++) {
-			await page.keyboard.press(key);
-			// Native dialogs may yield focus to browser chrome, but never to the background page.
-			expect(
-				await dialog.evaluate(
-					(element) =>
-						document.activeElement === document.body || element.contains(document.activeElement),
-				),
-			).toBe(true);
-		}
-	}
-	await close.focus();
+	await page.keyboard.press("Shift+Tab");
+	await expect(dialog.getByRole("button", { name: "SVG" })).toBeFocused();
+	await page.keyboard.press("Tab");
+	await expect(close).toBeFocused();
 	await page.keyboard.press("Escape");
 	await expect(dialog).toBeHidden();
 	await expect(trigger).toBeFocused();

@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { Button } from "./button";
 import { Icon } from "./icon";
 import type { DialogHandle } from "./use-dialog";
 
@@ -15,14 +16,9 @@ export function ChoiceDialog({ id, heading, handle, children }: ChoiceDialogProp
 		<dialog id={id} ref={handle.ref} aria-labelledby={headingId}>
 			<div class="dialog-header">
 				<h3 id={headingId}>{heading}</h3>
-				<button
-					type="button"
-					class="icon-button dialog-close"
-					aria-label="Close"
-					onClick={() => handle.close()}
-				>
+				<Button class="icon-button dialog-close" aria-label="Close" onClick={() => handle.close()}>
 					<Icon id="icon-close" />
-				</button>
+				</Button>
 			</div>
 			<div class="dialog-content">{children}</div>
 		</dialog>

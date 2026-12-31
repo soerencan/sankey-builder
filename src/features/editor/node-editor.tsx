@@ -1,5 +1,6 @@
 import { useRef } from "preact/hooks";
 import type { Swatch } from "../../model/swatches";
+import { Button } from "../../shared/button";
 import { Icon } from "../../shared/icon";
 import { SwatchButton } from "../settings/swatch-picker";
 import { ReorderFeedback } from "./reorder-feedback";
@@ -44,15 +45,14 @@ export function NodeEditor({ isBudgetMode, nodes, actions }: NodeEditorProps) {
 			<div class="node-rows" ref={rowsRef}>
 				{nodes.map((node) => (
 					<div class="node-row" key={node.id}>
-						<button
-							type="button"
+						<Button
 							class="drag-handle"
 							aria-label={`Reorder ${node.name}`}
 							aria-describedby="node-reorder-help"
 							aria-haspopup="dialog"
 						>
 							<Icon id="icon-grip-vertical" />
-						</button>
+						</Button>
 						{node.swatchColor && (
 							<SwatchButton
 								label={`Color for ${node.name}`}
@@ -73,27 +73,25 @@ export function NodeEditor({ isBudgetMode, nodes, actions }: NodeEditorProps) {
 							}}
 							onInput={(event) => actions.renameNode(node.id, event.currentTarget.value)}
 						/>
-						<button
-							type="button"
+						<Button
 							class="icon-button node-delete"
 							aria-label={`Delete ${node.name}`}
 							title={`Delete ${node.name}`}
 							onClick={() => focus.deleteRow(node.id, () => actions.deleteNode(node.id))}
 						>
 							<Icon id="icon-delete" />
-						</button>
+						</Button>
 					</div>
 				))}
 			</div>
-			<button
-				type="button"
+			<Button
 				class="add-node"
 				ref={focus.addButtonRef}
 				onClick={() => focus.addRow(actions.addNode)}
 			>
 				<Icon id="icon-plus" />
 				{isBudgetMode ? "Add budget item" : "Add node"}
-			</button>
+			</Button>
 		</>
 	);
 }

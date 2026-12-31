@@ -125,7 +125,7 @@ pre { white-space: pre-wrap; font-size: 0.85rem; margin: 0; }
 <body>
 <h1>Third-Party Licenses</h1>
 <p>Sankey Builder includes the third-party code and artwork listed below.
-Their license notices are reproduced here. <a href="./">Back to the app</a>.</p>
+Their license notices are reproduced here. <a href="./" tabindex="0">Back to the app</a>.</p>
 ${sections.join("\n")}
 </body>
 </html>

@@ -3,6 +3,7 @@ import { useRef, useState } from "preact/hooks";
 import type { Link } from "../../model/graph";
 import type { Settings } from "../../model/settings";
 import { MAX_LINK_VALUE } from "../../model/validation";
+import { Button } from "../../shared/button";
 import { Icon } from "../../shared/icon";
 import { getBudgetAmountFormatter } from "../budget/amount-format";
 import { CategorySelect } from "../budget/category-select";
@@ -186,15 +187,14 @@ export function LinkRow({
 
 	return (
 		<div class={isBudgetMode ? "link-row budget-link-row" : "link-row"}>
-			<button
-				type="button"
+			<Button
 				class="drag-handle"
 				aria-label={`Reorder link ${index + 1}`}
 				aria-describedby="link-reorder-help"
 				aria-haspopup="dialog"
 			>
 				<Icon id="icon-grip-vertical" />
-			</button>
+			</Button>
 			<select
 				ref={sourceRef}
 				class="link-source"
@@ -248,7 +248,11 @@ export function LinkRow({
 					// Edit the stored amount, including any precision from before currency was enabled.
 					const text = String(link.value).replace(".", editDecimalSeparator);
 					event.currentTarget.value = text;
-					if (!selectOnClick.current) event.currentTarget.select();
+					if (!selectOnClick.current) {
+						event.currentTarget.select();
+						// Selecting the draft can suppress WebKit's usual scroll on Tab.
+						event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+					}
 					setDraft({ text, currency, message: "" });
 				}}
 				onBlur={() => {
@@ -275,15 +279,14 @@ export function LinkRow({
 					/>
 				</>
 			)}
-			<button
-				type="button"
+			<Button
 				class="icon-button link-delete"
 				aria-label={`Delete link ${index + 1}`}
 				title={`Delete link ${index + 1}`}
 				onClick={() => actions.deleteLink(link.id)}
 			>
 				<Icon id="icon-delete" />
-			</button>
+			</Button>
 			<span hidden id={linkValueErrorId(link.id)}>
 				{activeDraft?.message}
 			</span>

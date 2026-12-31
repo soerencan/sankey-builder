@@ -1,3 +1,5 @@
+import type { TargetedMouseEvent } from "preact";
+import { Button } from "./button";
 import { Icon } from "./icon";
 
 export type NoticeKind = "graph" | "storage" | "io";
@@ -25,7 +27,7 @@ const NOTICE_ID: Record<NoticeKind, string> = {
 export interface NoticeRegionProps {
 	notices: Partial<Record<NoticeKind, Notice>>;
 	/** Only the I/O notice is dismissable: the other two describe a condition that is still true. */
-	dismissIo(): void;
+	dismissIo(event: TargetedMouseEvent<HTMLButtonElement>): void;
 }
 
 /**
@@ -49,14 +51,9 @@ export function NoticeRegion({ notices, dismissIo }: NoticeRegionProps) {
 					>
 						{notice?.message ?? ""}
 						{kind === "io" && notice && (
-							<button
-								type="button"
-								class="icon-button notice-dismiss"
-								aria-label="Dismiss"
-								onClick={dismissIo}
-							>
+							<Button class="icon-button notice-dismiss" aria-label="Dismiss" onClick={dismissIo}>
 								<Icon id="icon-close" />
-							</button>
+							</Button>
 						)}
 					</div>
 				);

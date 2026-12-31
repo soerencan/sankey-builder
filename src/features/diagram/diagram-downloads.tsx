@@ -1,4 +1,5 @@
 import type { RefObject } from "preact";
+import { Button } from "../../shared/button";
 import { Icon } from "../../shared/icon";
 import type { IoNoticeActions } from "../../shared/notice";
 import { download } from "../files/download";
@@ -51,14 +52,14 @@ export function DiagramDownloads({
 
 	return (
 		<>
-			<button type="button" onClick={exportPng}>
+			<Button onClick={exportPng}>
 				<Icon id="icon-export" />
 				PNG
-			</button>
-			<button type="button" onClick={exportSvg}>
+			</Button>
+			<Button onClick={exportSvg}>
 				<Icon id="icon-export" />
 				SVG
-			</button>
+			</Button>
 		</>
 	);
 }

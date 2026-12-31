@@ -442,6 +442,7 @@ select,
 
 :where(.budget-link-row) .link-value {
 	text-align: right;
+	scroll-margin-block: 0.5rem;
 }
 
 :where(.budget-link-row) .link-value,
@@ -711,6 +712,7 @@ dialog[open] {
 }
 
 /* WebKit can match :focus-visible on both ends of a pointer-triggered dialog transition. */
+#app-menu:focus,
 .menu-controls[data-pointer-focus] .icon-button,
 [data-pointer-focus] :is(.drag-handle, dialog button) {
 	outline: none;

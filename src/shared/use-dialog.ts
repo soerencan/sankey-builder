@@ -9,7 +9,20 @@ export interface DialogHandle {
 }
 
 const FOCUSABLE_SELECTOR =
-	'button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+	':is(button, [href], input, select, textarea, [tabindex]):not(:disabled, [hidden], [tabindex="-1"])';
+
+// WebKit can insert the dialog itself into the Tab cycle. Wrap directly between
+// Close in the header and the last action, including when a move is disabled.
+function wrapDialogFocus(this: HTMLDialogElement, event: KeyboardEvent): void {
+	if (event.key !== "Tab" || event.defaultPrevented) return;
+	const controls = this.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+	const first = controls[0];
+	const last = controls[controls.length - 1];
+	if (!first || !last) return;
+	if (event.target !== this && event.target !== (event.shiftKey ? first : last)) return;
+	event.preventDefault();
+	(event.shiftKey ? last : first).focus();
+}
 
 /**
  * Open state is not Preact state: showModal()/close() run imperatively on
@@ -72,7 +85,9 @@ export function useDialog(layout: "anchored" | "sidebar" = "anchored"): DialogHa
 			if (layout === "sidebar") {
 				const content = dialog.querySelector(".dialog-content");
 				if (content) content.scrollTop = 0;
-				dialog.querySelector<HTMLElement>(".dialog-close")?.focus();
+				// After a pointer open, Space must not activate an invisible default action.
+				if (trigger.closest("[data-pointer-focus]")) dialog.focus();
+				else dialog.querySelector<HTMLElement>(".dialog-close")?.focus();
 				return;
 			}
 			position();
@@ -114,10 +129,12 @@ export function useDialog(layout: "anchored" | "sidebar" = "anchored"): DialogHa
 		}
 		dialog.addEventListener("close", handleClose);
 		dialog.addEventListener("click", handleClick);
+		dialog.addEventListener("keydown", wrapDialogFocus);
 		return () => {
 			stopPositioning();
 			dialog.removeEventListener("close", handleClose);
 			dialog.removeEventListener("click", handleClick);
+			dialog.removeEventListener("keydown", wrapDialogFocus);
 		};
 	}, []);
 

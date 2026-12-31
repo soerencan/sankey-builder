@@ -1,3 +1,4 @@
+import { Button } from "./button";
 import { ChoiceDialog } from "./choice-dialog";
 import { Icon } from "./icon";
 import type { DialogHandle } from "./use-dialog";
@@ -31,14 +32,14 @@ export function HandleMenu({
 	return (
 		<ChoiceDialog id={id} heading={heading} handle={handle}>
 			<div class="handle-actions">
-				<button type="button" disabled={atMinimum} onClick={() => step(-1)}>
+				<Button disabled={atMinimum} onClick={() => step(-1)}>
 					<Icon id="icon-arrow-up" />
 					{up}
-				</button>
-				<button type="button" disabled={atMaximum} onClick={() => step(1)}>
+				</Button>
+				<Button disabled={atMaximum} onClick={() => step(1)}>
 					<Icon id="icon-arrow-down" />
 					{down}
-				</button>
+				</Button>
 			</div>
 		</ChoiceDialog>
 	);
