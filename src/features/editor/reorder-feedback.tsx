@@ -7,9 +7,9 @@ export interface ReorderFeedbackProps {
 export function ReorderFeedback({ id, message, sequence }: ReorderFeedbackProps) {
 	return (
 		<>
-			<p id={`${id}-help`} class="reorder-instructions">
+			<span hidden id={`${id}-help`}>
 				Reorder with Up or Down.
-			</p>
+			</span>
 			<div
 				id={`${id}-status`}
 				class="visually-hidden"

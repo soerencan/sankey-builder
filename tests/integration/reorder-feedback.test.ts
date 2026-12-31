@@ -20,7 +20,8 @@ describe("reorder feedback", () => {
 	it("associates every handle with instructions and starts with empty, separate live regions", () => {
 		mountApp();
 		for (const kind of ["node", "link"]) {
-			const help = requireElement(`#${kind}-reorder-help`);
+			const help = requireElement<HTMLElement>(`#${kind}-reorder-help`);
+			expect(help.hidden).toBe(true);
 			expect(help.textContent).toBe("Reorder with Up or Down.");
 			for (const handle of document.querySelectorAll(`#${kind}-editor .drag-handle`)) {
 				expect(handle.getAttribute("aria-describedby")).toBe(help.id);

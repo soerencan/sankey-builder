@@ -100,6 +100,38 @@ test("closing the sidebar preserves focus moved to a text field before the close
 });
 
 for (const kind of ["node", "link"]) {
+	test(`clicking a ${kind} handle offers valid moves and keeps focus on the moved row`, async ({
+		page,
+	}) => {
+		await page.goto("./");
+		const handles = page.locator(`#${kind}-editor .drag-handle`);
+		const menu = page.getByRole("dialog", { name: "Reorder", exact: true });
+		const up = menu.getByRole("button", { name: "Move up" });
+		const down = menu.getByRole("button", { name: "Move down" });
+		await handles.first().click();
+		await expect(up).toBeDisabled();
+		await expect(down).toBeFocused();
+		await expect(down).toHaveCSS("outline-style", "none");
+		await down.click();
+		await expect(menu).toBeHidden();
+		await expect(handles.nth(1)).toBeFocused();
+		await expect(page.locator(`#${kind}-reorder-status`)).toContainText("moved to position 2");
+
+		await page.keyboard.press("Enter");
+		await expect(up).toBeFocused();
+		await expect(up).toHaveCSS("outline-style", "solid");
+		await page.keyboard.press("Escape");
+		await expect(handles.nth(1)).toBeFocused();
+		await page.keyboard.press("ArrowUp");
+		await expect(handles.first()).toBeFocused();
+		await expect(menu).toBeHidden();
+
+		await handles.last().click();
+		await expect(down).toBeDisabled();
+		await up.click();
+		await expect(handles.nth(-2)).toBeFocused();
+	});
+
 	test(`mouse-drags a ${kind} row using Sortable's fallback clone`, async ({ page }) => {
 		await page.goto("./");
 		if (kind === "link") {
@@ -112,10 +144,8 @@ for (const kind of ["node", "link"]) {
 		const originalNames = await handles.evaluateAll((elements) =>
 			elements.map((element) => element.getAttribute("aria-label")),
 		);
-		// Showing the budget rings can shift the editor. Measure both drag coordinates
-		// after scrolling the destination into view.
-		await handles.nth(0).scrollIntoViewIfNeeded();
-		await handles.nth(1).scrollIntoViewIfNeeded();
+		// Keep the drop target away from the viewport edge so Sortable won't auto-scroll mid-drag.
+		await handles.nth(1).evaluate((handle) => handle.scrollIntoView({ block: "center" }));
 		const first = await handles.nth(0).boundingBox();
 		const second = await handles.nth(1).boundingBox();
 		if (!first || !second) throw new Error("Reorder handles have no layout");
@@ -139,6 +169,7 @@ for (const kind of ["node", "link"]) {
 		);
 		await page.mouse.up();
 		await expect(page.locator(".row-fallback, .row-ghost")).toHaveCount(0);
+		await expect(page.getByRole("dialog")).toBeHidden();
 		if (kind === "node") {
 			await expect(handles.nth(0)).toHaveAttribute("aria-label", originalNames[1] ?? "");
 		} else {
@@ -153,6 +184,54 @@ for (const kind of ["node", "link"]) {
 	});
 }
 
+test.describe("touch reordering", () => {
+	test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+	test("tapping a budget item or cash flow handle opens a bottom sheet", async ({ page }) => {
+		await page.goto("./");
+		await setMode(page, "budget");
+		for (const kind of ["node", "link"]) {
+			const handles = page.locator(`#${kind}-editor .drag-handle`);
+			await handles.nth(1).tap();
+			const menu = page.getByRole("dialog", { name: "Reorder", exact: true });
+			await expect(menu).toBeVisible();
+			expect(await menu.boundingBox()).toMatchObject({ x: 0, width: 390 });
+			await menu.getByRole("button", { name: "Move up" }).tap();
+			await expect(menu).toBeHidden();
+			await expect(handles.first()).toBeFocused();
+		}
+	});
+});
+
+test("the preview handle matches the row grip and offers click-only resizing", async ({ page }) => {
+	await page.goto("./");
+	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
+	const row = page.getByRole("button", { name: "Reorder Salary" });
+	const menu = page.getByRole("dialog", { name: "Resize", exact: true });
+	const size = await row.boundingBox();
+	expect(await handle.boundingBox()).toMatchObject({ width: size?.height, height: size?.width });
+	await row.hover();
+	const background = await row.evaluate((el) => getComputedStyle(el).backgroundColor);
+	await handle.hover();
+	await expect(handle).toHaveCSS("background-color", background);
+	await expect(handle).toHaveCSS("cursor", "grab");
+	await handle.click();
+	const smaller = menu.getByRole("button", { name: "Make smaller" });
+	const larger = menu.getByRole("button", { name: "Make larger" });
+	await expect(smaller).toBeFocused();
+	await expect(smaller).toHaveCSS("outline-style", "none");
+	await larger.click();
+	await expect(handle).toHaveAttribute("aria-valuenow", "400");
+	await expect(handle).toBeFocused();
+	await handle.press("Home");
+	await handle.press("Enter");
+	await expect(smaller).toBeDisabled();
+	await expect(larger).toBeFocused();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(page.locator("dialog[open]")).toHaveCount(0);
+	await expect(handle).toBeHidden();
+});
+
 test("the preview responds to real pointer capture and keyboard resizing", async ({ page }) => {
 	await page.goto("./");
 	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
@@ -163,10 +242,12 @@ test("the preview responds to real pointer capture and keyboard resizing", async
 	if (!bounds) throw new Error("Preview handle has no layout");
 	await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
 	await page.mouse.down();
+	await expect(handle).toHaveCSS("cursor", "grabbing");
 	await page.mouse.move(bounds.x + bounds.width / 2 + 100, bounds.y + bounds.height / 2 + 40, {
 		steps: 10,
 	});
 	await page.mouse.up();
+	await expect(page.getByRole("dialog")).toBeHidden();
 	await expect(handle).toHaveAttribute("aria-valuenow", "400");
 	expect((await svg.boundingBox())?.height).toBeGreaterThan(heightBefore);
 	await handle.press("ArrowUp");

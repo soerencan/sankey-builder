@@ -69,6 +69,7 @@ function mount(width = 0, aspectRatio = 2) {
 function pointerEvent(type: string, clientY: number, pointerId = 1): Event {
 	const event = new Event(type, { bubbles: true });
 	Object.defineProperties(event, {
+		clientX: { value: 100 },
 		clientY: { value: clientY },
 		pointerId: { value: pointerId },
 	});
@@ -107,19 +108,16 @@ describe("PreviewResizer", () => {
 		const splitter = container.querySelector("#preview-splitter");
 		expect(splitter?.getAttribute("aria-valuemax")).toBe("300");
 		expect(splitter?.getAttribute("aria-valuenow")).toBe("300");
-		expect(
-			byRole<HTMLButtonElement>(container, "button", "Make diagram preview larger").disabled,
-		).toBe(true);
+		expect(byRole<HTMLButtonElement>(container, "button", "Make larger").disabled).toBe(true);
 
-		byRole<HTMLButtonElement>(container, "button", "Make diagram preview smaller").click();
+		byRole(container, "separator").click();
+		byRole<HTMLButtonElement>(container, "button", "Make smaller").click();
 		await tick();
 		expect(panel.style.getPropertyValue("--diagram-preview-height")).toBe("260px");
 		expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBe("260");
 		splitter?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
 		await tick();
-		expect(
-			byRole<HTMLButtonElement>(container, "button", "Make diagram preview smaller").disabled,
-		).toBe(true);
+		expect(byRole<HTMLButtonElement>(container, "button", "Make smaller").disabled).toBe(true);
 	});
 
 	it("starts dragging at the width limit and responds immediately after reversing at that limit", async () => {
@@ -157,7 +155,8 @@ describe("PreviewResizer", () => {
 		expect(splitter?.getAttribute("aria-valuemin")).toBe("200");
 		expect(splitter?.getAttribute("aria-valuemax")).toBe("200");
 		expect(splitter?.getAttribute("aria-disabled")).toBe("true");
-		for (const button of container.querySelectorAll("button")) expect(button.disabled).toBe(true);
+		byRole(container, "separator").click();
+		expect(container.querySelector("dialog")?.open).toBe(false);
 		render(null, container);
 		expect(observed.has(diagram)).toBe(false);
 	});
@@ -175,14 +174,18 @@ describe("PreviewResizer", () => {
 
 	it("supports click-only smaller and larger actions", () => {
 		const { container } = mount();
-		const click = (name: string) =>
-			byRole(container, "button", name).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+		const click = (name: string) => {
+			byRole(container, "separator").click();
+			expect(container.querySelector("dialog")?.open).toBe(true);
+			byRole(container, "button", name).click();
+			expect(container.querySelector("dialog")?.open).toBe(false);
+		};
 
-		click("Make diagram preview larger");
+		click("Make larger");
 		expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBe("400");
-		click("Make diagram preview smaller");
+		click("Make smaller");
 		expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBe("360");
-		click("Make diagram preview larger");
+		click("Make larger");
 		expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBe("400");
 	});
 
@@ -225,8 +228,9 @@ describe("PreviewResizer", () => {
 			expect(() => {
 				container = mount().container;
 			}).not.toThrow();
+			byRole(container as HTMLElement, "separator").click();
 			expect(() =>
-				byRole(container as HTMLElement, "button", "Make diagram preview larger").dispatchEvent(
+				byRole(container as HTMLElement, "button", "Make larger").dispatchEvent(
 					new MouseEvent("click", { bubbles: true }),
 				),
 			).not.toThrow();

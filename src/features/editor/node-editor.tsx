@@ -3,6 +3,7 @@ import type { Swatch } from "../../model/swatches";
 import { Icon } from "../../shared/icon";
 import { SwatchButton } from "../settings/swatch-picker";
 import { ReorderFeedback } from "./reorder-feedback";
+import { ReorderMenu } from "./reorder-menu";
 import { useRowFocus } from "./use-row-focus";
 import { useRowSortable } from "./use-row-sortable";
 
@@ -38,7 +39,8 @@ export function NodeEditor({ isBudgetMode, nodes, actions }: NodeEditorProps) {
 	return (
 		<>
 			<h3 id="node-editor-heading">{isBudgetMode ? "Budget Items" : "Nodes"}</h3>
-			<ReorderFeedback id="node-reorder" {...reorder} />
+			<ReorderFeedback id="node-reorder" {...reorder.feedback} />
+			<ReorderMenu id="node-reorder-menu" request={reorder.menu} />
 			<div class="node-rows" ref={rowsRef}>
 				{nodes.map((node) => (
 					<div class="node-row" key={node.id}>
@@ -47,6 +49,7 @@ export function NodeEditor({ isBudgetMode, nodes, actions }: NodeEditorProps) {
 							class="drag-handle"
 							aria-label={`Reorder ${node.name}`}
 							aria-describedby="node-reorder-help"
+							aria-haspopup="dialog"
 						>
 							<Icon id="icon-grip-vertical" />
 						</button>

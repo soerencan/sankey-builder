@@ -36,7 +36,7 @@ The page switches to its medium layout at 48rem and its wide layout at 64rem (76
 - [ ] The footer stays below the Data card, wraps at narrow widths, and has legible links with comfortable touch targets.
 - [ ] System theme follows OS light/dark changes without a reload. Explicit Light and Dark choices override the OS preference.
 - [ ] Error text, delete buttons, focus rings, and native selects are legible in both themes. Diagram and Data surfaces have no unintended light seams.
-- [ ] Icon action buttons use 20px icons in 36px square targets for a fine pointer and 44px square targets for a coarse pointer, with matching rounded hover and focus styling. The preview resize handle stays wider, and Delete stays red. On a coarse pointer, buttons, handles, selects, and inputs have comfortable touch targets of at least 44px height.
+- [ ] Icon action buttons use 20px icons in 36px square targets for a fine pointer and 44px square targets for a coarse pointer, with matching rounded hover and focus styling. The preview resize handle matches a row handle with width and height swapped, and Delete stays red. On a coarse pointer, buttons, handles, selects, and inputs have comfortable touch targets of at least 44px height.
 - [ ] With a mouse or trackpad, enabled buttons show their hover background as the pointer enters and clear it when the pointer leaves. Hold and release a click: there is no additional native press flash or background fade. Check Add node, Add link, the JSON actions, preview sizing controls, and panel triggers in both themes.
 - [ ] With Chrome DevTools touch emulation enabled, tap Add node, Add link, and JSON under Export. Each action works without leaving a gray hover background after release, including when adding a row moves the button. Repeat at narrow and wide widths to distinguish input mode from layout. Keyboard navigation still shows a focus outline independently of hover; removing touch hover feedback must not remove keyboard focus styling.
 
@@ -53,7 +53,7 @@ The settings menu and color picker use native dialogs. The menu uses native sele
 - [ ] Open a node or Budget Split color circle in both themes. At 280px all six swatch columns fit across, and the bottom row stays reachable by scrolling. Arrow keys move focus, Escape cancels, and choosing a swatch closes the picker and restores focus.
 - [ ] Selected colors agree across node circles, Budget Split, cash-flow category dots, diagram fills and links, and image exports.
 - [ ] Import offers JSON, and Export offers JSON, SVG, and PNG. Both sections sit at the bottom of the menu and scroll into reach at 280px and in landscape while Close stays visible.
-- [ ] The preview stays within the panel when resizing the window or changing aspect ratios, including when the width leaves no adjustment range. With a screen reader, check the displayed height and current limits. In compact layouts, the controls hide and the preview fits the available width; returning to a larger window restores the saved height within its current limits.
+- [ ] Click or tap the horizontal handle for Make smaller and Make larger. Dragging resizes directly without opening the menu. The preview stays within the panel when resizing the window or changing aspect ratios, including when the width leaves no adjustment range. With a screen reader, check the displayed height and current limits. In compact layouts, the controls hide and the preview fits the available width; returning to a larger window restores the saved height within its current limits.
 
 ### Physical iPhone checks
 
@@ -66,7 +66,8 @@ The settings menu and color picker use native dialogs. The menu uses native sele
 
 SortableJS uses a floating clone on all platforms (`forceFallback`). Playwright covers mouse-dragging node and link rows, the clone's field values, saved order, and cleanup after a successful drop. Check the remaining visual feedback and touch behavior here.
 
-- [ ] Focus a reorder handle. Its keyboard instructions appear without moving the row. With a screen reader, check move and boundary announcements, including repeated attempts at a boundary.
+- [ ] Focus a reorder handle. No hint appears and the row stays in place. With a screen reader, check the keyboard instructions and move and boundary announcements, including repeated attempts at a boundary.
+- [ ] Hover a node or link handle and check that its background matches the preview handle. Click or tap for Move up and Move down. A drag should leave the menu closed.
 - [ ] Drag a node and a link by their vertical grip handles. The floating row follows the pointer, its original slot becomes a dimmed placeholder, and neighboring rows animate into position.
 - [ ] Drag between the Nodes and Links lists. No row crosses into the other list, and no placeholder or clone remains afterward.
 - [ ] Starting from a name field, value field, or select allows normal editing without initiating a drag.

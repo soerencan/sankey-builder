@@ -3,6 +3,7 @@ import { useRef } from "preact/hooks";
 import type { Diagram } from "../../model/graph";
 import type { Settings } from "../../model/settings";
 import { aspectRatioOption } from "../../model/settings";
+import { menuFocusHandlers } from "../../shared/menu-focus";
 import { PreviewResizer } from "./preview-resizer";
 import { SankeySvg } from "./sankey-svg";
 
@@ -44,13 +45,7 @@ export function DiagramPanel({ diagram, settings, diagramRef, children }: Diagra
 					</div>
 				</section>
 			</div>
-			{/* biome-ignore lint/a11y/useSemanticElements: These controls resize the viewport, not a form field. */}
-			<div
-				id="preview-resizer"
-				class="preview-resizer"
-				role="group"
-				aria-label="Diagram preview size controls"
-			>
+			<div id="preview-resizer" class="preview-resizer" {...menuFocusHandlers}>
 				<PreviewResizer
 					diagramRef={diagramRef}
 					previewRef={previewRef}

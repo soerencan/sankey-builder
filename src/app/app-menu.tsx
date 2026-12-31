@@ -9,6 +9,7 @@ import { type SetSetting, SettingsFields } from "../features/settings/settings-f
 import type { State } from "../model/graph";
 import { ChoiceDialog } from "../shared/choice-dialog";
 import { Icon } from "../shared/icon";
+import { menuFocusHandlers } from "../shared/menu-focus";
 import { useDialog } from "../shared/use-dialog";
 
 interface AppMenuProps {
@@ -23,18 +24,7 @@ export function AppMenu({ state, fileActions, setSetting, signal, diagramRef }: 
 	const menu = useDialog("sidebar");
 
 	return (
-		<div
-			class="menu-controls"
-			onClickCapture={(event) => {
-				event.currentTarget.toggleAttribute("data-pointer-focus", event.detail > 0);
-			}}
-			onKeyDownCapture={(event) => event.currentTarget.removeAttribute("data-pointer-focus")}
-			onBlurCapture={(event) => {
-				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-					event.currentTarget.removeAttribute("data-pointer-focus");
-				}
-			}}
-		>
+		<div class="menu-controls" {...menuFocusHandlers}>
 			<button
 				type="button"
 				id="app-menu-button"

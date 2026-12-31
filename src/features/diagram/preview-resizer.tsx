@@ -1,12 +1,15 @@
 import type { RefObject, TargetedKeyboardEvent, TargetedPointerEvent } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { HandleMenu } from "../../shared/handle-menu";
 import { Icon } from "../../shared/icon";
+import { useDialog } from "../../shared/use-dialog";
 
 export const PREVIEW_HEIGHT_STORAGE_KEY = "sankey-builder-preview-height";
 export const MIN_PREVIEW_HEIGHT = 240;
 export const MAX_PREVIEW_HEIGHT = 720;
 export const DEFAULT_PREVIEW_HEIGHT = 360;
 const PREVIEW_HEIGHT_STEP = 40;
+const DRAG_THRESHOLD_PX = 4;
 
 export function clampPreviewHeight(value: number): number {
 	if (!Number.isFinite(value)) return DEFAULT_PREVIEW_HEIGHT;
@@ -39,6 +42,7 @@ export interface PreviewResizerProps {
 }
 
 interface DragState {
+	startX: number;
 	startY: number;
 	startHeight: number;
 	pointerId: number;
@@ -55,6 +59,8 @@ interface DragState {
  */
 export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewResizerProps) {
 	const splitterRef = useRef<HTMLDivElement>(null);
+	const menu = useDialog();
+	const dragged = useRef(false);
 	const [height, setHeight] = useState(() => loadPreviewHeight(localStorage));
 	const [availableWidth, setAvailableWidth] = useState(0);
 	const heightRef = useRef(height);
@@ -112,7 +118,15 @@ export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewR
 	useLayoutEffect(() => {
 		const onPointerMove = (event: PointerEvent) => {
 			const drag = dragRef.current;
-			if (!drag) return;
+			if (!drag || drag.pointerId !== event.pointerId) return;
+			if (!dragged.current) {
+				const distance = Math.max(
+					Math.abs(event.clientX - drag.startX),
+					Math.abs(event.clientY - drag.startY),
+				);
+				if (distance < DRAG_THRESHOLD_PX) return;
+				dragged.current = true;
+			}
 			const next = drag.startHeight + event.clientY - drag.startY;
 			apply(next);
 			const { minimum, maximum } = boundsRef.current;
@@ -125,7 +139,7 @@ export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewR
 		// A canceled gesture keeps the height applied so far, like a pointerup
 		// at that position would.
 		const endDrag = (pointerId: number) => {
-			if (!dragRef.current) return;
+			if (dragRef.current?.pointerId !== pointerId) return;
 			dragRef.current = null;
 			splitterRef.current?.releasePointerCapture?.(pointerId);
 		};
@@ -151,6 +165,12 @@ export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewR
 	}, []);
 
 	function onSplitterKeyDown(event: TargetedKeyboardEvent<HTMLDivElement>): void {
+		if (!adjustable) return;
+		if (event.key === "Enter" || event.key === " ") {
+			event.preventDefault();
+			menu.open(event.currentTarget);
+			return;
+		}
 		let next: number | undefined;
 		if (event.key === "ArrowUp") next = currentHeight() - PREVIEW_HEIGHT_STEP;
 		else if (event.key === "ArrowDown") next = currentHeight() + PREVIEW_HEIGHT_STEP;
@@ -162,8 +182,10 @@ export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewR
 	}
 
 	function onSplitterPointerDown(event: TargetedPointerEvent<HTMLDivElement>): void {
-		if (!adjustable) return;
+		if (!adjustable || event.button > 0 || dragRef.current) return;
+		dragged.current = false;
 		dragRef.current = {
+			startX: event.clientX,
 			startY: event.clientY,
 			startHeight: currentHeight(),
 			pointerId: event.pointerId,
@@ -174,20 +196,10 @@ export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewR
 
 	return (
 		<>
-			<button
-				type="button"
-				class="icon-button preview-size-button"
-				aria-label="Make diagram preview smaller"
-				title="Make preview smaller"
-				disabled={displayedHeight <= minimum}
-				onClick={() => apply(currentHeight() - PREVIEW_HEIGHT_STEP)}
-			>
-				<Icon id="icon-minus" />
-			</button>
 			{/* biome-ignore lint/a11y/useSemanticElements: An hr cannot contain the grip icon or act as an interactive resize handle. */}
 			<div
 				id="preview-splitter"
-				class="icon-button"
+				class="drag-handle"
 				ref={splitterRef}
 				role="separator"
 				aria-label="Resize diagram preview"
@@ -198,22 +210,27 @@ export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewR
 				aria-valuetext={`${displayedHeight} pixels`}
 				aria-disabled={!adjustable || undefined}
 				tabIndex={adjustable ? 0 : -1}
-				title="Drag vertically to resize the preview"
+				aria-haspopup="dialog"
+				title="Drag or click to resize the preview"
+				onClick={(event) => {
+					if (!adjustable || (dragged.current && event.detail > 0)) return;
+					menu.open(event.currentTarget);
+				}}
 				onKeyDown={onSplitterKeyDown}
 				onPointerDown={onSplitterPointerDown}
 			>
 				<Icon id="icon-grip-horizontal" />
 			</div>
-			<button
-				type="button"
-				class="icon-button preview-size-button"
-				aria-label="Make diagram preview larger"
-				title="Make preview larger"
-				disabled={displayedHeight >= maximum}
-				onClick={() => apply(currentHeight() + PREVIEW_HEIGHT_STEP)}
-			>
-				<Icon id="icon-plus" />
-			</button>
+			<HandleMenu
+				id="preview-resize-menu"
+				heading="Resize"
+				handle={menu}
+				up="Make smaller"
+				down="Make larger"
+				atMinimum={displayedHeight <= minimum}
+				atMaximum={displayedHeight >= maximum}
+				onStep={(direction) => apply(currentHeight() + direction * PREVIEW_HEIGHT_STEP)}
+			/>
 		</>
 	);
 }

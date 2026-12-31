@@ -9,7 +9,7 @@ export interface DialogHandle {
 }
 
 const FOCUSABLE_SELECTOR =
-	'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+	'button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
  * Open state is not Preact state: showModal()/close() run imperatively on
@@ -19,10 +19,15 @@ export function useDialog(layout: "anchored" | "sidebar" = "anchored"): DialogHa
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const triggerRef = useRef<HTMLElement | null>(null);
 
-	const position = useCallback((): void => {
+	const position = useCallback((event?: Event): void => {
 		const dialog = dialogRef.current;
 		const trigger = triggerRef.current;
 		if (!dialog?.open || !trigger) return;
+		// A breakpoint can hide the trigger and its dialog while the modal still blocks the page.
+		if (event?.type === "resize" && !trigger.getClientRects().length) {
+			dialog.close();
+			return;
+		}
 		const bounds = trigger.getBoundingClientRect();
 		const panel = dialog.getBoundingClientRect();
 		const { innerWidth: width, innerHeight: height } = window;

@@ -1,9 +1,10 @@
 import {
+	ArrowDown,
+	ArrowUp,
 	Download,
 	GripHorizontal,
 	GripVertical,
 	Menu,
-	Minus,
 	Plus,
 	Trash2,
 	Upload,
@@ -11,10 +12,11 @@ import {
 } from "lucide-preact";
 
 const ICONS = {
+	"icon-arrow-up": ArrowUp,
+	"icon-arrow-down": ArrowDown,
 	"icon-menu": Menu,
 	"icon-import": Upload,
 	"icon-export": Download,
-	"icon-minus": Minus,
 	"icon-plus": Plus,
 	"icon-close": X,
 	"icon-delete": Trash2,

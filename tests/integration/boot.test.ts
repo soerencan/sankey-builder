@@ -90,7 +90,8 @@ describe("application boot", () => {
 
 		const diagram = document.getElementById("diagram");
 		const viewBoxBefore = diagram?.querySelector("svg")?.getAttribute("viewBox");
-		click(byRole(document, "button", "Make diagram preview larger"));
+		click(byRole(document, "separator", "Resize diagram preview"));
+		click(byRole(document, "button", "Make larger"));
 		// The custom-property write lands in a layout effect on the next render.
 		await tick();
 

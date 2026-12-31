@@ -7,6 +7,7 @@
 	--radius-md: 7px;
 	--radius-pill: 1e5px;
 	--icon-button-size: 2.25rem;
+	--handle-thickness: 2rem;
 	--ease-out: cubic-bezier(0.25, 0, 0.4, 1);
 	/* light-dark() follows color-scheme, which the theme blocks below set, so
      shadows switch with the app theme rather than the OS preference alone. */
@@ -488,7 +489,7 @@ select,
 	position: relative;
 	display: grid;
 	place-items: center;
-	width: 2rem;
+	width: var(--handle-thickness);
 	border: none;
 	border-radius: var(--radius-sm);
 	padding: 0;
@@ -509,18 +510,6 @@ select,
 
 .drag-handle:active {
 	cursor: grabbing;
-}
-
-.reorder-instructions {
-	margin: -0.25rem 0 0.75rem;
-	font-size: 0.8rem;
-	color: var(--ink);
-	/* Reserve the line so showing help never moves the focused row. */
-	opacity: 0;
-}
-
-.data-section:has(.drag-handle:focus-visible) .reorder-instructions {
-	opacity: 1;
 }
 
 /* The in-list placeholder at the drop target. */
@@ -594,16 +583,13 @@ select,
 	display: none;
 	align-items: center;
 	justify-content: center;
-	gap: 0.5rem;
-	min-height: var(--icon-button-size);
-	padding-block: 0.25rem;
+	min-height: calc(var(--icon-button-size) + 0.5rem + 1px);
 	border-top: 1px solid var(--border);
 }
 
 #preview-splitter {
-	width: 4.5rem;
-	cursor: row-resize;
-	touch-action: none;
+	width: var(--icon-button-size);
+	height: var(--handle-thickness);
 }
 
 .icon {
@@ -656,6 +642,18 @@ dialog::backdrop {
 	padding: 0.25rem 0.75rem 0.75rem;
 	overflow-y: auto;
 	min-height: 0;
+}
+
+.handle-actions {
+	display: grid;
+}
+
+.handle-actions button {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	border: none;
+	padding-inline: 0.5rem;
 }
 
 #swatch-picker .dialog-content {
@@ -712,7 +710,8 @@ dialog[open] {
 }
 
 /* WebKit can match :focus-visible on both ends of a pointer-triggered dialog transition. */
-.menu-controls[data-pointer-focus] .icon-button {
+.menu-controls[data-pointer-focus] .icon-button,
+[data-pointer-focus] :is(.drag-handle, dialog button) {
 	outline: none;
 }
 
@@ -899,6 +898,10 @@ input[role="switch"]:checked::before {
 		border-radius: 12px;
 	}
 
+	dialog:has(.handle-actions) {
+		width: 14rem;
+	}
+
 	#app-menu {
 		inset: 0 auto 0 0;
 		width: 23rem;
@@ -984,8 +987,8 @@ input[role="switch"]:checked::before {
 	.drag-handle::before {
 		content: "";
 		position: absolute;
-		inset-block: 0;
-		inset-inline: calc((2rem - max(2rem, 44px)) / 2);
+		width: max(100%, 44px);
+		height: max(100%, 44px);
 	}
 
 	:root {
@@ -1018,12 +1021,11 @@ input[role="switch"]:checked::before {
 
 @media (hover: hover) {
 	button:hover,
-	.icon-button:hover {
+	.drag-handle:hover {
 		background-color: var(--border);
 	}
 
-	button:disabled:hover,
-	.drag-handle:hover {
+	button:disabled:hover {
 		background: transparent;
 	}
 
@@ -1035,6 +1037,7 @@ input[role="switch"]:checked::before {
 }
 
 #preview-splitter[aria-disabled="true"] {
+	background: transparent;
 	cursor: default;
 	opacity: 0.5;
 }

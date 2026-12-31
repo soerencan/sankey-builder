@@ -219,7 +219,8 @@ describe("application lifecycle", () => {
 			expect(setItemCalls.filter((key) => key === STORAGE_KEY)).toHaveLength(1);
 
 			// One click applies the step once (360 + 40 = 400, not 440).
-			click(byRole(document, "button", "Make diagram preview larger"));
+			click(byRole(document, "separator", "Resize diagram preview"));
+			click(byRole(document, "button", "Make larger"));
 			expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBe("400");
 		} finally {
 			app.destroy();

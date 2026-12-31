@@ -1,5 +1,6 @@
 import { budgetColors } from "../../model/budget";
 import type { State } from "../../model/graph";
+import { menuFocusHandlers } from "../../shared/menu-focus";
 import type { LinkEditorActions } from "./link-editor";
 import { LinkEditor } from "./link-editor";
 import type { NodeEditorActions, NodeView } from "./node-editor";
@@ -20,7 +21,11 @@ export function DataPanel({ state, nodes, nodeActions, linkActions }: DataPanelP
 				<h2 id="data-heading">{isBudgetMode ? "Budget Details" : "Data"}</h2>
 			</header>
 
-			<div class="data-sections" data-budget-mode={isBudgetMode || undefined}>
+			<div
+				class="data-sections"
+				data-budget-mode={isBudgetMode || undefined}
+				{...menuFocusHandlers}
+			>
 				<section id="node-editor" class="data-section" aria-labelledby="node-editor-heading">
 					<NodeEditor isBudgetMode={isBudgetMode} nodes={nodes} actions={nodeActions} />
 				</section>

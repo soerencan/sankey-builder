@@ -191,6 +191,7 @@ export function LinkRow({
 				class="drag-handle"
 				aria-label={`Reorder link ${index + 1}`}
 				aria-describedby="link-reorder-help"
+				aria-haspopup="dialog"
 			>
 				<Icon id="icon-grip-vertical" />
 			</button>

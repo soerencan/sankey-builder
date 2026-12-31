@@ -6,6 +6,7 @@ import { Icon } from "../../shared/icon";
 import { LinkRow } from "./link-row";
 import type { NodeView } from "./node-editor";
 import { ReorderFeedback } from "./reorder-feedback";
+import { ReorderMenu } from "./reorder-menu";
 import { useRowFocus } from "./use-row-focus";
 import { useRowSortable } from "./use-row-sortable";
 
@@ -53,7 +54,8 @@ export function LinkEditor({
 	return (
 		<>
 			<h3 id="link-editor-heading">{isBudgetMode ? "Cash Flows" : "Links"}</h3>
-			<ReorderFeedback id="link-reorder" {...reorder} />
+			<ReorderFeedback id="link-reorder" {...reorder.feedback} />
+			<ReorderMenu id="link-reorder-menu" request={reorder.menu} />
 			<div class="link-rows" ref={rowsRef}>
 				{links.map((link, index) => (
 					<LinkRow

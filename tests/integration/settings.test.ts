@@ -66,7 +66,8 @@ describe("settings menu", () => {
 
 	it("changing aspect ratio preserves the resized preview height", async () => {
 		mountApp();
-		click(byRole(document, "button", "Make diagram preview larger"));
+		click(byRole(document, "separator", "Resize diagram preview"));
+		click(byRole(document, "button", "Make larger"));
 		await tick();
 		chooseSetting("Aspect ratio", "3:1");
 		const diagram = document.getElementById("diagram");
