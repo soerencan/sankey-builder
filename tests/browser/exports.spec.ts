@@ -94,7 +94,7 @@ test.describe("localized amounts", () => {
 		await page
 			.getByRole("combobox", { name: "Category for link 1", exact: true })
 			.selectOption("income");
-		await expect(income).toHaveText("Income 1.600,00 €");
+		await expect(income).toHaveText("Income 1.600,00 € (100 %)");
 		await openMenu(page);
 		await expect(currency).toHaveValue("EUR");
 		expect(
@@ -105,24 +105,24 @@ test.describe("localized amounts", () => {
 		await expect(currency.locator('option[value="USD"]')).toHaveText(/USD — .*Dollar/i);
 		await currency.selectOption("USD");
 		await page.keyboard.press("Escape");
-		await expect(income).toHaveText("Income 1.600,00 $");
+		await expect(income).toHaveText("Income 1.600,00 $ (100 %)");
 		await openMenu(page);
 		await currency.selectOption("KWD");
 		await page.keyboard.press("Escape");
-		await expect(income).toHaveText("Income 1.600,000 KWD");
+		await expect(income).toHaveText("Income 1.600,000 KWD (100 %)");
 		await expect(page.getByRole("textbox", { name: "Value for link 1", exact: true })).toHaveValue(
 			/1\.600,000\sKWD/,
 		);
 		await setMode(page, "flow");
 		await page.reload();
 		await setMode(page, "budget");
-		await expect(income).toHaveText("Income 1.600,000 KWD");
+		await expect(income).toHaveText("Income 1.600,000 KWD (100 %)");
 
 		const buffer = await downloadBytes(await exportFile(page, "JSON"));
 		await openMenu(page);
 		await currency.selectOption("EUR");
 		await page.keyboard.press("Escape");
-		await expect(income).toHaveText("Income 1.600,00 €");
+		await expect(income).toHaveText("Income 1.600,00 € (100 %)");
 		// Import into a browser whose currency picker omits the saved code.
 		await page.addInitScript(() => {
 			const supportedValuesOf = Intl.supportedValuesOf;
@@ -135,7 +135,7 @@ test.describe("localized amounts", () => {
 		await page
 			.locator("#import-file")
 			.setInputFiles({ name: "budget.json", mimeType: "application/json", buffer });
-		await expect(income).toHaveText("Income 1.600,000 KWD");
+		await expect(income).toHaveText("Income 1.600,000 KWD (100 %)");
 		await page.reload();
 		await openMenu(page);
 		await expect(currency).toHaveValue("KWD");

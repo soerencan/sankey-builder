@@ -78,7 +78,7 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 		"rgb(88, 178, 163)",
 	);
 	await expect(legend).toHaveText([
-		"Income €2,000.00",
+		"Income €2,000.00 (100%)",
 		"Needs €960.00 (48%)",
 		"Wants €540.00 (27%)",
 		"Savings €400.00 (20%)",
@@ -126,7 +126,7 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 			expect(controls?.y).toBeGreaterThanOrEqual(chart.y + chart.height);
 		} else await expect(handle).toBeHidden();
 		const positions = await legend
-			.locator("strong")
+			.locator(":scope > span")
 			.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
 		const legendLeft = await panel
 			.getByRole("list")
@@ -137,9 +137,10 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 		}
 		expect(positions.every((rect) => rect.left >= 0 && rect.right <= width)).toBe(true);
 		if (width >= 768) {
-			const spacing = positions[1].top - positions[0].top;
-			for (let index = 2; index < positions.length; index++) {
-				expect(positions[index].top - positions[index - 1].top).toBeCloseTo(spacing, 0);
+			const centers = positions.map((rect) => rect.top + rect.height / 2);
+			const spacing = centers[1] - centers[0];
+			for (let index = 2; index < centers.length; index++) {
+				expect(centers[index] - centers[index - 1]).toBeCloseTo(spacing, 0);
 			}
 		}
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -155,19 +156,21 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 
 	await amount(5).fill("500");
 	await expect(arc("savings")).toHaveCSS("stroke-dasharray", "none");
-	await expect(panel.locator('[data-category="unallocated"]')).toHaveCount(0);
+	await expect(legend).toHaveCount(4);
 	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
 	await amount(5).fill("504");
+	await expect(legend.last()).toHaveText("Overallocated €4.00 (<1%)");
 	await expect(arc("savings")).toHaveCSS("stroke-dasharray", "none");
 	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${2000 / 2004} 1`);
 	await amount(5).fill("752.01");
 	await expect(legend).toHaveText([
-		"Income €2,000.00",
+		"Income €2,000.00 (100%)",
 		"Needs €960.00 (48%)",
 		"Wants €540.00 (27%)",
 		"Savings €752.01 (38%)",
+		"Overallocated €252.01 (13%)",
 	]);
-	await expect(panel.getByText(/over income/i)).toHaveCount(0);
+	await expect(legend.last().getByRole("button")).toHaveCount(0);
 	const incomeShare = 2000 / (960 + 540 + 752.01);
 	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${incomeShare} 1`);
 	await expect(rings.locator("line")).toHaveCount(0);

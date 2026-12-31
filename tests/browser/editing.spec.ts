@@ -158,7 +158,7 @@ test.describe("currency amount editing", () => {
 				await amount.pressSequentially(`12${separator}3456`);
 				await amount.blur();
 				await expect(amount).toHaveValue(formatted);
-				await expect(income).toHaveText(`Income ${formatted}`);
+				await expect(income).toHaveText(`Income ${formatted} (100 %)`);
 				await expect(salary).toHaveText(`Salary ${formatted}`);
 			}
 		}

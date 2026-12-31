@@ -1,6 +1,6 @@
 import {
-	type BudgetCategory,
 	type BudgetColors,
+	isLinkCategory,
 	LINK_CATEGORIES,
 	type LinkCategory,
 	monthlyAverage,
@@ -15,7 +15,8 @@ const percentFormat = new Intl.NumberFormat(undefined, {
 	style: "percent",
 	maximumFractionDigits: 0,
 });
-const labels = { ...LINK_CATEGORIES, unallocated: "Unallocated" };
+const labels = { ...LINK_CATEGORIES, unallocated: "Unallocated", overallocated: "Overallocated" };
+type SplitCategory = keyof typeof labels;
 const allocationCategories = ["needs", "wants", "savings"] as const;
 
 function formatShare(share: number): string {
@@ -27,12 +28,10 @@ function formatShare(share: number): string {
 function BudgetRings({
 	totals,
 	allocated,
-	overIncome,
 	colors,
 }: {
-	totals: Readonly<Record<BudgetCategory, number>>;
+	totals: Readonly<Record<SplitCategory, number>>;
 	allocated: number;
-	overIncome: boolean;
 	colors: BudgetColors;
 }) {
 	const incomeRadius = 44;
@@ -59,7 +58,7 @@ function BudgetRings({
 					pathLength="1"
 					data-category="income"
 					stroke={colors.income}
-					stroke-dasharray={overIncome ? `${incomeFraction} 1` : undefined}
+					stroke-dasharray={totals.overallocated > 0 ? `${incomeFraction} 1` : undefined}
 				/>
 				{/* Paint cumulative arcs back to front so neighboring colors meet on a solid stroke. */}
 				{allocationArcs.map(({ category, end }, index) => (
@@ -88,7 +87,7 @@ export function BudgetSplitPanel({
 	colors: BudgetColors;
 	onColorChange(category: LinkCategory, color: Swatch): void;
 }) {
-	const totals = { income: 0, needs: 0, wants: 0, savings: 0, unallocated: 0 };
+	const totals = { income: 0, needs: 0, wants: 0, savings: 0, unallocated: 0, overallocated: 0 };
 	for (const link of links) {
 		if (link.category && isComplete(link)) {
 			totals[link.category] += monthlyAverage(link.value, link.frequency);
@@ -101,22 +100,19 @@ export function BudgetSplitPanel({
 	// Monthly conversion and summation can leave a rounding residue in a balanced budget.
 	const balanced =
 		Math.abs(balance) <= Number.EPSILON * Math.max(allocated, totals.income) * links.length;
-	totals.unallocated = balanced ? 0 : Math.max(0, balance);
-	const overIncome = !balanced && balance < 0;
-	const legendCategories: BudgetCategory[] = ["income", ...allocationCategories];
-	if (totals.unallocated > 0) legendCategories.push("unallocated");
+	const legendCategories: SplitCategory[] = ["income", ...allocationCategories];
+	if (hasIncome && !balanced) {
+		const category = balance > 0 ? "unallocated" : "overallocated";
+		totals[category] = Math.abs(balance);
+		legendCategories.push(category);
+	}
 
 	return (
 		<section class="budget-split data-section" aria-labelledby="budget-split-heading">
 			<h3 id="budget-split-heading">Budget Split</h3>
 			<div class="budget-split-body">
 				{hasIncome ? (
-					<BudgetRings
-						totals={totals}
-						allocated={allocated}
-						overIncome={overIncome}
-						colors={colors}
-					/>
+					<BudgetRings totals={totals} allocated={allocated} colors={colors} />
 				) : (
 					<p class="budget-split-hint">
 						Set a cash flow’s category to Income to see your budget split.
@@ -125,7 +121,7 @@ export function BudgetSplitPanel({
 				<ul class="budget-split-legend">
 					{legendCategories.map((category) => (
 						<li key={category} class="budget-split-total" data-category={category}>
-							{category !== "unallocated" && (
+							{isLinkCategory(category) && (
 								<SwatchButton
 									label={`Color for ${labels[category]}`}
 									value={colors[category]}
@@ -134,9 +130,7 @@ export function BudgetSplitPanel({
 							)}
 							<span>
 								<strong>{labels[category]}</strong> {amountFormatter.format(totals[category])}
-								{hasIncome &&
-									category !== "income" &&
-									` (${formatShare(totals[category] / totals.income)})`}
+								{hasIncome && ` (${formatShare(totals[category] / totals.income)})`}
 							</span>
 						</li>
 					))}
