@@ -8,6 +8,7 @@ import { Icon } from "../../shared/icon";
 import { getBudgetAmountFormatter } from "../budget/amount-format";
 import { CategorySelect } from "../budget/category-select";
 import { FrequencySelect } from "../budget/frequency-select";
+import { EditorField } from "./editor-fields";
 import type { LinkEditorActions } from "./link-editor";
 import {
 	DEFAULT_MAX_FRACTION_DIGITS,
@@ -117,6 +118,7 @@ export function LinkRow({
 }: LinkRowProps) {
 	const [draft, setDraft] = useState<LinkValueDraft | null>(null);
 	const selectOnClick = useRef(false);
+	const valueLabel = isBudgetMode ? "Amount" : "Value";
 	const currency = isBudgetMode ? budgetCurrency : null;
 	const activeDraft = draft?.currency === currency ? draft : null;
 	const currencyFormatter = currency ? getBudgetAmountFormatter(currency) : null;
@@ -195,88 +197,98 @@ export function LinkRow({
 			>
 				<Icon id="icon-grip-vertical" />
 			</Button>
-			<select
-				ref={sourceRef}
-				class="link-source"
-				data-placeholder={link.source === null ? "true" : undefined}
-				aria-label={`Source for link ${index + 1}`}
-				value={link.source ?? ""}
-				onChange={(event) =>
-					actions.updateLink(link.id, { source: event.currentTarget.value || null })
-				}
-			>
-				{renderLinkOptions(nodes, link.source, link.target, "Select source")}
-			</select>
-			<select
-				class="link-target"
-				data-placeholder={link.target === null ? "true" : undefined}
-				aria-label={`Target for link ${index + 1}`}
-				value={link.target ?? ""}
-				onChange={(event) =>
-					actions.updateLink(link.id, { target: event.currentTarget.value || null })
-				}
-			>
-				{renderLinkOptions(nodes, link.target, link.source, "Select target")}
-			</select>
-			<input
-				type="text"
-				inputmode="decimal"
-				class="link-value"
-				aria-label={`Value for link ${index + 1}`}
-				aria-describedby={linkValueErrorId(link.id)}
-				aria-invalid={activeDraft?.message ? "true" : undefined}
-				value={valueText}
-				// Mirrored as an attribute so Sortable's cloneNode drag ghost is
-				// not a blank field.
-				ref={(el) => el?.setAttribute("value", valueText)}
-				onPointerDown={(event) => {
-					selectOnClick.current =
-						isBudgetMode && event.button === 0 && !event.currentTarget.matches(":focus");
-				}}
-				onPointerCancel={() => {
-					selectOnClick.current = false;
-				}}
-				onClick={(event) => {
-					if (!selectOnClick.current) return;
-					selectOnClick.current = false;
-					const field = event.currentTarget;
-					// WebKit places the caret after focus. Keep any selection made by dragging.
-					if (field.selectionStart === field.selectionEnd) field.select();
-				}}
-				onFocus={(event) => {
-					if (!isBudgetMode) return;
-					// Edit the stored amount, including any precision from before currency was enabled.
-					const text = String(link.value).replace(".", editDecimalSeparator);
-					event.currentTarget.value = text;
-					if (!selectOnClick.current) {
-						event.currentTarget.select();
-						// Selecting the draft can suppress WebKit's usual scroll on Tab.
-						event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+			<EditorField label="From">
+				<select
+					ref={sourceRef}
+					class="link-source"
+					data-placeholder={link.source === null ? "true" : undefined}
+					aria-label={`From, link ${index + 1}`}
+					value={link.source ?? ""}
+					onChange={(event) =>
+						actions.updateLink(link.id, { source: event.currentTarget.value || null })
 					}
-					setDraft({ text, currency, message: "" });
-				}}
-				onBlur={() => {
-					selectOnClick.current = false;
-					if (isBudgetMode) setDraft(null);
-				}}
-				onInput={handleInput}
-				onBeforeInput={handleBeforeInput}
-				// Enter can fire change while focused. Restore currency formatting only on blur.
-				onChange={isBudgetMode ? undefined : restoreInvalidDraft}
-			/>
+				>
+					{renderLinkOptions(nodes, link.source, link.target, "Select source")}
+				</select>
+			</EditorField>
+			<EditorField label="To">
+				<select
+					class="link-target"
+					data-placeholder={link.target === null ? "true" : undefined}
+					aria-label={`To, link ${index + 1}`}
+					value={link.target ?? ""}
+					onChange={(event) =>
+						actions.updateLink(link.id, { target: event.currentTarget.value || null })
+					}
+				>
+					{renderLinkOptions(nodes, link.target, link.source, "Select target")}
+				</select>
+			</EditorField>
+			<EditorField label={valueLabel}>
+				<input
+					type="text"
+					inputmode="decimal"
+					class="link-value"
+					aria-label={`${valueLabel} for link ${index + 1}`}
+					aria-describedby={linkValueErrorId(link.id)}
+					aria-invalid={activeDraft?.message ? "true" : undefined}
+					value={valueText}
+					// Mirrored as an attribute so Sortable's cloneNode drag ghost is
+					// not a blank field.
+					ref={(el) => el?.setAttribute("value", valueText)}
+					onPointerDown={(event) => {
+						selectOnClick.current =
+							isBudgetMode && event.button === 0 && !event.currentTarget.matches(":focus");
+					}}
+					onPointerCancel={() => {
+						selectOnClick.current = false;
+					}}
+					onClick={(event) => {
+						if (!selectOnClick.current) return;
+						selectOnClick.current = false;
+						const field = event.currentTarget;
+						// WebKit places the caret after focus. Keep any selection made by dragging.
+						if (field.selectionStart === field.selectionEnd) field.select();
+					}}
+					onFocus={(event) => {
+						if (!isBudgetMode) return;
+						// Edit the stored amount, including any precision from before currency was enabled.
+						const text = String(link.value).replace(".", editDecimalSeparator);
+						event.currentTarget.value = text;
+						if (!selectOnClick.current) {
+							event.currentTarget.select();
+							// Selecting the draft can suppress WebKit's usual scroll on Tab.
+							event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+						}
+						setDraft({ text, currency, message: "" });
+					}}
+					onBlur={() => {
+						selectOnClick.current = false;
+						if (isBudgetMode) setDraft(null);
+					}}
+					onInput={handleInput}
+					onBeforeInput={handleBeforeInput}
+					// Enter can fire change while focused. Restore currency formatting only on blur.
+					onChange={isBudgetMode ? undefined : restoreInvalidDraft}
+				/>
+			</EditorField>
 			{isBudgetMode && (
 				<>
-					<FrequencySelect
-						linkNumber={index + 1}
-						frequency={link.frequency}
-						onChange={(frequency) => actions.updateLink(link.id, { frequency })}
-					/>
-					<CategorySelect
-						color={categoryColor}
-						linkNumber={index + 1}
-						category={link.category}
-						onChange={(category) => actions.updateLink(link.id, { category })}
-					/>
+					<EditorField label="Frequency">
+						<FrequencySelect
+							linkNumber={index + 1}
+							frequency={link.frequency}
+							onChange={(frequency) => actions.updateLink(link.id, { frequency })}
+						/>
+					</EditorField>
+					<EditorField label="Category">
+						<CategorySelect
+							color={categoryColor}
+							linkNumber={index + 1}
+							category={link.category}
+							onChange={(category) => actions.updateLink(link.id, { category })}
+						/>
+					</EditorField>
 				</>
 			)}
 			<Button

@@ -52,7 +52,7 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 	const legend = panel.getByRole("listitem");
 	const category = (row: number) =>
 		page.getByRole("combobox", { name: `Category for link ${row}` });
-	const amount = (row: number) => page.getByRole("textbox", { name: `Value for link ${row}` });
+	const amount = (row: number) => page.getByRole("textbox", { name: `Amount for link ${row}` });
 
 	await setMode(page, "budget");
 	await category(3).selectOption("needs");

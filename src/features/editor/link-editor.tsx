@@ -4,6 +4,7 @@ import type { Link } from "../../model/graph";
 import type { Settings } from "../../model/settings";
 import { Button } from "../../shared/button";
 import { Icon } from "../../shared/icon";
+import { EditorGrid } from "./editor-fields";
 import { LinkRow } from "./link-row";
 import type { NodeView } from "./node-editor";
 import { ReorderFeedback } from "./reorder-feedback";
@@ -57,21 +58,27 @@ export function LinkEditor({
 			<h3 id="link-editor-heading">{isBudgetMode ? "Cash Flows" : "Links"}</h3>
 			<ReorderFeedback id="link-reorder" {...reorder.feedback} />
 			<ReorderMenu id="link-reorder-menu" request={reorder.menu} />
-			<div class="link-rows" ref={rowsRef}>
-				{links.map((link, index) => (
-					<LinkRow
-						key={link.id}
-						isBudgetMode={isBudgetMode}
-						currency={currency}
-						link={link}
-						categoryColor={link.category && colors[link.category]}
-						index={index}
-						nodes={nodes}
-						actions={rowActions}
-						sourceRef={focus.fieldRef(link.id)}
-					/>
-				))}
-			</div>
+			<EditorGrid
+				columns={
+					isBudgetMode ? ["From", "To", "Amount", "Frequency", "Category"] : ["From", "To", "Value"]
+				}
+			>
+				<div class="link-rows" ref={rowsRef}>
+					{links.map((link, index) => (
+						<LinkRow
+							key={link.id}
+							isBudgetMode={isBudgetMode}
+							currency={currency}
+							link={link}
+							categoryColor={link.category && colors[link.category]}
+							index={index}
+							nodes={nodes}
+							actions={rowActions}
+							sourceRef={focus.fieldRef(link.id)}
+						/>
+					))}
+				</div>
+			</EditorGrid>
 			<Button
 				class="add-link"
 				ref={focus.addButtonRef}

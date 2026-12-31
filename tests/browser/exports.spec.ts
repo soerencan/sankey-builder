@@ -110,7 +110,7 @@ test.describe("localized amounts", () => {
 		await currency.selectOption("KWD");
 		await page.keyboard.press("Escape");
 		await expect(income).toHaveText("Income 1.600,000 KWD (100 %)");
-		await expect(page.getByRole("textbox", { name: "Value for link 1", exact: true })).toHaveValue(
+		await expect(page.getByRole("textbox", { name: "Amount for link 1", exact: true })).toHaveValue(
 			/1\.600,000\sKWD/,
 		);
 		await setMode(page, "flow");
@@ -341,7 +341,7 @@ for (const savedMode of ["flow", "budget"] as const) {
 		const secondCategory = page.getByRole("combobox", { name: "Category for link 2" });
 		const firstFrequency = page.getByRole("combobox", { name: "Frequency for link 1" });
 		const secondFrequency = page.getByRole("combobox", { name: "Frequency for link 2" });
-		const amount = page.getByRole("textbox", { name: "Value for link 1" });
+		const amount = page.getByRole("textbox", { name: "Amount for link 1" });
 		await expectMode(page, "flow");
 		await setMode(page, "budget");
 		await expect(firstFrequency).toHaveValue("monthly");
@@ -356,8 +356,8 @@ for (const savedMode of ["flow", "budget"] as const) {
 		await expect(firstCategory).toHaveCount(0);
 		await expect(page.locator("#diagram text").first()).toHaveText("Income");
 		await page.getByRole("button", { name: "Add link" }).click();
-		await page.getByRole("combobox", { name: "Source for link 2" }).selectOption("a");
-		await page.getByRole("combobox", { name: "Target for link 2" }).selectOption("b");
+		await page.getByRole("combobox", { name: "From, link 2" }).selectOption("a");
+		await page.getByRole("combobox", { name: "To, link 2" }).selectOption("b");
 		await setMode(page, savedMode);
 		await page.reload();
 		await expectMode(page, savedMode);

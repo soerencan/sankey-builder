@@ -271,6 +271,8 @@ body {
 }
 
 .data-sections {
+	--editor-label-height: 1.25rem;
+	--editor-heading-gap: 0.375rem;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 }
@@ -369,6 +371,24 @@ select,
 	margin-top: 0.75rem;
 }
 
+.editor-headings {
+	display: none;
+}
+
+.editor-field {
+	display: grid;
+	min-width: 0;
+	gap: 0.25rem;
+}
+
+.editor-headings span,
+.editor-field > span {
+	font-size: 0.85rem;
+	font-weight: 500;
+	line-height: var(--editor-label-height);
+	color: color-mix(in srgb, var(--ink) 70%, var(--surface));
+}
+
 .node-rows {
 	display: flex;
 	flex-direction: column;
@@ -424,20 +444,21 @@ select,
 .link-row {
 	display: grid;
 	grid-template-columns: 2rem minmax(0, 1fr) var(--icon-button-size);
-	align-items: center;
+	align-items: end;
 	gap: 0.5rem;
 }
 
-.link-source,
-.link-target {
-	min-width: 0;
+.link-row .editor-field {
 	grid-column: 2 / -1;
 }
 
-.link-value {
+.link-row .editor-field:has(+ .link-delete) {
 	grid-column: 2;
+}
+
+.link-row select,
+.link-value {
 	min-width: 0;
-	width: 100%;
 }
 
 :where(.budget-link-row) .link-value {
@@ -445,14 +466,7 @@ select,
 	scroll-margin-block: 0.5rem;
 }
 
-:where(.budget-link-row) .link-value,
-.link-frequency {
-	grid-column: 2 / -1;
-}
-
 .link-category {
-	grid-column: 2;
-	min-width: 0;
 	padding-left: 1.65rem;
 	padding-right: calc(1.7rem + 0.5px);
 	background-image:
@@ -479,6 +493,7 @@ select,
 
 .link-delete {
 	grid-column: 3;
+	margin-block-end: calc((2.75rem - var(--icon-button-size)) / 2);
 }
 
 .node-delete,
@@ -842,16 +857,46 @@ input[role="switch"]:checked::before {
 		min-height: 2.25rem;
 	}
 
-	.link-rows {
-		gap: var(--editor-row-gap, 0.5rem);
+	.editor-grid {
+		--editor-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto auto;
+		display: grid;
+		grid-template-columns: var(--editor-columns);
+		gap: var(--editor-heading-gap) 0.5rem;
 	}
 
+	.editor-grid:has(.budget-link-row) {
+		--editor-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto max-content max-content auto;
+	}
+
+	/* Share the native controls' intrinsic widths with the headings above the sortable list. */
+	.editor-headings,
+	.link-rows,
 	.link-row {
-		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto auto;
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		align-items: center;
 	}
 
-	.budget-link-row {
-		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto max-content max-content auto;
+	.editor-grid .row-fallback {
+		grid-template-columns: var(--editor-columns);
+	}
+
+	.editor-headings:has(+ :empty),
+	.editor-field > span {
+		display: none;
+	}
+
+	.editor-headings span:first-child {
+		grid-column: 2;
+	}
+
+	.editor-field {
+		display: contents;
+	}
+
+	.link-rows {
+		gap: var(--editor-row-gap, 0.5rem) 0.5rem;
 	}
 
 	.link-frequency {
@@ -862,13 +907,9 @@ input[role="switch"]:checked::before {
 		padding-right: calc(1.825rem + 0.5px);
 	}
 
-	.link-frequency,
-	.link-category,
-	.link-source,
-	.link-target,
-	.link-value,
 	.link-delete {
 		grid-column: auto;
+		margin-block-end: 0;
 	}
 
 	.link-value {
@@ -944,6 +985,11 @@ input[role="switch"]:checked::before {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 	}
 
+	/* Align the first rows only when the adjacent editor has column headings. */
+	.data-sections:has(.link-row) .node-rows:not(:empty) {
+		padding-block-start: calc(var(--editor-label-height) + var(--editor-heading-gap));
+	}
+
 	.data-sections[data-budget-mode],
 	.diagram-views:has(.budget-split) {
 		grid-template-columns: minmax(0, 28fr) minmax(0, 72fr);
@@ -960,13 +1006,12 @@ input[role="switch"]:checked::before {
 		display: flex;
 		flex-wrap: wrap;
 
-		.link-source,
-		.link-target {
+		.editor-field:has(.link-source, .link-target) {
 			/* Split the first line equally after the handle and its two gaps. */
 			flex: 1 0 calc((100% - 3rem) / 2);
 		}
 
-		.link-value {
+		.editor-field:has(.link-value) {
 			margin-inline-start: 2.5rem;
 			flex: 1;
 		}

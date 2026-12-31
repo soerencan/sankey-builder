@@ -15,8 +15,8 @@ test("adds a node and link, updates the diagram, and restores compact-screen edi
 	await expect(diagram.locator("text").filter({ hasText: /^Emergency reserve$/ })).toHaveCount(1);
 
 	await page.getByRole("button", { name: "Add link", exact: true }).tap();
-	const source = page.getByRole("combobox", { name: "Source for link 6", exact: true });
-	const target = page.getByRole("combobox", { name: "Target for link 6", exact: true });
+	const source = page.getByRole("combobox", { name: "From, link 6", exact: true });
+	const target = page.getByRole("combobox", { name: "To, link 6", exact: true });
 	const value = page.getByRole("textbox", { name: "Value for link 6", exact: true });
 	await expect(source).toBeFocused();
 	await source.selectOption({ label: "Budget" });
@@ -55,6 +55,63 @@ test("editor headings and add buttons follow the selected editor mode", async ({
 		await expect(editor.getByRole("heading")).toHaveText([panel, nodes, links]);
 		await expect(editor.getByRole("button", { name: addNode, exact: true })).toBeVisible();
 		await expect(editor.getByRole("button", { name: addLink, exact: true })).toBeVisible();
+	}
+});
+
+test("only links have visible field labels and side-by-side editors align their first rows", async ({
+	page,
+}) => {
+	await page.goto("./");
+	const editor = page.locator("#link-editor");
+	const rows = editor.locator(".link-row");
+	for (const mode of ["flow", "budget"] as const) {
+		await setMode(page, mode);
+		const labels =
+			mode === "budget"
+				? ["From", "To", "Amount", "Frequency", "Category"]
+				: ["From", "To", "Value"];
+		for (const width of [390, 526, 767, 768, 1023, 1024, 1280]) {
+			await page.setViewportSize({ width, height: 900 });
+			await expect(page.locator("#node-editor :is(.editor-headings, label):visible")).toHaveCount(
+				0,
+			);
+			const node = await page.locator(".node-name").first().boundingBox();
+			const from = await page.locator(".link-source").first().boundingBox();
+			if (!node || !from) throw new Error("Missing editor fields");
+			if (width >= 1024) expect(node.y).toBe(from.y);
+			else {
+				const heading = page.locator("#node-editor-heading");
+				const start = await heading.evaluate(
+					(el) => el.getBoundingClientRect().bottom + parseFloat(getComputedStyle(el).marginBottom),
+				);
+				expect(node.y).toBe(start);
+			}
+			const headings = editor.locator(".editor-headings span:visible");
+			const mobileLabels = editor.locator(".editor-field > span:visible");
+			if (width < 768) {
+				await expect(headings).toHaveCount(0);
+				const count = await rows.count();
+				await expect(mobileLabels).toHaveText(Array(count).fill(labels).flat());
+			} else {
+				await expect(mobileLabels).toHaveCount(0);
+				await expect(headings).toHaveText([...labels]);
+			}
+			const visibleLabels = width < 768 ? mobileLabels : headings;
+			const labelStarts = await visibleLabels.evaluateAll((elements) =>
+				elements.map((label) => {
+					const text = document.createRange();
+					text.selectNodeContents(label);
+					return text.getBoundingClientRect().x;
+				}),
+			);
+
+			const fields = (width < 768 ? rows : rows.last()).locator(
+				".editor-field > :is(button,input,select)",
+			);
+			expect(
+				await fields.evaluateAll((elements) => elements.map((e) => e.getBoundingClientRect().x)),
+			).toEqual(labelStarts);
+		}
 	}
 });
 
@@ -126,7 +183,7 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 for (const action of ["click", "tap"] as const) {
 	test(`only the first ${action} selects a Budget Mode amount`, async ({ page }) => {
 		await page.goto("./");
-		const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+		const amount = page.getByRole("textbox", { name: /^(Value|Amount) for link 1$/ });
 		const selection = () =>
 			amount.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]);
 		const left = { position: { x: 5, y: 16 } };
@@ -154,7 +211,7 @@ test("Budget Mode preserves drag selection and selects the whole amount on Tab",
 }) => {
 	await page.goto("./");
 	await setMode(page, "budget");
-	const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+	const amount = page.getByRole("textbox", { name: "Amount for link 1", exact: true });
 	await amount.scrollIntoViewIfNeeded();
 	const box = await amount.boundingBox();
 	if (!box) throw new Error("Missing amount field");
@@ -178,7 +235,7 @@ test("zero amounts survive reloads and only positive flows appear in the diagram
 	page,
 }) => {
 	await page.goto("./");
-	const amounts = page.getByRole("textbox", { name: /^Value for link / });
+	const amounts = page.getByRole("textbox", { name: /^(Value|Amount) for link / });
 	const diagram = page.locator("#diagram svg");
 	const first = amounts.first();
 	await first.fill("0");
@@ -213,7 +270,7 @@ test("invalid amounts keep the usual focus styling and restore on blur in both m
 	page,
 }) => {
 	await page.goto("./");
-	const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+	const amount = page.getByRole("textbox", { name: /^(Value|Amount) for link 1$/ });
 	const appearance = () =>
 		amount.evaluate((input) => {
 			const { borderColor, boxShadow, outline } = getComputedStyle(input);
@@ -243,7 +300,7 @@ test.describe("currency amount editing", () => {
 			.getByRole("combobox", { name: "Category for link 1", exact: true })
 			.selectOption("income");
 
-		const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+		const amount = page.getByRole("textbox", { name: "Amount for link 1", exact: true });
 		const income = page.getByRole("region", { name: "Budget Split" }).getByRole("listitem").first();
 		const salary = page.locator("#diagram text").filter({ hasText: "Salary" });
 		for (const [currency, value] of [
@@ -278,7 +335,7 @@ test.describe("currency amount editing", () => {
 		page,
 	}) => {
 		await page.goto("./");
-		const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+		const amount = page.getByRole("textbox", { name: /^(Value|Amount) for link 1$/ });
 		await amount.fill("1234,5678");
 		await setMode(page, "budget");
 		await openMenu(page);

@@ -101,7 +101,7 @@ describe("settings menu", () => {
 		const svgBefore = svg?.outerHTML;
 		expect(svg).not.toBeNull();
 
-		const target = byRole<HTMLSelectElement>(document, "combobox", "Target for link 3");
+		const target = byRole<HTMLSelectElement>(document, "combobox", "To, link 3");
 		target.value = "n1";
 		fireChange(target);
 		chooseSetting("Aspect ratio", "3:1");
@@ -190,7 +190,7 @@ describe("a diagram-setting change made while the graph is invalid", () => {
 		addIsolatedNode();
 
 		// Retargeting the third link to n1 closes a 2-node cycle.
-		const target = byRole<HTMLSelectElement>(document, "combobox", "Target for link 3");
+		const target = byRole<HTMLSelectElement>(document, "combobox", "To, link 3");
 		target.value = "n1";
 		fireChange(target);
 		expect(document.getElementById("error")?.textContent).toContain("cycle");
@@ -256,7 +256,7 @@ describe("theme changes leave the diagram and its notices unchanged", () => {
 		mountApp();
 
 		// Retargeting the third link to n1 closes a 2-node cycle.
-		const target = byRole<HTMLSelectElement>(document, "combobox", "Target for link 3");
+		const target = byRole<HTMLSelectElement>(document, "combobox", "To, link 3");
 		target.value = "n1";
 		fireChange(target);
 

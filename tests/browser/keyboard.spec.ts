@@ -60,11 +60,11 @@ test("tabbing into an offscreen budget amount reveals the selected field", async
 	await page.setViewportSize({ width: 390, height: 600 });
 	await page.goto("./");
 	await setMode(page, "budget");
-	const target = page.getByRole("combobox", { name: "Target for link 1" });
+	const target = page.getByRole("combobox", { name: "To, link 1" });
 	await target.focus();
 	await target.evaluate((field) => field.scrollIntoView({ block: "end" }));
 	await page.keyboard.press("Tab");
-	const amount = page.getByRole("textbox", { name: "Value for link 1" });
+	const amount = page.getByRole("textbox", { name: "Amount for link 1" });
 	await expect(amount).toBeFocused();
 	await expect(amount).toBeInViewport({ ratio: 1 });
 });

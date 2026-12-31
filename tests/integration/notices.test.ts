@@ -14,7 +14,7 @@ import {
 
 /** Retargets the third link to n1, closing a 2-node cycle (n1 -> n3 -> n1). */
 function makeCycle(): void {
-	const target = byRole<HTMLSelectElement>(document, "combobox", "Target for link 3");
+	const target = byRole<HTMLSelectElement>(document, "combobox", "To, link 3");
 	target.value = "n1";
 	fireChange(target);
 }

@@ -42,7 +42,7 @@ describe("row reordering", () => {
 		]);
 
 		// Dropdown option order follows node order.
-		const firstSource = byRole<HTMLSelectElement>(document, "combobox", "Source for link 1");
+		const firstSource = byRole<HTMLSelectElement>(document, "combobox", "From, link 1");
 		const options = Array.from(firstSource.querySelectorAll("option.node-option")).map(
 			(o) => o.textContent,
 		);
@@ -293,18 +293,16 @@ describe("row reordering", () => {
 		// to placeholders. The row wrappers carry no role, hence class queries.
 		const linkRow = requireElement<HTMLElement>("#link-editor .link-row");
 		const nodeRow = requireElement<HTMLElement>("#node-editor .node-row");
-		const source = byRole<HTMLSelectElement>(linkRow, "combobox", "Source for link 1");
-		const target = byRole<HTMLSelectElement>(linkRow, "combobox", "Target for link 1");
+		const source = byRole<HTMLSelectElement>(linkRow, "combobox", "From, link 1");
+		const target = byRole<HTMLSelectElement>(linkRow, "combobox", "To, link 1");
 		const value = byRole<HTMLInputElement>(linkRow, "textbox", "Value for link 1");
 		expect(source.value).not.toBe("");
 
 		const linkClone = linkRow.cloneNode(true) as HTMLElement;
-		expect(byRole<HTMLSelectElement>(linkClone, "combobox", "Source for link 1").value).toBe(
+		expect(byRole<HTMLSelectElement>(linkClone, "combobox", "From, link 1").value).toBe(
 			source.value,
 		);
-		expect(byRole<HTMLSelectElement>(linkClone, "combobox", "Target for link 1").value).toBe(
-			target.value,
-		);
+		expect(byRole<HTMLSelectElement>(linkClone, "combobox", "To, link 1").value).toBe(target.value);
 		expect(byRole<HTMLInputElement>(linkClone, "textbox", "Value for link 1").value).toBe(
 			value.value,
 		);
@@ -448,10 +446,10 @@ describe("link actions leave the node editor untouched", () => {
 
 		click(byRole(document, "button", "Add link"));
 		click(byRole(document, "button", "Delete link 1"));
-		const source = byRole<HTMLSelectElement>(document, "combobox", "Source for link 1");
+		const source = byRole<HTMLSelectElement>(document, "combobox", "From, link 1");
 		source.value = "n2";
 		fireChange(source);
-		const target = byRole<HTMLSelectElement>(document, "combobox", "Target for link 1");
+		const target = byRole<HTMLSelectElement>(document, "combobox", "To, link 1");
 		target.value = "n4";
 		fireChange(target);
 

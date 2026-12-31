@@ -274,7 +274,7 @@ describe("node & link editing", () => {
 		const svgHtmlBefore = svgBefore?.outerHTML;
 
 		// Retargeting the third link to n1 closes a 2-node cycle.
-		const target = byRole<HTMLSelectElement>(document, "combobox", "Target for link 3");
+		const target = byRole<HTMLSelectElement>(document, "combobox", "To, link 3");
 		target.value = "n1";
 		fireChange(target);
 
@@ -456,8 +456,8 @@ describe("node & link editing", () => {
 		click(addLinkButton);
 
 		expect(document.querySelectorAll("#link-editor .link-row")).toHaveLength(6);
-		const source = () => byRole<HTMLSelectElement>(document, "combobox", "Source for link 6");
-		const target = () => byRole<HTMLSelectElement>(document, "combobox", "Target for link 6");
+		const source = () => byRole<HTMLSelectElement>(document, "combobox", "From, link 6");
+		const target = () => byRole<HTMLSelectElement>(document, "combobox", "To, link 6");
 		expect(source()?.value).toBe("");
 		expect(target()?.value).toBe("");
 		expect(source()?.querySelector('option[value=""]')?.textContent).toBe("Select source");
