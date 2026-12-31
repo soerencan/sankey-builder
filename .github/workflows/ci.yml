@@ -10,13 +10,7 @@ permissions:
 
 jobs:
   audit:
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: oven-sh/setup-bun@v2.2.0
-        with:
-          bun-version-file: ".bun-version"
-      - run: bun audit
+    uses: ./.github/workflows/audit.yml
 
   lint:
     runs-on: ubuntu-26.04

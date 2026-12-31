@@ -75,7 +75,9 @@ Screenshot comparisons and updates require Docker Compose and run in a pinned Li
 
 ### Continuous integration and deployment
 
-GitHub Actions runs lint, type checks, tests, and a production build on pull requests and pushes to `main`. The build job runs Playwright in the pinned Linux container against the same output it uploads to GitHub Pages. Pushes to `main` deploy automatically after those checks pass. See [the CI workflow](.github/workflows/ci.yml) for details.
+GitHub Actions runs `bun audit`, lint, type checks, tests, and a production build on pull requests and pushes to `main`. The build job runs Playwright in the pinned Linux container against the same output it uploads to GitHub Pages. Pushes to `main` deploy automatically after those checks pass. See [the CI workflow](.github/workflows/ci.yml) for details.
+
+The [dependency audit](.github/workflows/audit.yml) also runs daily at 07:00 UTC on `main` to catch newly disclosed vulnerabilities between pushes.
 
 ### Screenshot review and updates
 
