@@ -890,6 +890,25 @@ input[role="switch"]:checked::before {
    Responsive layout. The page itself always follows normal document flow;
    compact, medium, and wide layouts share two viewport breakpoints.
    ========================================================================== */
+@media not (min-width: 48rem) {
+	.app-layout {
+		gap: 1rem;
+		padding: 1rem 0.75rem;
+	}
+
+	.app-header,
+	.notice-region > div,
+	.app-footer,
+	.diagram-header,
+	.data-section {
+		padding-inline: 0.75rem;
+	}
+
+	.app-footer {
+		padding-bottom: 1rem;
+	}
+}
+
 @media (min-width: 48rem) {
 	button,
 	input[type="text"],
