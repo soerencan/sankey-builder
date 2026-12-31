@@ -103,6 +103,7 @@ describe("settings menu", () => {
 
 		const dialog = requireElement<HTMLDialogElement>("#app-menu");
 		expect(dialog.open).toBe(true);
+		byRole<HTMLSelectElement>(dialog, "combobox", "Theme").focus();
 		const theme = chooseSetting("Theme", "light");
 		expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 		expect(getStoredState().settings.theme).toBe("light");

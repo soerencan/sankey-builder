@@ -67,7 +67,7 @@ export function useDialog(layout: "anchored" | "sidebar" = "anchored"): DialogHa
 			if (layout === "sidebar") {
 				const content = dialog.querySelector(".dialog-content");
 				if (content) content.scrollTop = 0;
-				content?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
+				dialog.querySelector<HTMLElement>(".dialog-close")?.focus();
 				return;
 			}
 			position();

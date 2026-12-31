@@ -14,6 +14,31 @@ test("loads the built app and restores edits after a reload", async ({ page }) =
 	await expect(page).toHaveURL(/\/sankey-builder\/$/);
 });
 
+test.describe("Settings pointer focus", () => {
+	test.use({ hasTouch: true });
+
+	for (const action of ["click", "tap"] as const) {
+		test(`${action} opens and closes Settings without focus rings`, async ({ page }) => {
+			if (action === "tap") await page.setViewportSize({ width: 390, height: 844 });
+			await page.goto("./");
+			const trigger = page.getByRole("button", { name: "Menu", exact: true });
+			const close = page.getByRole("button", { name: "Close", exact: true });
+			await trigger[action]();
+			await expect(close).toBeFocused();
+			await expect(close).toHaveCSS("outline-style", "none");
+			await close[action]();
+			await expect(trigger).toBeFocused();
+			await expect(trigger).toHaveCSS("outline-style", "none");
+
+			await trigger[action]();
+			await expect(close).toHaveCSS("outline-style", "none");
+			await page.keyboard.press("Escape");
+			await expect(trigger).toBeFocused();
+			await expect(trigger).toHaveCSS("outline-style", "solid");
+		});
+	}
+});
+
 test("dialogs set initial focus, leave the background inert during Tab, and restore focus on Escape", async ({
 	page,
 	browserName,
@@ -27,13 +52,13 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 	await page.keyboard.press("Enter");
 	const dialog = page.getByRole("dialog");
 	await expect(dialog).toBeVisible();
-	await expect(dialog.getByRole("combobox", { name: "Theme" })).toBeFocused();
 	expect(await page.locator(".diagram-panel").boundingBox()).toEqual(before);
 	const close = dialog.getByRole("button", { name: "Close", exact: true });
 	const controls = dialog.locator("button:visible, select:visible, input:visible");
-	await close.focus();
+	await expect(close).toBeFocused();
+	await expect(close).toHaveCSS("outline-style", "solid");
 	await page.keyboard.press(tab);
-	await expect(controls.nth(1)).toBeFocused();
+	await expect(dialog.getByRole("combobox", { name: "Theme" })).toBeFocused();
 	await page.keyboard.press(`Shift+${tab}`);
 	await expect(close).toBeFocused();
 	for (const key of [tab, `Shift+${tab}`]) {
@@ -52,6 +77,7 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 	await page.keyboard.press("Escape");
 	await expect(dialog).toBeHidden();
 	await expect(trigger).toBeFocused();
+	await expect(trigger).toHaveCSS("outline-style", "solid");
 });
 
 test("closing the sidebar preserves focus moved to a text field before the close event", async ({

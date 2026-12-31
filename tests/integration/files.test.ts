@@ -406,7 +406,7 @@ describe("import & export", () => {
 		expect(document.getElementById("io-notice")?.textContent).toBe("");
 	});
 
-	it("opens the sidebar with focus on the theme dropdown and both download formats available", () => {
+	it("opens the sidebar with focus on Close and both download formats available", () => {
 		mountApp();
 
 		const trigger = document.getElementById("app-menu-button");
@@ -418,7 +418,7 @@ describe("import & export", () => {
 		click(trigger);
 
 		expect(dialog.open).toBe(true);
-		expect(document.activeElement).toBe(byRole(dialog, "combobox", "Theme"));
+		expect(document.activeElement).toBe(byRole(dialog, "button", "Close"));
 		expect(byRole(dialog, "button", "SVG")).toBeTruthy();
 		expect(byRole(dialog, "button", "PNG")).toBeTruthy();
 	});

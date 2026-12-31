@@ -707,6 +707,15 @@ dialog[open] {
 	height: 1.5rem;
 }
 
+.menu-controls {
+	display: flex;
+}
+
+/* WebKit can match :focus-visible on both ends of a pointer-triggered dialog transition. */
+.menu-controls[data-pointer-focus] .icon-button {
+	outline: none;
+}
+
 html:has(#app-menu[open]) {
 	overflow: hidden;
 }

@@ -23,7 +23,18 @@ export function AppMenu({ state, fileActions, setSetting, signal, diagramRef }: 
 	const menu = useDialog("sidebar");
 
 	return (
-		<>
+		<div
+			class="menu-controls"
+			onClickCapture={(event) => {
+				event.currentTarget.toggleAttribute("data-pointer-focus", event.detail > 0);
+			}}
+			onKeyDownCapture={(event) => event.currentTarget.removeAttribute("data-pointer-focus")}
+			onBlurCapture={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+					event.currentTarget.removeAttribute("data-pointer-focus");
+				}
+			}}
+		>
 			<button
 				type="button"
 				id="app-menu-button"
@@ -55,6 +66,6 @@ export function AppMenu({ state, fileActions, setSetting, signal, diagramRef }: 
 					</div>
 				</section>
 			</ChoiceDialog>
-		</>
+		</div>
 	);
 }
