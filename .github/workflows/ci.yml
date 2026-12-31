@@ -9,6 +9,15 @@ permissions:
   contents: read
 
 jobs:
+  audit:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version-file: ".bun-version"
+      - run: bun audit
+
   lint:
     runs-on: ubuntu-26.04
     steps:
@@ -81,7 +90,7 @@ jobs:
 
   # Gated on every check job so a commit whose checks fail can't reach Pages.
   deploy:
-    needs: [lint, typecheck, test, build]
+    needs: [audit, lint, typecheck, test, build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     concurrency:
