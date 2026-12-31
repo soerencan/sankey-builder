@@ -39,7 +39,7 @@ export function NodeEditor({ isBudgetMode, nodes, actions }: NodeEditorProps) {
 
 	return (
 		<>
-			<h3 id="node-editor-heading">{isBudgetMode ? "Budget Items" : "Nodes"}</h3>
+			<h2 id="node-editor-heading">{isBudgetMode ? "Budget Items" : "Nodes"}</h2>
 			<ReorderFeedback id="node-reorder" {...reorder.feedback} />
 			<ReorderMenu id="node-reorder-menu" request={reorder.menu} />
 			<div class="node-rows" ref={rowsRef}>

@@ -16,31 +16,27 @@ interface DataPanelProps {
 export function DataPanel({ state, nodes, nodeActions, linkActions }: DataPanelProps) {
 	const isBudgetMode = state.settings.mode === "budget";
 	return (
-		<>
-			<header class="data-card-header">
-				<h2 id="data-heading">{isBudgetMode ? "Budget Details" : "Data"}</h2>
-			</header>
+		<section
+			id="data-panel"
+			class="data-card"
+			aria-label={isBudgetMode ? "Budget Details" : "Data"}
+			data-budget-mode={isBudgetMode || undefined}
+			{...menuFocusHandlers}
+		>
+			<section id="node-editor" class="data-section" aria-labelledby="node-editor-heading">
+				<NodeEditor isBudgetMode={isBudgetMode} nodes={nodes} actions={nodeActions} />
+			</section>
 
-			<div
-				class="data-sections"
-				data-budget-mode={isBudgetMode || undefined}
-				{...menuFocusHandlers}
-			>
-				<section id="node-editor" class="data-section" aria-labelledby="node-editor-heading">
-					<NodeEditor isBudgetMode={isBudgetMode} nodes={nodes} actions={nodeActions} />
-				</section>
-
-				<section id="link-editor" class="data-section" aria-labelledby="link-editor-heading">
-					<LinkEditor
-						colors={budgetColors(state.budgetColors)}
-						currency={state.settings.currency}
-						isBudgetMode={isBudgetMode}
-						links={state.links}
-						nodes={nodes}
-						actions={linkActions}
-					/>
-				</section>
-			</div>
-		</>
+			<section id="link-editor" class="data-section" aria-labelledby="link-editor-heading">
+				<LinkEditor
+					colors={budgetColors(state.budgetColors)}
+					currency={state.settings.currency}
+					isBudgetMode={isBudgetMode}
+					links={state.links}
+					nodes={nodes}
+					actions={linkActions}
+				/>
+			</section>
+		</section>
 	);
 }

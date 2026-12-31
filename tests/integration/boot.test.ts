@@ -53,13 +53,11 @@ describe("application boot", () => {
 		expect(headings).toEqual([
 			["H1", "Sankey Builder"],
 			["H2", "Diagram"],
-			["H2", "Data"],
-			["H3", "Nodes"],
-			["H3", "Links"],
+			["H2", "Nodes"],
+			["H2", "Links"],
 		]);
 		for (const [selector, name] of [
 			[".diagram-panel", "Diagram"],
-			["#data-panel", "Data"],
 			["#node-editor", "Nodes"],
 			["#link-editor", "Links"],
 		]) {

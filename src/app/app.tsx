@@ -76,14 +76,12 @@ export function App({
 					)}
 				</DiagramPanel>
 
-				<section id="data-panel" class="data-card" aria-labelledby="data-heading">
-					<DataPanel
-						state={state}
-						nodes={nodes}
-						nodeActions={nodeActions}
-						linkActions={linkActions}
-					/>
-				</section>
+				<DataPanel
+					state={state}
+					nodes={nodes}
+					nodeActions={nodeActions}
+					linkActions={linkActions}
+				/>
 			</main>
 
 			<footer class="app-footer">

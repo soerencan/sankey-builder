@@ -55,7 +55,7 @@ export function LinkEditor({
 
 	return (
 		<>
-			<h3 id="link-editor-heading">{isBudgetMode ? "Cash Flows" : "Links"}</h3>
+			<h2 id="link-editor-heading">{isBudgetMode ? "Cash Flows" : "Links"}</h2>
 			<ReorderFeedback id="link-reorder" {...reorder.feedback} />
 			<ReorderMenu id="link-reorder-menu" request={reorder.menu} />
 			<EditorGrid

@@ -52,7 +52,7 @@ test("editor headings and add buttons follow the selected editor mode", async ({
 	] as const) {
 		await setMode(page, enabled ? "budget" : "flow");
 		const editor = page.getByRole("region", { name: panel, exact: true });
-		await expect(editor.getByRole("heading")).toHaveText([panel, nodes, links]);
+		await expect(editor.getByRole("heading")).toHaveText([nodes, links]);
 		await expect(editor.getByRole("button", { name: addNode, exact: true })).toBeVisible();
 		await expect(editor.getByRole("button", { name: addLink, exact: true })).toBeVisible();
 	}
