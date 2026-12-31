@@ -1,10 +1,9 @@
-import { expect, test } from "./fixtures";
+import { expect, openMenu, setMode, test } from "./fixtures";
 
 test("shows the monthly split of tagged income with a stacked legend at every width", async ({
 	page,
 }) => {
 	await page.goto("./");
-	const mode = page.getByRole("switch", { name: "Budget Mode" });
 	const monthlyAverage = page.getByRole("region", { name: "Monthly Average", exact: true });
 	const panel = monthlyAverage.getByRole("region", { name: "Budget Split", exact: true });
 	const legend = panel.getByRole("listitem");
@@ -12,7 +11,7 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 		page.getByRole("combobox", { name: `Category for link ${row}` });
 	const amount = (row: number) => page.getByRole("textbox", { name: `Value for link ${row}` });
 
-	await mode.check();
+	await setMode(page, "budget");
 	await category(3).selectOption("needs");
 	await expect(panel).toHaveCount(0);
 	await page.getByRole("button", { name: "Add cash flow" }).click();
@@ -138,7 +137,7 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 	await expect(legend.last()).toHaveText("Unallocated €0.01 (<1%)");
 	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
 
-	await mode.uncheck();
+	await setMode(page, "flow");
 	await expect(panel).toHaveCount(0);
 });
 
@@ -146,15 +145,14 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	page,
 }) => {
 	await page.goto("./");
-	const settingsButton = page.getByRole("button", { name: "Settings" });
+
 	const dialog = page.getByRole("dialog", { name: "Settings" });
 	const linkColors = dialog.getByRole("combobox", { name: "Link colors" });
-	await settingsButton.click();
+	await openMenu(page);
 	await linkColors.selectOption("gradient");
 	await dialog.getByRole("button", { name: "Close" }).click();
 
-	const mode = page.getByRole("switch", { name: "Budget Mode" });
-	await mode.check();
+	await setMode(page, "budget");
 	const category = (row: number) =>
 		page.getByRole("combobox", { name: `Category for link ${row}` });
 	await category(1).selectOption("income");
@@ -187,7 +185,7 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await expect(category(4)).toHaveCSS("background-image", silverDot);
 	await expect(strokes.nth(3)).toHaveCSS("stroke", neutral);
 
-	await settingsButton.click();
+	await openMenu(page);
 	await expect(dialog.getByRole("combobox", { name: "Color saturation" })).toHaveCount(0);
 	await expect(linkColors.locator("option")).toHaveText(["Solid", "Gradient"]);
 	await expect(linkColors).toHaveValue("solid");
@@ -197,15 +195,15 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await expect(incomeGradient.last()).toHaveCSS("stop-color", neutral);
 	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
 	await page.reload();
-	await settingsButton.click();
+	await openMenu(page);
 	await expect(linkColors).toHaveValue("gradient");
 	await linkColors.selectOption("solid");
 	await expect(strokes.first()).toHaveCSS("stroke", income);
 	await dialog.getByRole("button", { name: "Close" }).click();
-	await mode.uncheck();
+	await setMode(page, "flow");
 	await expect(page.locator(".node-row .color-swatch")).toHaveCount(6);
 	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
 	await expect(diagram.locator("linearGradient")).toHaveCount(5);
-	await settingsButton.click();
+	await openMenu(page);
 	await expect(linkColors).toHaveValue("gradient");
 });

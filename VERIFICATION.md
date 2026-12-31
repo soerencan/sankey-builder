@@ -25,34 +25,34 @@ Open [localhost:8000/sankey-builder/](http://localhost:8000/sankey-builder/). Th
 
 The page switches to its medium layout at 48rem and its wide layout at 64rem (768px and 1024px at the default font size). Budget Mode also changes its cash-flow rows at 32.875rem (526px). Screenshot tests cover default layouts at 390px, 768px, and 1280px, plus long names, field errors, and import notices at 390px and 1280px, in both themes. Check 525px, 526px, 527px, 767px, 768px, 769px, 1023px, 1024px, and 1025px around the transitions, plus 1440px, 600px, 360px, 320px, and 280px. Use both light and dark themes.
 
-- [ ] Keyboard and screen-reader navigation follow the document order: header and notices, diagram, Data actions, Nodes, Links, footer.
+- [ ] Keyboard and screen-reader navigation follow the document order: header and notices, diagram, Nodes, Links, footer.
 - [ ] The diagram panel spans the available content width above the Data card. In wide layouts, Nodes takes one third and Links takes two thirds of the Data card width. In Budget Mode, Budget Items and Cash Flows take 28% and 72% respectively. They stack in that order in medium and compact layouts. Check both transitions for overlap or unusably narrow controls.
 - [ ] At the remaining widths, headings and actions stay legible without collisions or horizontal page overflow.
 - [ ] Compact link rows put source and target on separate rows, followed by value and Delete together, with the drag handle beside the source. In Budget Mode below 526px, Source, Target, Amount, and Frequency each have their own line, followed by Category and Delete together. From 526px through 767px, Source and Target share the first line and the remaining controls share the second. Medium and wide link rows stay horizontal. Field errors remain readable.
 - [ ] In medium and wide link rows, `888888888.88` fits fully in the value input, and Source and Target share the remaining width equally after the handle, value, Delete, gaps, and both Budget Mode dropdowns when shown. Compact value inputs retain their alignment with Source and Target; at 280px, horizontal scrolling within the input for this value is an accepted limitation.
 - [ ] Add node and Add link sit below their lists as foreground-colored plus icons and text, with no persistent background or visible border. Their rounded hover backgrounds and keyboard focus outlines remain visible.
 - [ ] Scrolling follows normal document flow. Keyboard focus brings controls into view without unexpected jumps.
-- [ ] With all links deleted, the empty preview retains the selected aspect ratio, and the toolbar and Data card remain usable.
+- [ ] With all links deleted, the empty preview retains the selected aspect ratio, and the menu and Data card remain usable.
 - [ ] The footer stays below the Data card, wraps at narrow widths, and has legible links with comfortable touch targets.
 - [ ] System theme follows OS light/dark changes without a reload. Explicit Light and Dark choices override the OS preference.
 - [ ] Error text, delete buttons, focus rings, and native selects are legible in both themes. Diagram and Data surfaces have no unintended light seams.
 - [ ] Icon action buttons use 20px icons in 36px square targets for a fine pointer and 44px square targets for a coarse pointer, with matching rounded hover and focus styling. The preview resize handle stays wider, and Delete stays red. On a coarse pointer, buttons, handles, selects, and inputs have comfortable touch targets of at least 44px height.
 - [ ] With a mouse or trackpad, enabled buttons show their hover background as the pointer enters and clear it when the pointer leaves. Hold and release a click: there is no additional native press flash or background fade. Check Add node, Add link, the JSON actions, preview sizing controls, and panel triggers in both themes.
-- [ ] With Chrome DevTools touch emulation enabled, tap Add node, Add link, and Export JSON. Each action works without leaving a gray hover background after release, including when adding a row moves the button. Repeat at narrow and wide widths to distinguish input mode from layout. Keyboard navigation still shows a focus outline independently of hover; removing touch hover feedback must not remove keyboard focus styling.
+- [ ] With Chrome DevTools touch emulation enabled, tap Add node, Add link, and JSON under Export. Each action works without leaving a gray hover background after release, including when adding a row moves the button. Repeat at narrow and wide widths to distinguish input mode from layout. Keyboard navigation still shows a focus outline independently of hover; removing touch hover feedback must not remove keyboard focus styling.
 
 ## Panels and diagram controls
 
-Theme, Settings, Export diagram, and the color picker use native dialogs. Settings uses native selects.
+The settings menu and color picker use native dialogs. The menu uses native selects.
 
-- [ ] Settings and Theme stay visible beside the Budget Mode switch as the app title truncates, including at 280px. Export stays at the right of the diagram toolbar.
-- [ ] In wide and medium layouts, panels anchor near their trigger and stay within the viewport. Open one, then scroll or resize to check repositioning.
-- [ ] In compact layouts, panels become full-width bottom sheets with rounded top corners, a transparent backdrop, and scrollable content. Close remains reachable, and the page behind the panel cannot be used until dismissal.
-- [ ] Selected choices have a tint and checkmark distinct from the keyboard focus ring.
+- [ ] In medium and wide layouts, the hamburger opens a full-height sidebar from the left without shifting the editor. Resize across 48rem with the menu open and check that its controls stay usable.
+- [ ] In wide and medium layouts, color pickers anchor near their trigger and stay within the viewport. Open one, then scroll or resize to check repositioning.
+- [ ] In compact layouts, the settings menu and color picker become full-width bottom sheets with rounded top corners, a transparent backdrop, and scrollable content. Close remains reachable, and the page behind the panel cannot be used until dismissal.
+- [ ] In the color picker, the selected swatch outline stays distinct from the keyboard focus ring as focus moves.
 - [ ] Outside clicks dismiss panels without activating controls behind them.
-- [ ] Theme, Settings, and Export diagram triggers keep the same gray background as their hover state while their panel is open, even after moving the pointer away or opening by keyboard or touch. The highlight follows the open panel rather than focus: edits in Settings retain it, while Close, Escape, outside clicks, and selections that close a panel clear it. After dismissal, a hover-capable pointer still over the trigger may retain the ordinary hover background; move it away to confirm the open-state highlight has cleared. Add and JSON action buttons do not acquire a persistent selected highlight.
+- [ ] Changing mode, theme, or diagram settings keeps the menu open. Currency appears in Budget mode. Close, Escape, and outside clicks restore focus to Menu. File actions dismiss the menu.
 - [ ] Open a node or Budget Split color circle in both themes. At 280px all six swatch columns fit across, and the bottom row stays reachable by scrolling. Arrow keys move focus, Escape cancels, and choosing a swatch closes the picker and restores focus.
 - [ ] Selected colors agree across node circles, Budget Split, cash-flow category dots, diagram fills and links, and image exports.
-- [ ] Export diagram presents SVG and PNG without clipping at every screen size.
+- [ ] Import offers JSON, and Export offers JSON, SVG, and PNG. Both sections sit at the bottom of the menu and scroll into reach at 280px and in landscape while Close stays visible.
 - [ ] The preview stays within the panel when resizing the window or changing aspect ratios, including when the width leaves no adjustment range. With a screen reader, check the displayed height and current limits. In compact layouts, the controls hide and the preview fits the available width; returning to a larger window restores the saved height within its current limits.
 
 ### Physical iPhone checks
@@ -60,7 +60,7 @@ Theme, Settings, Export diagram, and the color picker use native dialogs. Settin
 - [ ] In Safari, open and close each sheet in portrait and landscape, with the browser controls expanded and collapsed. Page, sheet, and bottom edge share a continuous background, without a dimming flash or border seam.
 - [ ] Sheet content clears the home indicator; long content scrolls and Close remains reachable. Tapping outside dismisses the sheet without activating controls behind it.
 - [ ] Native selects remain usable and focusing them does not trigger unwanted page zoom.
-- [ ] Tapping buttons produces no native press flash or lingering hover background. Panel triggers stay gray only while their panel is open; Add and JSON actions return to their resting appearance after release. Check both themes.
+- [ ] Tapping buttons produces no native press flash or lingering hover background. Check both themes.
 
 ## Row reordering
 

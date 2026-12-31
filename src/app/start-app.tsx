@@ -1,11 +1,10 @@
 import { render } from "preact";
-import type { DataPanelActions } from "../features/editor/data-panel";
 import type { LinkEditorActions } from "../features/editor/link-editor";
 import type { NodeEditorActions } from "../features/editor/node-editor";
 import { removeActiveDragClone } from "../features/editor/row-reorder";
-import type { SetDiagramSetting } from "../features/settings/settings-control";
+import type { DataFileActions } from "../features/files/data-file-actions";
+import type { SetSetting } from "../features/settings/settings-fields";
 import { applyTheme } from "../features/settings/theme";
-import type { ThemeControlActions } from "../features/settings/theme-control";
 import type { Diagram, State } from "../model/graph";
 import {
 	addLink,
@@ -21,7 +20,7 @@ import {
 import { pickDiagramSettings } from "../model/settings";
 import { validate } from "../model/validation";
 import { loadState, saveState } from "../platform/storage";
-import type { IoNoticeActions, Notice, NoticeKind } from "../shared/notice";
+import type { Notice, NoticeKind } from "../shared/notice";
 import { App } from "./app";
 import { projectNodes } from "./view";
 
@@ -81,12 +80,10 @@ export function startApp(doc: Document = globalThis.document): AppHandle {
 						s.budgetColors = { ...s.budgetColors, [category]: color };
 					})
 				}
-				themeActions={themeControlActions}
-				ioNoticeActions={ioNoticeActions}
-				setDiagramSetting={setDiagramSetting}
+				setSetting={setSetting}
 				nodeActions={nodeEditorActions}
 				linkActions={linkEditorActions}
-				dataActions={dataPanelActions}
+				fileActions={dataFileActions}
 				signal={signal}
 			/>,
 			appRoot,
@@ -162,17 +159,13 @@ export function startApp(doc: Document = globalThis.document): AppHandle {
 		},
 	};
 
-	const ioNoticeActions: IoNoticeActions = {
+	const dataFileActions: DataFileActions = {
 		clearIoNotice() {
 			setIoNotice(undefined);
 		},
 		reportIoError(message) {
 			setIoNotice({ tone: "error", message });
 		},
-	};
-
-	const dataPanelActions: DataPanelActions = {
-		...ioNoticeActions,
 		importDiagram(imported, repairs) {
 			commit(
 				(s) => replaceDiagram(s, imported),
@@ -186,19 +179,16 @@ export function startApp(doc: Document = globalThis.document): AppHandle {
 		},
 	};
 
-	const themeControlActions: ThemeControlActions = {
-		// Not routed through commit(): the theme is a per-browser preference,
-		// not diagram data, so it needs no validation and must not retire an
-		// I/O notice that is still about the current diagram.
-		setTheme(value) {
-			state.settings.theme = value;
-			applyTheme(doc, value);
+	const setSetting: SetSetting = (key, value) => {
+		// Theme is a browser preference. Changing it must preserve any diagram I/O notice.
+		if (key === "theme") {
+			state.settings[key] = value;
+			applyTheme(doc, state.settings.theme);
 			persist();
 			renderApp();
-		},
-	};
+			return;
+		}
 
-	const setDiagramSetting: SetDiagramSetting = (key, value) => {
 		commit((s) => {
 			s.settings[key] = value;
 		});

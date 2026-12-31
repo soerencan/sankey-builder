@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, openMenu, test } from "./fixtures";
 
 test.skip(
 	!process.env.PLAYWRIGHT_VISUAL_TESTS,
@@ -24,8 +24,8 @@ for (const width of [390, 1280]) {
 	test(`Settings panel at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto("./");
+		await openMenu(page);
 		await page.getByRole("switch", { name: "Budget Mode" }).check();
-		await page.getByRole("button", { name: "Settings", exact: true }).click();
 		await expect(page.getByRole("dialog", { name: "Settings", exact: true })).toBeVisible();
 		await expect(page).toHaveScreenshot(`settings-${width}.png`);
 	});

@@ -8,6 +8,7 @@ import { STORAGE_KEY } from "../../src/platform/storage";
 import {
 	allByRole,
 	byRole,
+	chooseSetting,
 	click,
 	installMarkup,
 	mountApp,
@@ -86,8 +87,8 @@ function interceptExportElements(): {
 }
 
 function clickPngExport(): void {
-	click(document.getElementById("diagram-export-button"));
-	click(byRole(document.getElementById("diagram-export-dialog") as HTMLElement, "button", "PNG"));
+	click(document.getElementById("app-menu-button"));
+	click(byRole(requireElement<HTMLDialogElement>("#app-menu"), "button", "PNG"));
 }
 
 describe("application lifecycle", () => {
@@ -166,6 +167,7 @@ describe("application lifecycle", () => {
 
 	it("stops reacting to events after destroy: no DOM or storage mutation", () => {
 		const { app } = mountApp();
+		expect(allByRole(document, "button", "Menu")).toHaveLength(1);
 		app.destroy();
 
 		const nodeRowsBefore = document.querySelectorAll("#node-editor .node-row").length;
@@ -174,7 +176,7 @@ describe("application lifecycle", () => {
 		// Asserted directly rather than clicking a query that may have found
 		// nothing.
 		expect(allByRole(document, "button", "Add node")).toHaveLength(0);
-		expect(allByRole(document, "button", "Settings")).toHaveLength(0);
+		expect(allByRole(document, "button", "Menu")).toHaveLength(0);
 
 		expect(document.querySelectorAll("#node-editor .node-row")).toHaveLength(nodeRowsBefore);
 		expect(localStorage.getItem(STORAGE_KEY)).toBe(storedBefore);
@@ -294,7 +296,7 @@ describe("application lifecycle", () => {
 		const notice = () => document.getElementById("storage-notice")?.textContent;
 		expect(notice()).toBe("");
 
-		const themeButton = document.getElementById("theme-button");
+		const menuButton = document.getElementById("app-menu-button");
 
 		const originalLocalStorage = localStorage;
 		const throwingStorage: Partial<Storage> = {
@@ -308,9 +310,8 @@ describe("application lifecycle", () => {
 			writable: true,
 		});
 		try {
-			click(themeButton);
-			const dialog = document.getElementById("theme-dialog") as HTMLDialogElement;
-			click(byRole<HTMLButtonElement>(dialog, "button", "Light"));
+			click(menuButton);
+			chooseSetting("Theme", "light");
 			expect(notice()).toBe(STORAGE_NOTICE);
 		} finally {
 			Object.defineProperty(globalThis, "localStorage", {
@@ -320,10 +321,7 @@ describe("application lifecycle", () => {
 			});
 		}
 
-		// The dialog closes after every choice, save outcome regardless.
-		click(themeButton);
-		const dialogAfterRecovery = document.getElementById("theme-dialog") as HTMLDialogElement;
-		click(byRole<HTMLButtonElement>(dialogAfterRecovery, "button", "Dark"));
+		chooseSetting("Theme", "dark");
 		expect(notice()).toBe("");
 	});
 });

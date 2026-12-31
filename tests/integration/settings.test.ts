@@ -1,27 +1,20 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, it } from "vitest";
-import { SETTING_LABELS, THEME_CHOICES } from "../../src/features/settings/options";
+import { SETTING_LABELS } from "../../src/features/settings/options";
 import { defaultState } from "../../src/model/graph";
 import { SETTING_DOMAINS } from "../../src/model/settings";
 import {
-	accessibleName,
-	allByRole,
 	byRole,
+	chooseSetting,
 	click,
 	fireChange,
 	getStoredState,
 	mountApp,
+	requireElement,
 	settle,
 	tick,
 } from "../helpers/mount-app";
-
-function chooseSetting(label: string, value: string): HTMLSelectElement {
-	const select = byRole<HTMLSelectElement>(document, "combobox", label);
-	select.value = value;
-	fireChange(select);
-	return select;
-}
 
 /**
  * In the default graph, every node either has outgoing links or already sits
@@ -34,12 +27,11 @@ function addIsolatedNode(): void {
 	click(byRole<HTMLButtonElement>(document, "button", "Add node"));
 }
 
-describe("toolbar & settings", () => {
-	it("Settings opens labelled native settings, stays open during edits, and restores focus on close", () => {
+describe("settings menu", () => {
+	it("stays open while editing native selects and restores focus on close", () => {
 		mountApp();
-		const trigger = byRole(document, "button", "Settings");
-		click(trigger);
-		const dialog = document.getElementById("settings-dialog") as HTMLDialogElement;
+		click(byRole(document, "button", "Menu"));
+		const dialog = requireElement<HTMLDialogElement>("#app-menu");
 		expect(dialog.open).toBe(true);
 		chooseSetting("Node alignment", "justify");
 		chooseSetting("Aspect ratio", "3:1");
@@ -54,10 +46,13 @@ describe("toolbar & settings", () => {
 			expect(path.getAttribute("stroke")).toBe("#aaa");
 		}
 		expect(document.querySelector("#diagram svg")?.getAttribute("viewBox")).toBe("0 0 1440 480");
-		expect(dialog.querySelector(".export-options")).toBeNull();
+		expect(
+			byRole(dialog, "button", "Export data (JSON)").closest("section")?.querySelector("h4")
+				?.textContent,
+		).toBe("Export");
 		click(byRole(dialog, "button", "Close"));
 		expect(dialog.open).toBe(false);
-		expect(document.activeElement).toBe(trigger);
+		expect(document.activeElement).toBe(byRole(document, "button", "Menu"));
 	});
 
 	it("switching back to gradient re-renders per-link gradients", () => {
@@ -101,65 +96,35 @@ describe("toolbar & settings", () => {
 		expect(svg?.outerHTML).toBe(svgBefore);
 	});
 
-	it("boots with exactly one theme option pressed, matching the default (System)", () => {
+	it("choosing Light persists it and leaves the sidebar open", () => {
 		mountApp();
 
-		const themeDialog = document.getElementById("theme-dialog") as HTMLDialogElement;
-		const pressed = allByRole<HTMLButtonElement>(byRole(themeDialog, "group"), "button").filter(
-			(option) => option.getAttribute("aria-pressed") === "true",
-		);
+		click(byRole(document, "button", "Menu"));
 
-		expect(pressed).toHaveLength(1);
-		expect(accessibleName(pressed[0])).toBe(SETTING_LABELS.theme[defaultState().settings.theme]);
-		expect(document.getElementById("theme-button")?.getAttribute("aria-label")).toBe(
-			"Theme: System",
-		);
-	});
-
-	it("choosing Light in the theme dialog sets data-theme, persists it, updates the button, and closes with focus back on it", () => {
-		mountApp();
-
-		const themeButton = document.getElementById("theme-button");
-		click(themeButton);
-
-		const dialog = document.getElementById("theme-dialog") as HTMLDialogElement;
+		const dialog = requireElement<HTMLDialogElement>("#app-menu");
 		expect(dialog.open).toBe(true);
-		const lightOption = byRole<HTMLButtonElement>(dialog, "button", SETTING_LABELS.theme.light);
-		click(lightOption);
-
+		const theme = chooseSetting("Theme", "light");
 		expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-		const stored = getStoredState();
-		expect(stored.settings.theme).toBe("light");
-		expect(themeButton?.getAttribute("aria-label")).toBe("Theme: Light");
-		expect(lightOption.getAttribute("aria-pressed")).toBe("true");
-		expect(
-			byRole<HTMLButtonElement>(dialog, "button", SETTING_LABELS.theme.auto).getAttribute(
-				"aria-pressed",
-			),
-		).toBe("false");
-		expect(dialog.open).toBe(false);
-		expect(document.activeElement).toBe(themeButton);
+		expect(getStoredState().settings.theme).toBe("light");
+		expect(theme.value).toBe("light");
+		expect(document.activeElement).toBe(theme);
+		expect(dialog.open).toBe(true);
 	});
 
-	it("choosing System in the theme dialog removes data-theme entirely", () => {
+	it("choosing System in the sidebar removes data-theme entirely", () => {
 		mountApp();
-
-		const themeButton = document.getElementById("theme-button");
-		const dialog = document.getElementById("theme-dialog") as HTMLDialogElement;
 
 		// Start from Light so the System transition actually removes the attribute
 		// rather than it never having been set.
-		click(themeButton);
-		click(byRole(dialog, "button", SETTING_LABELS.theme.light));
+		click(byRole(document, "button", "Menu"));
+		chooseSetting("Theme", "light");
 		expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 
-		click(themeButton);
-		click(byRole(dialog, "button", SETTING_LABELS.theme.auto));
+		chooseSetting("Theme", "auto");
 
 		expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
 		const stored = getStoredState();
 		expect(stored.settings.theme).toBe("auto");
-		expect(themeButton?.getAttribute("aria-label")).toBe("Theme: System");
 	});
 });
 
@@ -256,10 +221,8 @@ describe("theme changes leave the diagram and its notices unchanged", () => {
 		expect(svgBefore).not.toBeNull();
 		const svgHtmlBefore = svgBefore?.outerHTML;
 
-		const themeButton = document.getElementById("theme-button");
-		click(themeButton);
-		const dialog = document.getElementById("theme-dialog") as HTMLDialogElement;
-		click(byRole(dialog, "button", SETTING_LABELS.theme.light));
+		click(byRole(document, "button", "Menu"));
+		chooseSetting("Theme", "light");
 
 		expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 		expect(getStoredState().settings.theme).toBe("light");
@@ -283,10 +246,8 @@ describe("theme changes leave the diagram and its notices unchanged", () => {
 		const svgBefore = document.querySelector("#diagram svg");
 		const svgHtmlBefore = svgBefore?.outerHTML;
 
-		const themeButton = document.getElementById("theme-button");
-		click(themeButton);
-		const dialog = document.getElementById("theme-dialog") as HTMLDialogElement;
-		click(byRole(dialog, "button", SETTING_LABELS.theme.light));
+		click(byRole(document, "button", "Menu"));
+		chooseSetting("Theme", "light");
 
 		expect(document.getElementById("error")?.textContent).toBe(errorBefore);
 		expect(document.querySelector("#diagram svg")).toBe(svgBefore);
@@ -299,6 +260,7 @@ describe("theme changes leave the diagram and its notices unchanged", () => {
 
 describe("dialog markup vs settings metadata contract", () => {
 	it.each([
+		["theme", "Theme"],
 		["alignment", "Node alignment"],
 		["aspectRatio", "Aspect ratio"],
 		["linkColor", "Link colors"],
@@ -310,19 +272,5 @@ describe("dialog markup vs settings metadata contract", () => {
 		expect(Array.from(select.options).map((option) => option.textContent)).toEqual(
 			SETTING_DOMAINS[key].map((value) => (SETTING_LABELS[key] as Record<string, string>)[value]),
 		);
-	});
-
-	it("theme dialog: rendered option order, labels, and icons match THEME_CHOICES", () => {
-		mountApp();
-
-		const dialog = document.getElementById("theme-dialog") as HTMLDialogElement;
-		const options = allByRole<HTMLButtonElement>(byRole(dialog, "group"), "button");
-		expect(options.map((option) => accessibleName(option))).toEqual(
-			THEME_CHOICES.map((option) => option.label),
-		);
-		for (const meta of THEME_CHOICES) {
-			const option = byRole<HTMLButtonElement>(dialog, "button", meta.label);
-			expect(option.querySelector(`svg.${meta.iconId}`)?.getAttribute("aria-hidden")).toBe("true");
-		}
 	});
 });

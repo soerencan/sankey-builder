@@ -15,7 +15,7 @@ const FOCUSABLE_SELECTOR =
  * Open state is not Preact state: showModal()/close() run imperatively on
  * the ref so callers and tests stay synchronous.
  */
-export function useDialog(): DialogHandle {
+export function useDialog(layout: "anchored" | "sidebar" = "anchored"): DialogHandle {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -56,7 +56,20 @@ export function useDialog(): DialogHandle {
 			if (dialog.open) return;
 			// Native dismissal restores the element focused before showModal(), even for pointer opens.
 			trigger.focus({ preventScroll: true });
+			if (layout === "sidebar") {
+				// Locking page scroll should only reserve space for an existing scrollbar.
+				dialog.toggleAttribute(
+					"data-reserve-gutter",
+					window.innerWidth > document.documentElement.clientWidth,
+				);
+			}
 			dialog.showModal();
+			if (layout === "sidebar") {
+				const content = dialog.querySelector(".dialog-content");
+				if (content) content.scrollTop = 0;
+				content?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
+				return;
+			}
 			position();
 			window.addEventListener("resize", position);
 			window.addEventListener("scroll", position, true);
@@ -67,7 +80,7 @@ export function useDialog(): DialogHandle {
 				dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
 			initial?.focus();
 		},
-		[position],
+		[layout, position],
 	);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the dialog element is stable for the hook's lifetime and `close` reads dialogRef.current fresh each call.

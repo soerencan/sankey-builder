@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, openMenu, setMode, test } from "./fixtures";
 
 test("loads the built app and restores edits after a reload", async ({ page }) => {
 	await page.goto("./");
@@ -21,65 +21,63 @@ test("dialogs set initial focus, leave the background inert during Tab, and rest
 	// macOS WebKit uses Option+Tab to include buttons without changing system preferences.
 	const tab = process.platform === "darwin" && browserName === "webkit" ? "Alt+Tab" : "Tab";
 	await page.goto("./");
-	for (const [triggerName, initialRole, initialName] of [
-		["Theme: System", "button", "System"],
-		["Settings", "combobox", "Link colors"],
-		["Export diagram", "button", "SVG"],
-	] as const) {
-		const trigger = page.getByRole("button", { name: triggerName, exact: true });
-		await trigger.focus();
-		await page.keyboard.press("Enter");
-		const dialog = page.getByRole("dialog");
-		await expect(dialog).toBeVisible();
-		await expect(dialog.getByRole(initialRole, { name: initialName, exact: true })).toBeFocused();
-		const close = dialog.getByRole("button", { name: "Close", exact: true });
-		const controls = dialog.locator("button:visible, select:visible, input:visible");
-		await close.focus();
-		await page.keyboard.press(tab);
-		await expect(controls.nth(1)).toBeFocused();
-		await page.keyboard.press(`Shift+${tab}`);
-		await expect(close).toBeFocused();
-		for (const key of [tab, `Shift+${tab}`]) {
-			for (let index = 0; index < (await controls.count()) + 2; index++) {
-				await page.keyboard.press(key);
-				// Native dialogs may yield focus to browser chrome, but never to the background page.
-				expect(
-					await dialog.evaluate(
-						(element) =>
-							document.activeElement === document.body || element.contains(document.activeElement),
-					),
-				).toBe(true);
-			}
+	const trigger = page.getByRole("button", { name: "Menu", exact: true });
+	const before = await page.locator(".diagram-panel").boundingBox();
+	await trigger.focus();
+	await page.keyboard.press("Enter");
+	const dialog = page.getByRole("dialog");
+	await expect(dialog).toBeVisible();
+	await expect(dialog.getByRole("combobox", { name: "Theme" })).toBeFocused();
+	expect(await page.locator(".diagram-panel").boundingBox()).toEqual(before);
+	const close = dialog.getByRole("button", { name: "Close", exact: true });
+	const controls = dialog.locator("button:visible, select:visible, input:visible");
+	await close.focus();
+	await page.keyboard.press(tab);
+	await expect(controls.nth(1)).toBeFocused();
+	await page.keyboard.press(`Shift+${tab}`);
+	await expect(close).toBeFocused();
+	for (const key of [tab, `Shift+${tab}`]) {
+		for (let index = 0; index < (await controls.count()) + 2; index++) {
+			await page.keyboard.press(key);
+			// Native dialogs may yield focus to browser chrome, but never to the background page.
+			expect(
+				await dialog.evaluate(
+					(element) =>
+						document.activeElement === document.body || element.contains(document.activeElement),
+				),
+			).toBe(true);
 		}
-		await close.focus();
-		await page.keyboard.press("Escape");
-		await expect(dialog).toBeHidden();
-		await expect(trigger).toBeFocused();
 	}
+	await close.focus();
+	await page.keyboard.press("Escape");
+	await expect(dialog).toBeHidden();
+	await expect(trigger).toBeFocused();
 });
 
-test("closing Theme preserves focus moved to Settings before the close event", async ({ page }) => {
+test("closing the sidebar preserves focus moved to a text field before the close event", async ({
+	page,
+}) => {
 	await page.goto("./");
-	const settingsButton = page.getByRole("button", { name: "Settings", exact: true });
-	await page.getByRole("button", { name: "Theme: System" }).click();
-	await settingsButton.evaluate(async (nextTrigger) => {
+	const field = page.locator(".node-name").first();
+	await openMenu(page);
+	await field.evaluate(async (nextField) => {
 		const dialog = document.querySelector("dialog[open]");
-		if (!(dialog instanceof HTMLDialogElement)) throw new Error("Theme dialog is missing");
+		if (!(dialog instanceof HTMLDialogElement)) throw new Error("Sidebar is missing");
 		const closed = new Promise<void>((resolve) =>
 			dialog.addEventListener("close", () => resolve(), { once: true }),
 		);
 		dialog.close();
-		nextTrigger.focus();
+		nextField.focus();
 		await closed;
 	});
-	await expect(settingsButton).toBeFocused();
+	await expect(field).toBeFocused();
 });
 
 for (const kind of ["node", "link"]) {
 	test(`mouse-drags a ${kind} row using Sortable's fallback clone`, async ({ page }) => {
 		await page.goto("./");
 		if (kind === "link") {
-			await page.getByRole("switch", { name: "Budget Mode" }).check();
+			await setMode(page, "budget");
 			await page.getByRole("combobox", { name: "Frequency for link 1" }).selectOption("quarterly");
 			await page.getByRole("combobox", { name: "Category for link 1" }).selectOption("income");
 		}

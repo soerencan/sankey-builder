@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, openMenu, setMode, test } from "./fixtures";
 
 test.use({ viewport: { width: 390, height: 900 }, hasTouch: true });
 
@@ -44,14 +44,13 @@ test("adds a node and link, updates the diagram, and restores compact-screen edi
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("editor headings and add buttons follow the Budget Mode switch", async ({ page }) => {
+test("editor headings and add buttons follow the selected editor mode", async ({ page }) => {
 	await page.goto("./");
-	const mode = page.getByRole("switch", { name: "Budget Mode" });
 	for (const [enabled, panel, nodes, links, addNode, addLink] of [
 		[true, "Budget Details", "Budget Items", "Cash Flows", "Add budget item", "Add cash flow"],
 		[false, "Data", "Nodes", "Links", "Add node", "Add link"],
 	] as const) {
-		await mode.setChecked(enabled);
+		await setMode(page, enabled ? "budget" : "flow");
 		const editor = page.getByRole("region", { name: panel, exact: true });
 		await expect(editor.getByRole("heading")).toHaveText([panel, nodes, links]);
 		await expect(editor.getByRole("button", { name: addNode, exact: true })).toBeVisible();
@@ -63,7 +62,7 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 	page,
 }) => {
 	await page.goto("./");
-	await page.getByRole("switch", { name: "Budget Mode" }).check();
+	await setMode(page, "budget");
 	const row = page.locator(".link-row").first();
 	await row.getByRole("combobox", { name: "Frequency for link 1" }).selectOption("biannually");
 	await row.getByRole("combobox", { name: "Category for link 1" }).selectOption("savings");
@@ -113,15 +112,11 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 		}));
 		expect(heading.height).toBe(heading.lineHeight);
 		if (width >= 768) expect(heading.truncated).toBe(false);
-		const switchBounds = await page.locator(".budget-mode-switch").boundingBox();
-		const settingsBounds = await page
-			.getByRole("button", { name: "Settings", exact: true })
-			.boundingBox();
-		const themeBounds = await page.locator("#theme-button").boundingBox();
-		if (!switchBounds || !settingsBounds || !themeBounds) throw new Error("Missing header control");
-		expect(switchBounds.x + switchBounds.width).toBeLessThan(settingsBounds.x);
-		expect(settingsBounds.x + settingsBounds.width).toBeLessThan(themeBounds.x);
-		expect(themeBounds.x + themeBounds.width).toBeLessThanOrEqual(width);
+		const menuBounds = await page.getByRole("button", { name: "Menu", exact: true }).boundingBox();
+		const title = await page.getByRole("heading", { name: "Sankey Builder" }).boundingBox();
+		if (!menuBounds || !title) throw new Error("Missing header controls");
+		expect(menuBounds.x + menuBounds.width).toBeLessThan(title.x);
+		expect(title.x + title.width).toBeLessThanOrEqual(width);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 			width,
 		);
@@ -133,11 +128,11 @@ test.describe("currency amount editing", () => {
 
 	test("uses the currency precision in the editor, Budget Split, and diagram", async ({ page }) => {
 		await page.goto("./");
-		await page.getByRole("switch", { name: "Budget Mode" }).check();
+		await setMode(page, "budget");
 		await page
 			.getByRole("combobox", { name: "Category for link 1", exact: true })
 			.selectOption("income");
-		const settings = page.getByRole("button", { name: "Settings", exact: true });
+
 		const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
 		const income = page.getByRole("region", { name: "Budget Split" }).getByRole("listitem").first();
 		const salary = page.locator("#diagram text").filter({ hasText: "Salary" });
@@ -145,7 +140,7 @@ test.describe("currency amount editing", () => {
 			["JPY", 12],
 			["KWD", 12.345],
 		] as const) {
-			await settings.click();
+			await openMenu(page);
 			await page.getByRole("combobox", { name: "Currency" }).selectOption(currency);
 			await page.getByRole("switch", { name: "Show amounts" }).check();
 			await page.keyboard.press("Escape");
@@ -174,10 +169,9 @@ test.describe("currency amount editing", () => {
 	}) => {
 		await page.goto("./");
 		const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
-		const mode = page.getByRole("switch", { name: "Budget Mode" });
 		await amount.fill("1234,5678");
-		await mode.check();
-		await page.getByRole("button", { name: "Settings", exact: true }).click();
+		await setMode(page, "budget");
+		await openMenu(page);
 		await page.getByRole("combobox", { name: "Currency" }).selectOption("EUR");
 		await page.keyboard.press("Escape");
 		await expect(amount).toHaveValue(/^1\.234,57\s€$/);
@@ -206,7 +200,7 @@ test.describe("currency amount editing", () => {
 		await expect(amount).toHaveAttribute("aria-invalid", "true");
 		await amount.blur();
 		await expect(amount).toHaveValue(/^9\.876,54\s€$/);
-		await mode.uncheck();
+		await setMode(page, "flow");
 		await expect(amount).toHaveValue("9876.54");
 		await amount.fill("12,3456");
 		await page.reload();

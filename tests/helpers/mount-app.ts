@@ -2,10 +2,12 @@ import { afterEach } from "vitest";
 import type { AppHandle } from "../../src/app/start-app";
 import { startApp } from "../../src/app/start-app";
 import { STORAGE_KEY } from "../../src/platform/storage";
+import { byRole } from "./dom-queries";
 import { bodyMarkup } from "./fixture";
 
-export { accessibleName, allByRole, byRole } from "./dom-queries";
+export { accessibleName, allByRole } from "./dom-queries";
 export { settle, tick } from "./tick";
+export { byRole };
 
 export interface AppFixture {
 	app: AppHandle;
@@ -48,6 +50,13 @@ export function fireInput(target: Element | null | undefined): void {
 
 export function fireChange(target: Element | null | undefined): void {
 	target?.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+export function chooseSetting(label: string, value: string): HTMLSelectElement {
+	const select = byRole<HTMLSelectElement>(document, "combobox", label);
+	select.value = value;
+	fireChange(select);
+	return select;
 }
 
 export function requireElement<T extends Element>(

@@ -1,19 +1,18 @@
-import { BudgetModeSwitch } from "../features/budget/budget-mode-switch";
+import { useRef } from "preact/hooks";
 import { BudgetSplitPanel } from "../features/budget/budget-split-panel";
 import { DiagramPanel } from "../features/diagram/diagram-panel";
-import type { DataPanelActions } from "../features/editor/data-panel";
 import { DataPanel } from "../features/editor/data-panel";
 import type { LinkEditorActions } from "../features/editor/link-editor";
 import type { NodeEditorActions, NodeView } from "../features/editor/node-editor";
-import { type SetDiagramSetting, SettingsControl } from "../features/settings/settings-control";
+import type { DataFileActions } from "../features/files/data-file-actions";
+import type { SetSetting } from "../features/settings/settings-fields";
 import { SwatchPickerProvider } from "../features/settings/swatch-picker";
-import type { ThemeControlActions } from "../features/settings/theme-control";
-import { ThemeControl } from "../features/settings/theme-control";
 import { budgetColors, type LinkCategory } from "../model/budget";
 import type { Diagram, State } from "../model/graph";
 import type { Swatch } from "../model/swatches";
-import type { IoNoticeActions, Notice, NoticeKind } from "../shared/notice";
+import type { Notice, NoticeKind } from "../shared/notice";
 import { NoticeRegion } from "../shared/notice";
+import { AppMenu } from "./app-menu";
 
 export interface AppProps {
 	state: State;
@@ -21,12 +20,10 @@ export interface AppProps {
 	notices: Partial<Record<NoticeKind, Notice>>;
 	onBudgetColorChange(category: LinkCategory, color: Swatch): void;
 	lastValidDiagram: Diagram | null;
-	themeActions: ThemeControlActions;
-	setDiagramSetting: SetDiagramSetting;
-	ioNoticeActions: IoNoticeActions;
+	setSetting: SetSetting;
 	nodeActions: NodeEditorActions;
 	linkActions: LinkEditorActions;
-	dataActions: DataPanelActions;
+	fileActions: DataFileActions;
 	/** Aborted on destroy; async work that completes afterwards must check it. */
 	signal: AbortSignal;
 }
@@ -37,35 +34,30 @@ export function App({
 	notices,
 	onBudgetColorChange,
 	lastValidDiagram,
-	themeActions,
-	setDiagramSetting,
-	ioNoticeActions,
+	setSetting,
 	nodeActions,
 	linkActions,
-	dataActions,
+	fileActions,
 	signal,
 }: AppProps) {
+	const diagramRef = useRef<HTMLDivElement>(null);
 	return (
 		<SwatchPickerProvider>
 			<header class="app-header">
-				<h1>Sankey Builder</h1>
-				<BudgetModeSwitch
-					mode={state.settings.mode}
-					onChange={(mode) => setDiagramSetting("mode", mode)}
+				<AppMenu
+					state={state}
+					fileActions={fileActions}
+					signal={signal}
+					setSetting={setSetting}
+					diagramRef={diagramRef}
 				/>
-				<SettingsControl settings={state.settings} onChange={setDiagramSetting} />
-				<ThemeControl theme={state.settings.theme} actions={themeActions} />
+				<h1>Sankey Builder</h1>
 			</header>
 
-			<NoticeRegion notices={notices} dismissIo={ioNoticeActions.clearIoNotice} />
+			<NoticeRegion notices={notices} dismissIo={fileActions.clearIoNotice} />
 
 			<main class="app-layout">
-				<DiagramPanel
-					diagram={lastValidDiagram}
-					settings={state.settings}
-					actions={ioNoticeActions}
-					signal={signal}
-				>
+				<DiagramPanel diagram={lastValidDiagram} settings={state.settings} diagramRef={diagramRef}>
 					{state.settings.mode === "budget" && lastValidDiagram && (
 						<BudgetSplitPanel
 							links={lastValidDiagram.links}
@@ -82,8 +74,6 @@ export function App({
 						nodes={nodes}
 						nodeActions={nodeActions}
 						linkActions={linkActions}
-						actions={dataActions}
-						signal={signal}
 					/>
 				</section>
 			</main>

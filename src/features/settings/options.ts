@@ -3,9 +3,7 @@
  * never the reverse, so the model stays free of user-facing strings.
  */
 
-import type { Settings, Theme } from "../../model/settings";
-import { SETTING_DOMAINS } from "../../model/settings";
-import type { IconId } from "../../shared/icon";
+import { SETTING_DOMAINS, type Settings } from "../../model/settings";
 
 const currencyNames = new Intl.DisplayNames(undefined, { type: "currency", fallback: "none" });
 
@@ -54,21 +52,3 @@ export const SETTING_LABELS: { [K in keyof Settings]: Record<Settings[K], string
 		dark: "Dark",
 	},
 };
-
-export const THEME_ICONS: Record<Theme, IconId> = {
-	auto: "icon-theme-system",
-	light: "icon-theme-light",
-	dark: "icon-theme-dark",
-};
-
-export interface ThemeChoice {
-	value: Theme;
-	label: string;
-	iconId: IconId;
-}
-
-export const THEME_CHOICES: readonly ThemeChoice[] = SETTING_DOMAINS.theme.map((value) => ({
-	value,
-	label: SETTING_LABELS.theme[value],
-	iconId: THEME_ICONS[value],
-}));

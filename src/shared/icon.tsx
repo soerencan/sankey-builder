@@ -1,25 +1,19 @@
 import {
-	Contrast,
 	Download,
 	GripHorizontal,
 	GripVertical,
+	Menu,
 	Minus,
-	Moon,
 	Plus,
-	Settings,
-	Sun,
 	Trash2,
 	Upload,
 	X,
 } from "lucide-preact";
 
 const ICONS = {
-	"icon-theme-system": Contrast,
-	"icon-theme-light": Sun,
-	"icon-theme-dark": Moon,
+	"icon-menu": Menu,
 	"icon-import": Upload,
 	"icon-export": Download,
-	"icon-settings": Settings,
 	"icon-minus": Minus,
 	"icon-plus": Plus,
 	"icon-close": X,

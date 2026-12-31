@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Download, Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, expectMode, openMenu, setMode, test } from "./fixtures";
 
 async function downloadBytes(download: Download): Promise<Buffer> {
 	const path = await download.path();
@@ -8,32 +8,31 @@ async function downloadBytes(download: Download): Promise<Buffer> {
 	return readFile(path);
 }
 
-async function exportDiagram(page: Page, format: "SVG" | "PNG"): Promise<Download> {
-	await page.getByRole("button", { name: "Export diagram", exact: true }).click();
+async function exportFile(page: Page, format: "JSON" | "SVG" | "PNG"): Promise<Download> {
+	const menu = await openMenu(page);
+	const name = format === "JSON" ? "Export data (JSON)" : format;
 	const pending = page.waitForEvent("download");
-	await page.getByRole("button", { name: format, exact: true }).click();
+	await menu.getByRole("button", { name, exact: true }).click();
 	return pending;
 }
 
 test("downloads JSON and imports it through the file chooser", async ({ page }) => {
 	await page.goto("./");
-	const mode = page.getByRole("switch", { name: "Budget Mode" });
 	const monthlyHeading = page.getByRole("heading", { name: "Monthly Average" });
-	await mode.check();
+	await setMode(page, "budget");
 	await page.reload();
-	await expect(mode).toBeChecked();
+	await expectMode(page, "budget");
 	await expect(monthlyHeading).toBeVisible();
 	await page.getByRole("textbox", { name: "Name for Salary", exact: true }).fill("Exported wages");
-	const pending = page.waitForEvent("download");
-	await page.getByRole("button", { name: "Export JSON", exact: true }).click();
-	const download = await pending;
+	const download = await exportFile(page, "JSON");
 	expect(download.suggestedFilename()).toBe("sankey.json");
 	const data = await downloadBytes(download);
 	await page.getByRole("textbox", { name: "Name for Exported wages", exact: true }).fill("Changed");
-	await mode.uncheck();
+	await setMode(page, "flow");
 	await expect(monthlyHeading).toHaveCount(0);
+	const menu = await openMenu(page);
 	const chooser = page.waitForEvent("filechooser");
-	await page.getByRole("button", { name: "Import JSON", exact: true }).click();
+	await menu.getByRole("button", { name: "Import data (JSON)", exact: true }).click();
 	await (await chooser).setFiles({
 		name: "sankey.json",
 		mimeType: "application/json",
@@ -42,7 +41,7 @@ test("downloads JSON and imports it through the file chooser", async ({ page }) 
 	await expect(
 		page.getByRole("textbox", { name: "Name for Exported wages", exact: true }),
 	).toHaveValue("Exported wages");
-	await expect(mode).toBeChecked();
+	await expectMode(page, "budget");
 	await expect(monthlyHeading).toBeVisible();
 });
 
@@ -51,11 +50,10 @@ test.describe("localized amounts", () => {
 
 	test("shows optional node totals in the diagram and SVG export", async ({ page }) => {
 		await page.goto("./");
-		const mode = page.getByRole("switch", { name: "Budget Mode" });
-		const settings = page.getByRole("button", { name: "Settings", exact: true });
+
 		const toggle = page.getByRole("switch", { name: "Show amounts" });
 		const salary = page.locator("#diagram text").filter({ hasText: "Salary" });
-		await settings.click();
+		await openMenu(page);
 		await expect(toggle).not.toBeChecked();
 		await toggle.check();
 		await page.keyboard.press("Escape");
@@ -63,20 +61,20 @@ test.describe("localized amounts", () => {
 		await expect(page.locator("#diagram text").filter({ hasText: "Budget" })).toHaveText(
 			"Budget 2.000",
 		);
-		await mode.check();
+		await setMode(page, "budget");
 		await page
 			.getByRole("combobox", { name: "Frequency for link 1", exact: true })
 			.selectOption("quarterly");
 		await expect(salary).toHaveText("Salary 533,33 €");
 		await page.reload();
 		await expect(salary).toHaveText("Salary 533,33 €");
-		const svg = await downloadBytes(await exportDiagram(page, "SVG"));
+		const svg = await downloadBytes(await exportFile(page, "SVG"));
 		await expect(salary).toHaveCSS("font-weight", "400");
 		await expect(salary.locator("tspan")).toHaveCSS("font-weight", "600");
 		expect(svg.toString()).toMatch(/<tspan font-weight="600">Salary<\/tspan> 533,33\s€/);
-		await mode.uncheck();
+		await setMode(page, "flow");
 		await expect(salary).toHaveText("Salary 1.600");
-		await settings.click();
+		await openMenu(page);
 		await toggle.uncheck();
 		await page.keyboard.press("Escape");
 		await expect(salary).toHaveText("Salary");
@@ -86,19 +84,18 @@ test.describe("localized amounts", () => {
 		page,
 	}) => {
 		await page.goto("./");
-		const settings = page.getByRole("banner").getByRole("button", { name: "Settings" });
-		const mode = page.getByRole("switch", { name: "Budget Mode" });
+
 		const currency = page.getByRole("combobox", { name: "Currency" });
 		const income = page.getByRole("region", { name: "Budget Split" }).getByRole("listitem").first();
-		await settings.click();
+		await openMenu(page);
 		await expect(currency).toHaveCount(0);
 		await page.keyboard.press("Escape");
-		await mode.check();
+		await setMode(page, "budget");
 		await page
 			.getByRole("combobox", { name: "Category for link 1", exact: true })
 			.selectOption("income");
 		await expect(income).toHaveText("Income 1.600,00 €");
-		await settings.click();
+		await openMenu(page);
 		await expect(currency).toHaveValue("EUR");
 		expect(
 			await currency.evaluate((select: HTMLSelectElement) =>
@@ -109,22 +106,20 @@ test.describe("localized amounts", () => {
 		await currency.selectOption("USD");
 		await page.keyboard.press("Escape");
 		await expect(income).toHaveText("Income 1.600,00 $");
-		await settings.click();
+		await openMenu(page);
 		await currency.selectOption("KWD");
 		await page.keyboard.press("Escape");
 		await expect(income).toHaveText("Income 1.600,000 KWD");
 		await expect(page.getByRole("textbox", { name: "Value for link 1", exact: true })).toHaveValue(
 			/1\.600,000\sKWD/,
 		);
-		await mode.uncheck();
+		await setMode(page, "flow");
 		await page.reload();
-		await mode.check();
+		await setMode(page, "budget");
 		await expect(income).toHaveText("Income 1.600,000 KWD");
 
-		const pending = page.waitForEvent("download");
-		await page.getByRole("button", { name: "Export JSON" }).click();
-		const buffer = await downloadBytes(await pending);
-		await settings.click();
+		const buffer = await downloadBytes(await exportFile(page, "JSON"));
+		await openMenu(page);
 		await currency.selectOption("EUR");
 		await page.keyboard.press("Escape");
 		await expect(income).toHaveText("Income 1.600,00 €");
@@ -134,7 +129,7 @@ test.describe("localized amounts", () => {
 			Intl.supportedValuesOf = (key) => supportedValuesOf(key).filter((value) => value !== "KWD");
 		});
 		await page.reload();
-		await settings.click();
+		await openMenu(page);
 		await expect(currency.locator('option[value="KWD"]')).toHaveCount(0);
 		await page.keyboard.press("Escape");
 		await page
@@ -142,7 +137,7 @@ test.describe("localized amounts", () => {
 			.setInputFiles({ name: "budget.json", mimeType: "application/json", buffer });
 		await expect(income).toHaveText("Income 1.600,000 KWD");
 		await page.reload();
-		await settings.click();
+		await openMenu(page);
 		await expect(currency).toHaveValue("KWD");
 	});
 });
@@ -170,7 +165,7 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	await node.click();
 	await picker.getByRole("button", { name: "Deep Teal", exact: true }).click();
 	await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#297c71");
-	await page.getByRole("switch", { name: "Budget Mode" }).check();
+	await setMode(page, "budget");
 	await page
 		.getByRole("combobox", { name: "Category for link 1", exact: true })
 		.selectOption("income");
@@ -195,9 +190,7 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	};
 	await page.reload();
 	await verifyIncome();
-	const pending = page.waitForEvent("download");
-	await page.getByRole("button", { name: "Export JSON" }).click();
-	const data = await downloadBytes(await pending);
+	const data = await downloadBytes(await exportFile(page, "JSON"));
 	await page.locator("#import-file").setInputFiles({
 		name: "empty.json",
 		mimeType: "application/json",
@@ -208,24 +201,24 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 		.locator("#import-file")
 		.setInputFiles({ name: "colors.json", mimeType: "application/json", buffer: data });
 	await verifyIncome();
-	await page.getByRole("switch", { name: "Budget Mode" }).uncheck();
+	await setMode(page, "flow");
 	await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#297c71");
-	await page.getByRole("button", { name: "Settings", exact: true }).click();
-	await expect(picker.getByRole("combobox")).toHaveCount(3);
+	const menu = await openMenu(page);
+	await expect(menu.getByRole("combobox")).toHaveCount(4);
+	await expect(menu.getByRole("combobox", { name: "Currency" })).toHaveCount(0);
 });
 
 for (const theme of ["Light", "Dark"]) {
 	test(`SVG and PNG render transparent diagrams with gradients in ${theme}`, async ({ page }) => {
 		await page.goto("./");
-		await page.getByRole("button", { name: "Theme: System", exact: true }).click();
-		await page.getByRole("button", { name: theme, exact: true }).click();
-		await page.getByRole("button", { name: "Settings", exact: true }).click();
+		await openMenu(page);
+		await page.getByRole("combobox", { name: "Theme" }).selectOption({ label: theme });
 		await page.getByRole("combobox", { name: "Link colors" }).selectOption("gradient");
 		await page.getByRole("button", { name: "Close", exact: true }).click();
-		const svgDownload = await exportDiagram(page, "SVG");
+		const svgDownload = await exportFile(page, "SVG");
 		expect(svgDownload.suggestedFilename()).toBe("sankey.svg");
 		const xml = (await downloadBytes(svgDownload)).toString("utf8");
-		const pngDownload = await exportDiagram(page, "PNG");
+		const pngDownload = await exportFile(page, "PNG");
 		expect(pngDownload.suggestedFilename()).toBe("sankey.png");
 		const png = (await downloadBytes(pngDownload)).toString("base64");
 		const expectedLabelColor = theme === "Light" ? [13, 15, 18] : [248, 249, 250];
@@ -344,14 +337,13 @@ for (const savedMode of ["flow", "budget"] as const) {
 			legacy,
 		);
 		await page.reload();
-		const mode = page.getByRole("switch", { name: "Budget Mode" });
 		const firstCategory = page.getByRole("combobox", { name: "Category for link 1" });
 		const secondCategory = page.getByRole("combobox", { name: "Category for link 2" });
 		const firstFrequency = page.getByRole("combobox", { name: "Frequency for link 1" });
 		const secondFrequency = page.getByRole("combobox", { name: "Frequency for link 2" });
 		const amount = page.getByRole("textbox", { name: "Value for link 1" });
-		await expect(mode).not.toBeChecked();
-		await mode.check();
+		await expectMode(page, "flow");
+		await setMode(page, "budget");
 		await expect(firstFrequency).toHaveValue("monthly");
 		await expect(firstCategory).toHaveValue("");
 		await firstFrequency.selectOption("annually");
@@ -359,48 +351,46 @@ for (const savedMode of ["flow", "budget"] as const) {
 		await expect(page.locator("#diagram text")).toHaveText(["Income", "Budget"]);
 		await expect(amount).toHaveValue("€121.00");
 
-		await mode.uncheck();
+		await setMode(page, "flow");
 		await expect(firstFrequency).toHaveCount(0);
 		await expect(firstCategory).toHaveCount(0);
 		await expect(page.locator("#diagram text").first()).toHaveText("Income");
 		await page.getByRole("button", { name: "Add link" }).click();
 		await page.getByRole("combobox", { name: "Source for link 2" }).selectOption("a");
 		await page.getByRole("combobox", { name: "Target for link 2" }).selectOption("b");
-		await mode.setChecked(savedMode === "budget");
+		await setMode(page, savedMode);
 		await page.reload();
-		await expect(mode).toBeChecked({ checked: savedMode === "budget" });
-		await mode.check();
+		await expectMode(page, savedMode);
+		await setMode(page, "budget");
 		await expect(firstFrequency).toHaveValue("annually");
 		await expect(secondFrequency).toHaveValue("monthly");
 		await expect(firstCategory).toHaveValue("income");
 		await expect(secondCategory).toHaveValue("");
-		await mode.setChecked(savedMode === "budget");
+		await setMode(page, savedMode);
 
-		const pending = page.waitForEvent("download");
-		await page.getByRole("button", { name: "Export JSON" }).click();
-		const buffer = await downloadBytes(await pending);
+		const buffer = await downloadBytes(await exportFile(page, "JSON"));
 		expect(JSON.parse(buffer.toString())).toMatchObject({
 			settings: { mode: savedMode, currency: "EUR" },
 			links: [{ value: 121, frequency: "annually", category: "income" }, { value: 1 }],
 		});
 
 		// Loading an older file replaces the current mode and link selections.
-		await mode.check();
+		await setMode(page, "budget");
 		await page.locator("#import-file").setInputFiles({
 			name: "legacy.json",
 			mimeType: "application/json",
 			buffer: Buffer.from(JSON.stringify(legacy)),
 		});
-		await expect(mode).not.toBeChecked();
-		await mode.check();
+		await expectMode(page, "flow");
+		await setMode(page, "budget");
 		await expect(firstFrequency).toHaveValue("monthly");
 		await expect(firstCategory).toHaveValue("");
-		await mode.setChecked(savedMode !== "budget");
+		await setMode(page, savedMode === "budget" ? "flow" : "budget");
 		await page
 			.locator("#import-file")
 			.setInputFiles({ name: "saved.json", mimeType: "application/json", buffer });
-		await expect(mode).toBeChecked({ checked: savedMode === "budget" });
-		await mode.check();
+		await expectMode(page, savedMode);
+		await setMode(page, "budget");
 		await expect(firstFrequency).toHaveValue("annually");
 		await expect(secondFrequency).toHaveValue("monthly");
 		await expect(firstCategory).toHaveValue("income");

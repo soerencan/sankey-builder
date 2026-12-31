@@ -88,15 +88,14 @@ body {
 .app-header {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: clamp(0.25rem, 5vw - 0.625rem, 0.75rem);
+	gap: 0.75rem;
 	min-height: 4rem;
 	padding: 0.5rem clamp(0.5rem, 10vw - 1.25rem, 1.5rem);
 	border-bottom: 1px solid var(--border);
 }
 
 .app-header h1,
-.diagram-toolbar h2,
+.diagram-header h2,
 .data-card-header h2,
 .data-section h3,
 #swatch-picker-heading {
@@ -111,49 +110,6 @@ body {
 	font-size: 1.5rem;
 	line-height: 1.25;
 	font-weight: 600;
-}
-
-.budget-mode-switch {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.4rem;
-	flex: none;
-	min-height: var(--icon-button-size);
-	margin-inline-end: auto;
-	font-size: 0.875rem;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-input[role="switch"] {
-	appearance: none;
-	width: 2rem;
-	height: 1.125rem;
-	margin: 0;
-	padding: 2px;
-	border: 1px solid currentColor;
-	border-radius: var(--radius-pill);
-	background: var(--control);
-	color: var(--ink);
-	cursor: inherit;
-}
-
-input[role="switch"]::before {
-	content: "";
-	display: block;
-	width: 0.75rem;
-	height: 100%;
-	border-radius: 50%;
-	background: currentColor;
-}
-
-input[role="switch"]:checked {
-	background: var(--accent);
-	color: var(--surface);
-}
-
-input[role="switch"]:checked::before {
-	margin-inline-start: auto;
 }
 
 .notice-region > div {
@@ -213,7 +169,7 @@ input[role="switch"]:checked::before {
 }
 
 .data-card-header,
-.diagram-toolbar {
+.diagram-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -224,7 +180,8 @@ input[role="switch"]:checked::before {
 }
 
 .data-card-header h2,
-.diagram-toolbar h2 {
+.diagram-header h2,
+#app-menu-heading {
 	margin: 0;
 	font-size: 1.125rem;
 	line-height: 1.5rem;
@@ -289,17 +246,12 @@ input[role="switch"]:checked::before {
 }
 
 .data-section h2,
-.data-section h3 {
-	margin: 0;
+.data-section h3,
+#app-menu h4 {
+	margin: 0 0 0.75rem;
 	font-size: 1rem;
 	line-height: 1.5;
 	font-weight: 600;
-}
-
-.data-card-actions {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
 }
 
 .data-section {
@@ -315,15 +267,11 @@ input[role="switch"]:checked::before {
 	border-top: 1px solid var(--border);
 }
 
-.data-section h2,
-.data-section h3 {
-	margin-bottom: 0.75rem;
-}
-
 button,
 input[type="text"],
 input[type="number"],
-select {
+select,
+.setting-switch {
 	font: inherit;
 	accent-color: var(--accent);
 	/* Keep native selects and text inputs level within each editor row. */
@@ -364,16 +312,6 @@ button:disabled {
 
 .icon-button:focus-visible {
 	outline-offset: -2px;
-}
-
-#diagram-export-button {
-	margin-inline-start: auto;
-}
-
-.app-header:has(#theme-dialog[open]) #theme-button,
-.app-header:has(#settings-dialog[open]) #settings-button,
-.diagram-panel:has(#diagram-export-dialog[open]) #diagram-export-button {
-	background-color: var(--border);
 }
 
 input[type="text"],
@@ -627,7 +565,7 @@ select,
 	background: var(--surface);
 }
 
-.diagram-toolbar {
+.diagram-header {
 	flex-wrap: nowrap;
 	min-width: 0;
 }
@@ -674,44 +612,6 @@ select,
 	width: 4.5rem;
 	cursor: row-resize;
 	touch-action: none;
-}
-
-/* ==========================================================================
-   Diagram toolbar and settings.
-   ========================================================================== */
-.settings-section-heading {
-	margin: 0 0 0.5rem;
-	font-size: 1rem;
-	font-weight: 600;
-}
-
-.setting-field + .settings-section-heading {
-	margin-top: 1rem;
-	padding-top: 1rem;
-	border-top: 1px solid var(--border);
-}
-
-.setting-field {
-	display: grid;
-	gap: 0.4rem;
-	font-size: 0.9rem;
-}
-
-.setting-field + .setting-field {
-	margin-top: 1rem;
-}
-
-.amounts-switch {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	min-height: var(--icon-button-size);
-	cursor: pointer;
-}
-
-.setting-field select {
-	font-size: 1rem;
-	width: 100%;
 }
 
 .icon {
@@ -807,37 +707,126 @@ dialog[open] {
 	flex-direction: column;
 }
 
-.choice-options {
-	display: flex;
-	flex-direction: column;
-	gap: 0.25rem;
+/* ==========================================================================
+   Settings and downloads.
+   ========================================================================== */
+#app-menu-button .icon {
+	width: 1.5rem;
+	height: 1.5rem;
 }
 
-.choice-option {
-	display: flex;
-	align-items: center;
+html:has(#app-menu[open]) {
+	overflow: hidden;
+}
+
+html:has(#app-menu[open][data-reserve-gutter]) {
+	scrollbar-gutter: stable;
+}
+
+#app-menu .dialog-header {
+	padding-inline: 1rem;
 	gap: 0.75rem;
-	width: 100%;
-	text-align: left;
-	border-color: transparent;
-	min-height: 2.75rem;
+	border-bottom: 1px solid var(--border);
 }
 
-.choice-option[aria-pressed="true"] {
-	background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-
-.selection-indicator {
-	margin-inline-start: auto;
-	width: 1em;
-	flex: 0 0 1em;
-	color: var(--accent);
-}
-
-.export-options {
+#app-menu .dialog-content {
 	display: flex;
 	flex-direction: column;
-	gap: 0.25rem;
+	flex: 1 1 auto;
+	padding: 0;
+	overscroll-behavior: contain;
+}
+
+#app-menu section {
+	flex: none;
+	padding: 1rem;
+}
+
+#app-menu section:first-child {
+	padding-bottom: 0;
+}
+
+#app-menu .budget-settings {
+	padding-top: var(--editor-row-gap, 0.5rem);
+}
+
+#app-menu .diagram-settings,
+#app-menu .import-section {
+	border-top: 1px solid var(--border);
+}
+
+#app-menu .import-section {
+	margin-top: auto;
+	padding-bottom: 0;
+}
+
+.setting-field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.setting-field + .setting-field {
+	margin-top: var(--editor-row-gap, 0.5rem);
+}
+
+.setting-field select {
+	width: 100%;
+	min-width: 0;
+	text-overflow: ellipsis;
+}
+
+.setting-switch {
+	display: flex;
+	justify-content: space-between;
+	cursor: pointer;
+}
+
+input[role="switch"] {
+	appearance: none;
+	width: 2.25rem;
+	height: 1.375rem;
+	margin: 0;
+	padding: 0.1875rem;
+	border: 0;
+	border-radius: var(--radius-pill);
+	background: color-mix(in srgb, var(--ink) 47%, var(--surface));
+	color: var(--surface);
+	cursor: inherit;
+}
+
+input[role="switch"]::before {
+	content: "";
+	display: block;
+	width: 1rem;
+	height: 100%;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+input[role="switch"]:checked {
+	background: var(--accent);
+}
+
+input[role="switch"]:checked::before {
+	margin-inline-start: auto;
+}
+
+.file-buttons {
+	display: flex;
+	gap: 0.5rem;
+}
+
+@media (max-width: 21rem) {
+	.setting-field:not(.setting-switch) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.25rem;
+	}
+
+	.file-buttons button {
+		padding-inline: 0.125rem;
+	}
 }
 
 /* ==========================================================================
@@ -848,7 +837,8 @@ dialog[open] {
 	button,
 	input[type="text"],
 	input[type="number"],
-	select {
+	select,
+	.setting-switch {
 		min-height: 2.25rem;
 	}
 
@@ -907,6 +897,32 @@ dialog[open] {
 		border: 1px solid var(--border);
 		border-radius: 12px;
 	}
+
+	#app-menu {
+		inset: 0 auto 0 0;
+		width: 23rem;
+		height: 100dvh;
+		max-height: none;
+		padding-bottom: env(safe-area-inset-bottom);
+		border: 0;
+		border-radius: 0;
+	}
+
+	#app-menu::backdrop {
+		background: rgb(0 0 0 / 22%);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		#app-menu[open] {
+			animation: slide-in 180ms ease-out;
+		}
+
+		@keyframes slide-in {
+			from {
+				transform: translateX(-100%);
+			}
+		}
+	}
 }
 
 @media (min-width: 64rem) {
@@ -960,6 +976,7 @@ dialog[open] {
 @media (pointer: coarse) {
 	button,
 	select,
+	.setting-switch,
 	input[type="text"],
 	input[type="number"] {
 		min-height: 44px;
@@ -987,7 +1004,8 @@ dialog[open] {
 }
 
 .add-node,
-.add-link {
+.add-link,
+.file-buttons button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;

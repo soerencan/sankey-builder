@@ -25,14 +25,14 @@ describe("application boot", () => {
 		expect(document.querySelector(".data-card")).toBeNull();
 	});
 
-	it("orders the header, notices, diagram, data actions, editors, and footer in the document", () => {
+	it("orders the header, notices, diagram, editors, and footer in the document", () => {
 		mountApp();
 
 		const sections = [
 			".app-header",
 			".notice-region",
 			".diagram-panel",
-			".data-card-actions",
+			"#data-panel",
 			"#node-editor",
 			"#link-editor",
 			".app-footer",
@@ -74,16 +74,12 @@ describe("application boot", () => {
 		}
 	});
 
-	it.each([
-		["Theme: System", "Theme"],
-		["Settings", "Diagram Settings"],
-		["Export diagram", "Export diagram"],
-	])("opening %s preserves the page banner and labels the dialog", (trigger, heading) => {
+	it("opening the sidebar preserves the page banner and labels the dialog", () => {
 		mountApp();
-		click(byRole(document, "button", trigger));
+		click(byRole(document, "button", "Menu"));
 		const dialog = requireElement<HTMLDialogElement>("dialog[open]");
-		expect(accessibleName(dialog)).toBe(heading);
-		expect(dialog.querySelector("h3")?.textContent).toBe(heading);
+		expect(accessibleName(dialog)).toBe("Settings");
+		expect(dialog.querySelector("h3")?.textContent).toBe("Settings");
 		// Safari's audit treats a header inside a dialog as another page banner.
 		expect(dialog.querySelector('header, [role="banner"]')).toBeNull();
 		expect(document.querySelectorAll(".app-header")).toHaveLength(1);

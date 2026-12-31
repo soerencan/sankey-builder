@@ -10,6 +10,7 @@ import {
 	accessibleName,
 	allByRole,
 	byRole,
+	chooseSetting,
 	click,
 	fireChange,
 	fireInput,
@@ -65,16 +66,17 @@ describe("import & export", () => {
 		mountApp();
 		const input = requireElement<HTMLInputElement>('input[type="file"]');
 		expect(input.hidden).toBe(true);
-		expect(accessibleName(input)).toBe("Import JSON");
+		expect(accessibleName(input)).toBe("Import data (JSON)");
 	});
 
 	it("imports a constructed file: replaces state, rebuilds editors and diagram, preserves theme", async () => {
 		mountApp();
 
 		// A non-default theme so "preserved" is unambiguous.
-		click(document.getElementById("theme-button"));
-		const themeDialog = document.getElementById("theme-dialog") as HTMLDialogElement;
-		click(byRole(themeDialog, "button", "Light"));
+		click(document.getElementById("app-menu-button"));
+		const menu = requireElement<HTMLDialogElement>("#app-menu");
+		chooseSetting("Theme", "light");
+		click(byRole(menu, "button", "Close"));
 
 		const payload = {
 			nodes: [
@@ -301,6 +303,7 @@ describe("import & export", () => {
 		let revokedUrl: string | undefined;
 		let downloadName: string | undefined;
 		try {
+			click(document.getElementById("app-menu-button"));
 			click(document.getElementById("export-button"));
 			// download() defers the revoke to a macrotask.
 			await settle();
@@ -333,6 +336,7 @@ describe("import & export", () => {
 		const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fake");
 		const revokeObjectURL = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 		try {
+			click(document.getElementById("app-menu-button"));
 			click(document.getElementById("export-button"));
 			await settle();
 		} finally {
@@ -357,6 +361,7 @@ describe("import & export", () => {
 		const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fake");
 		const revokeObjectURL = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 		try {
+			click(document.getElementById("app-menu-button"));
 			click(document.getElementById("export-button"));
 			await settle();
 		} finally {
@@ -371,8 +376,8 @@ describe("import & export", () => {
 		mountApp();
 
 		removeAllNodes();
-		const trigger = document.getElementById("diagram-export-button");
-		const dialog = document.getElementById("diagram-export-dialog") as HTMLDialogElement;
+		const trigger = document.getElementById("app-menu-button");
+		const dialog = requireElement<HTMLDialogElement>("#app-menu");
 		click(trigger);
 		click(byRole(dialog, "button", "SVG"));
 		expect(document.getElementById("io-notice")?.textContent).toBe(
@@ -395,17 +400,17 @@ describe("import & export", () => {
 		await settle();
 		expect(document.querySelector("#diagram svg")).not.toBeNull();
 
-		click(document.getElementById("diagram-export-button"));
+		click(document.getElementById("app-menu-button"));
 		click(byRole(dialog, "button", "SVG"));
 
 		expect(document.getElementById("io-notice")?.textContent).toBe("");
 	});
 
-	it("opens the diagram export dialog and moves focus into its format choices", () => {
+	it("opens the sidebar with focus on the theme dropdown and both download formats available", () => {
 		mountApp();
 
-		const trigger = document.getElementById("diagram-export-button");
-		const dialog = document.getElementById("diagram-export-dialog") as HTMLDialogElement;
+		const trigger = document.getElementById("app-menu-button");
+		const dialog = requireElement<HTMLDialogElement>("#app-menu");
 		expect(trigger).not.toBeNull();
 		expect(dialog).toBeInstanceOf(HTMLDialogElement);
 		expect(dialog.open).toBe(false);
@@ -413,17 +418,19 @@ describe("import & export", () => {
 		click(trigger);
 
 		expect(dialog.open).toBe(true);
-		expect(document.activeElement).toBe(byRole(dialog, "button", "SVG"));
+		expect(document.activeElement).toBe(byRole(dialog, "combobox", "Theme"));
+		expect(byRole(dialog, "button", "SVG")).toBeTruthy();
+		expect(byRole(dialog, "button", "PNG")).toBeTruthy();
 	});
 
-	it("reports 'nothing to export' for SVG and closes the export dialog with focus restored", () => {
+	it("reports 'nothing to export' for SVG and closes the sidebar with focus restored", () => {
 		mountApp();
 
 		removeAllNodes();
 		expect(document.querySelector("#diagram svg")).toBeNull();
 
-		const trigger = document.getElementById("diagram-export-button");
-		const dialog = document.getElementById("diagram-export-dialog") as HTMLDialogElement;
+		const trigger = document.getElementById("app-menu-button");
+		const dialog = requireElement<HTMLDialogElement>("#app-menu");
 		click(trigger);
 		click(byRole(dialog, "button", "SVG"));
 
@@ -462,8 +469,8 @@ describe("import & export", () => {
 			return "blob:fake";
 		});
 		try {
-			const trigger = document.getElementById("diagram-export-button");
-			const dialog = document.getElementById("diagram-export-dialog") as HTMLDialogElement;
+			const trigger = document.getElementById("app-menu-button");
+			const dialog = requireElement<HTMLDialogElement>("#app-menu");
 			click(trigger);
 			click(byRole(dialog, "button", "SVG"));
 		} finally {
@@ -481,7 +488,7 @@ describe("import & export", () => {
 		expect(document.getElementById("io-notice")?.textContent).toBe("");
 	});
 
-	it("offers one export picker at every size; empty PNG closes it", () => {
+	it("offers both image formats once and closes the sidebar for an empty PNG", () => {
 		// Rasterization isn't exercisable under happy-dom; this only proves the
 		// empty-diagram guard fires first.
 		mountApp();
@@ -492,16 +499,16 @@ describe("import & export", () => {
 		removeAllNodes();
 		expect(document.querySelector("#diagram svg")).toBeNull();
 
-		const displayButton = document.getElementById("diagram-export-button");
-		const displayDialog = document.getElementById("diagram-export-dialog") as HTMLDialogElement;
-		click(displayButton);
-		click(byRole(displayDialog, "button", "PNG"));
+		const menuButton = document.getElementById("app-menu-button");
+		const menu = requireElement<HTMLDialogElement>("#app-menu");
+		click(menuButton);
+		click(byRole(menu, "button", "PNG"));
 
 		expect(document.getElementById("io-notice")?.textContent).toBe(
 			"Nothing to export — the diagram is empty.",
 		);
-		expect(displayDialog.open).toBe(false);
-		expect(document.activeElement).toBe(displayButton);
+		expect(menu.open).toBe(false);
+		expect(document.activeElement).toBe(menuButton);
 	});
 
 	it("destroy mid-file-read: the eventual completion publishes no notice and mutates nothing", async () => {
