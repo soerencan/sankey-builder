@@ -160,8 +160,6 @@ body {
 }
 
 .data-card {
-	--editor-label-height: 1.25rem;
-	--editor-heading-gap: 0.375rem;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	background: var(--surface);
@@ -433,6 +431,10 @@ select,
 
 .editor-headings {
 	display: none;
+	padding-block-end: 0.5rem;
+	font-size: 0.9375rem;
+	font-weight: 500;
+	line-height: 1.25rem;
 }
 
 .editor-field {
@@ -441,11 +443,10 @@ select,
 	gap: 0.25rem;
 }
 
-.editor-headings span,
 .editor-field > span {
 	font-size: 0.85rem;
 	font-weight: 500;
-	line-height: var(--editor-label-height);
+	line-height: 1.25rem;
 	color: color-mix(in srgb, var(--ink) 70%, var(--surface));
 }
 
@@ -935,7 +936,7 @@ input[role="switch"]:checked::before {
 		--editor-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto auto;
 		display: grid;
 		grid-template-columns: var(--editor-columns);
-		gap: var(--editor-heading-gap) 0.5rem;
+		column-gap: 0.5rem;
 	}
 
 	.editor-grid:has(.budget-link-row) {
@@ -1059,9 +1060,10 @@ input[role="switch"]:checked::before {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 	}
 
-	/* Align the first rows only when the adjacent editor has column headings. */
-	.data-card:has(.link-row) .node-rows:not(:empty) {
-		padding-block-start: calc(var(--editor-label-height) + var(--editor-heading-gap));
+	/* Reserve one node row and its gap so the first link lines up with the second node. */
+	.editor-headings {
+		min-height: calc(var(--icon-button-size) + var(--editor-row-gap, 0.5rem));
+		align-items: end;
 	}
 
 	.data-card[data-budget-mode],

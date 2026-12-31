@@ -15,8 +15,8 @@ test("adds a node and link, updates the diagram, and restores compact-screen edi
 	await expect(diagram.locator("text").filter({ hasText: /^Emergency reserve$/ })).toHaveCount(1);
 
 	await page.getByRole("button", { name: "Add link", exact: true }).tap();
-	const source = page.getByRole("combobox", { name: "From, link 6", exact: true });
-	const target = page.getByRole("combobox", { name: "To, link 6", exact: true });
+	const source = page.getByRole("combobox", { name: "Source, link 6", exact: true });
+	const target = page.getByRole("combobox", { name: "Target, link 6", exact: true });
 	const value = page.getByRole("textbox", { name: "Value for link 6", exact: true });
 	await expect(source).toBeFocused();
 	await source.selectOption({ label: "Budget" });
@@ -58,7 +58,7 @@ test("editor headings and add buttons follow the selected editor mode", async ({
 	}
 });
 
-test("only links have visible field labels and side-by-side editors align their first rows", async ({
+test("only links have labels and the first link aligns with the second node on wide screens", async ({
 	page,
 }) => {
 	await page.goto("./");
@@ -68,24 +68,20 @@ test("only links have visible field labels and side-by-side editors align their 
 		await setMode(page, mode);
 		const labels =
 			mode === "budget"
-				? ["From", "To", "Amount", "Frequency", "Category"]
-				: ["From", "To", "Value"];
+				? ["Source", "Target", "Amount", "Frequency", "Category"]
+				: ["Source", "Target", "Value"];
 		for (const width of [390, 526, 767, 768, 1023, 1024, 1280]) {
 			await page.setViewportSize({ width, height: 900 });
 			await expect(page.locator("#node-editor :is(.editor-headings, label):visible")).toHaveCount(
 				0,
 			);
-			const node = await page.locator(".node-name").first().boundingBox();
-			const from = await page.locator(".link-source").first().boundingBox();
-			if (!node || !from) throw new Error("Missing editor fields");
-			if (width >= 1024) expect(node.y).toBe(from.y);
-			else {
-				const heading = page.locator("#node-editor-heading");
-				const start = await heading.evaluate(
+			const nodes = page.locator(".node-name");
+			const start = await page
+				.locator("#node-editor-heading")
+				.evaluate(
 					(el) => el.getBoundingClientRect().bottom + parseFloat(getComputedStyle(el).marginBottom),
 				);
-				expect(node.y).toBe(start);
-			}
+			expect((await nodes.first().boundingBox())?.y).toBe(start);
 			const headings = editor.locator(".editor-headings span:visible");
 			const mobileLabels = editor.locator(".editor-field > span:visible");
 			if (width < 768) {
@@ -95,6 +91,11 @@ test("only links have visible field labels and side-by-side editors align their 
 			} else {
 				await expect(mobileLabels).toHaveCount(0);
 				await expect(headings).toHaveText([...labels]);
+				const heading = await headings.first().boundingBox();
+				const source = await page.locator(".link-source").first().boundingBox();
+				if (!heading || !source) throw new Error("Missing source heading or field");
+				expect(source.y - heading.y - heading.height).toBe(8);
+				if (width >= 1024) expect((await nodes.nth(1).boundingBox())?.y).toBe(source.y);
 			}
 			const visibleLabels = width < 768 ? mobileLabels : headings;
 			const labelStarts = await visibleLabels.evaluateAll((elements) =>

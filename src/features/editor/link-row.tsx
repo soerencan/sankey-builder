@@ -197,12 +197,12 @@ export function LinkRow({
 			>
 				<Icon id="icon-grip-vertical" />
 			</Button>
-			<EditorField label="From">
+			<EditorField label="Source">
 				<select
 					ref={sourceRef}
 					class="link-source"
 					data-placeholder={link.source === null ? "true" : undefined}
-					aria-label={`From, link ${index + 1}`}
+					aria-label={`Source, link ${index + 1}`}
 					value={link.source ?? ""}
 					onChange={(event) =>
 						actions.updateLink(link.id, { source: event.currentTarget.value || null })
@@ -211,11 +211,11 @@ export function LinkRow({
 					{renderLinkOptions(nodes, link.source, link.target, "Select source")}
 				</select>
 			</EditorField>
-			<EditorField label="To">
+			<EditorField label="Target">
 				<select
 					class="link-target"
 					data-placeholder={link.target === null ? "true" : undefined}
-					aria-label={`To, link ${index + 1}`}
+					aria-label={`Target, link ${index + 1}`}
 					value={link.target ?? ""}
 					onChange={(event) =>
 						actions.updateLink(link.id, { target: event.currentTarget.value || null })

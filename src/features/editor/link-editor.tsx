@@ -60,7 +60,9 @@ export function LinkEditor({
 			<ReorderMenu id="link-reorder-menu" request={reorder.menu} />
 			<EditorGrid
 				columns={
-					isBudgetMode ? ["From", "To", "Amount", "Frequency", "Category"] : ["From", "To", "Value"]
+					isBudgetMode
+						? ["Source", "Target", "Amount", "Frequency", "Category"]
+						: ["Source", "Target", "Value"]
 				}
 			>
 				<div class="link-rows" ref={rowsRef}>

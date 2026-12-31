@@ -144,7 +144,7 @@ describe("a diagram-setting change made while the graph is invalid", () => {
 		addIsolatedNode();
 
 		// Retargeting the third link to n1 closes a 2-node cycle.
-		const target = byRole<HTMLSelectElement>(document, "combobox", "To, link 3");
+		const target = byRole<HTMLSelectElement>(document, "combobox", "Target, link 3");
 		target.value = "n1";
 		fireChange(target);
 		expect(document.getElementById("error")?.textContent).toContain("cycle");
@@ -210,7 +210,7 @@ describe("theme changes leave the diagram and its notices unchanged", () => {
 		mountApp();
 
 		// Retargeting the third link to n1 closes a 2-node cycle.
-		const target = byRole<HTMLSelectElement>(document, "combobox", "To, link 3");
+		const target = byRole<HTMLSelectElement>(document, "combobox", "Target, link 3");
 		target.value = "n1";
 		fireChange(target);
 

@@ -448,7 +448,7 @@ describe("import & export", () => {
 		expect(rectsBefore).toBeGreaterThan(0);
 
 		// Retargeting the third link to n1 closes a 2-node cycle.
-		const cycleTarget = byRole<HTMLSelectElement>(document, "combobox", "To, link 3");
+		const cycleTarget = byRole<HTMLSelectElement>(document, "combobox", "Target, link 3");
 		cycleTarget.value = "n1";
 		fireChange(cycleTarget);
 		expect(document.getElementById("error")?.textContent).toContain("cycle");

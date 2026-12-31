@@ -440,8 +440,8 @@ for (const savedMode of ["flow", "budget"] as const) {
 		await expect(firstCategory).toHaveCount(0);
 		await expect(page.locator("#diagram text").first()).toHaveText("Income");
 		await page.getByRole("button", { name: "Add link" }).click();
-		await page.getByRole("combobox", { name: "From, link 2" }).selectOption("a");
-		await page.getByRole("combobox", { name: "To, link 2" }).selectOption("b");
+		await page.getByRole("combobox", { name: "Source, link 2" }).selectOption("a");
+		await page.getByRole("combobox", { name: "Target, link 2" }).selectOption("b");
 		await setMode(page, savedMode);
 		await page.reload();
 		await expectMode(page, savedMode);
