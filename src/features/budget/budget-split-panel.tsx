@@ -94,8 +94,7 @@ export function BudgetSplitPanel({
 			totals[link.category] += monthlyAverage(link.value, link.frequency);
 		}
 	}
-	if (!totals.income) return null;
-
+	const hasIncome = totals.income > 0;
 	const amountFormatter = getBudgetAmountFormatter(currency);
 	const allocated = allocationCategories.reduce((sum, category) => sum + totals[category], 0);
 	const balance = totals.income - allocated;
@@ -111,12 +110,18 @@ export function BudgetSplitPanel({
 		<section class="budget-split data-section" aria-labelledby="budget-split-heading">
 			<h3 id="budget-split-heading">Budget Split</h3>
 			<div class="budget-split-body">
-				<BudgetRings
-					totals={totals}
-					allocated={allocated}
-					overIncome={overIncome}
-					colors={colors}
-				/>
+				{hasIncome ? (
+					<BudgetRings
+						totals={totals}
+						allocated={allocated}
+						overIncome={overIncome}
+						colors={colors}
+					/>
+				) : (
+					<p class="budget-split-hint">
+						Set a cash flow’s category to Income to see your budget split.
+					</p>
+				)}
 				<ul class="budget-split-legend">
 					{legendCategories.map((category) => (
 						<li key={category} class="budget-split-total" data-category={category}>
@@ -129,7 +134,9 @@ export function BudgetSplitPanel({
 							)}
 							<span>
 								<strong>{labels[category]}</strong> {amountFormatter.format(totals[category])}
-								{category !== "income" && ` (${formatShare(totals[category] / totals.income)})`}
+								{hasIncome &&
+									category !== "income" &&
+									` (${formatShare(totals[category] / totals.income)})`}
 							</span>
 						</li>
 					))}

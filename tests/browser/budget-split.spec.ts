@@ -1,5 +1,48 @@
 import { expect, openMenu, setMode, test } from "./fixtures";
 
+test("keeps monthly amounts and color pickers available without income", async ({ page }) => {
+	await page.goto("./");
+	await setMode(page, "budget");
+	const panel = page.getByRole("region", { name: "Budget Split", exact: true });
+	const hint = panel.getByText("Set a cash flow’s category to Income to see your budget split.");
+	const rings = panel.locator(".budget-rings");
+	const category = (row: number) =>
+		page.getByRole("combobox", { name: `Category for link ${row}` });
+	const categories = ["Income", "Needs", "Wants", "Savings"];
+	const legend = panel.getByRole("listitem");
+
+	await expect(hint).toBeVisible();
+	await expect(legend).toHaveText(categories.map((name) => `${name} €0.00`));
+	for (const name of categories) {
+		await expect(panel.getByRole("button", { name: `Color for ${name}` })).toBeEnabled();
+	}
+	await panel.getByRole("button", { name: "Color for Income" }).click();
+	await page.getByRole("button", { name: "Deep Rose", exact: true }).click();
+
+	await category(3).selectOption("needs");
+	await page.getByRole("combobox", { name: "Frequency for link 3" }).selectOption("quarterly");
+	const amounts = ["Income €0.00", "Needs €333.33", "Wants €0.00", "Savings €0.00"];
+	await page.getByRole("button", { name: "Add cash flow" }).click();
+	await category(6).selectOption("income");
+	await expect(hint).toBeVisible();
+	await expect(rings).toHaveCount(0);
+	await expect(legend).toHaveText(amounts);
+	const hintSize = await hint.evaluate((el) => [el.clientWidth, el.clientHeight]);
+
+	await category(1).selectOption("income");
+	await expect(hint).toHaveCount(0);
+	expect(await rings.evaluate((el) => [el.clientWidth, el.clientHeight])).toEqual(hintSize);
+	await expect(rings.locator('[data-category="income"]')).toHaveCSS("stroke", "rgb(155, 81, 128)");
+	await category(1).selectOption({ label: "Transfer" });
+	await expect(hint).toBeVisible();
+	await expect(rings).toHaveCount(0);
+	await expect(legend).toHaveText(amounts);
+	await expect(panel.locator(".color-swatch").first()).toHaveCSS(
+		"background-color",
+		"rgb(155, 81, 128)",
+	);
+});
+
 test("shows the monthly split of tagged income with a stacked legend at every width", async ({
 	page,
 }) => {
@@ -13,11 +56,6 @@ test("shows the monthly split of tagged income with a stacked legend at every wi
 
 	await setMode(page, "budget");
 	await category(3).selectOption("needs");
-	await expect(panel).toHaveCount(0);
-	await page.getByRole("button", { name: "Add cash flow" }).click();
-	await category(6).selectOption("income");
-	await expect(panel).toHaveCount(0);
-
 	await category(1).selectOption("income");
 	await category(2).selectOption("income");
 	await amount(2).fill("1200");

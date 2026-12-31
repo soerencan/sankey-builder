@@ -208,12 +208,23 @@ body {
 	gap: 1rem;
 }
 
+.budget-split-hint,
 .budget-rings {
-	display: block;
 	flex: none;
 	align-self: center;
 	width: min(15rem, 100%);
 	aspect-ratio: 1;
+}
+
+.budget-split-hint {
+	display: grid;
+	grid-template-columns: 75%;
+	place-content: center;
+	margin: 0;
+	line-height: 1.5;
+	text-align: center;
+	text-wrap: balance;
+	color: color-mix(in srgb, var(--ink) 70%, var(--surface));
 }
 
 .budget-split-legend {

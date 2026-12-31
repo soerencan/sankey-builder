@@ -86,8 +86,8 @@ for (const kind of ["node", "link"]) {
 		const originalNames = await handles.evaluateAll((elements) =>
 			elements.map((element) => element.getAttribute("aria-label")),
 		);
-		// Tagging income inserts the budget split above the editor. Both drag coordinates
-		// must be measured after scrolling the destination into view.
+		// Showing the budget rings can shift the editor. Measure both drag coordinates
+		// after scrolling the destination into view.
 		await handles.nth(0).scrollIntoViewIfNeeded();
 		await handles.nth(1).scrollIntoViewIfNeeded();
 		const first = await handles.nth(0).boundingBox();

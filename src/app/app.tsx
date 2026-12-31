@@ -58,9 +58,9 @@ export function App({
 
 			<main class="app-layout">
 				<DiagramPanel diagram={lastValidDiagram} settings={state.settings} diagramRef={diagramRef}>
-					{state.settings.mode === "budget" && lastValidDiagram && (
+					{state.settings.mode === "budget" && (
 						<BudgetSplitPanel
-							links={lastValidDiagram.links}
+							links={lastValidDiagram?.links ?? []}
 							currency={state.settings.currency}
 							colors={budgetColors(state.budgetColors)}
 							onColorChange={onBudgetColorChange}
