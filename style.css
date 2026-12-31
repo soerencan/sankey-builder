@@ -648,7 +648,8 @@ dialog::backdrop {
 	display: grid;
 }
 
-.handle-actions button {
+.handle-actions button,
+.file-buttons button {
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
@@ -751,11 +752,11 @@ html:has(#app-menu[open][data-reserve-gutter]) {
 }
 
 #app-menu .diagram-settings,
-#app-menu .import-section {
+#app-menu .data-files {
 	border-top: 1px solid var(--border);
 }
 
-#app-menu .import-section {
+#app-menu .data-files {
 	margin-top: auto;
 	padding-bottom: 0;
 }
@@ -814,7 +815,8 @@ input[role="switch"]:checked::before {
 }
 
 .file-buttons {
-	display: flex;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, 6rem);
 	gap: 0.5rem;
 }
 
@@ -822,10 +824,6 @@ input[role="switch"]:checked::before {
 	.setting-field:not(.setting-switch) {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.25rem;
-	}
-
-	.file-buttons button {
-		padding-inline: 0.125rem;
 	}
 }
 
@@ -1004,8 +1002,7 @@ input[role="switch"]:checked::before {
 }
 
 .add-node,
-.add-link,
-.file-buttons button {
+.add-link {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;

@@ -50,8 +50,9 @@ export function ImportJsonButton({
 	return (
 		<>
 			<button
-				aria-label="Import data (JSON)"
 				type="button"
+				aria-label="Import JSON"
+				title="Import JSON"
 				onClick={() => {
 					onDismiss();
 					fileInputRef.current?.click();
@@ -90,7 +91,13 @@ export function ExportJsonButton({
 	}
 
 	return (
-		<button aria-label="Export data (JSON)" id="export-button" type="button" onClick={handleExport}>
+		<button
+			id="export-button"
+			type="button"
+			aria-label="Export JSON"
+			title="Export JSON"
+			onClick={handleExport}
+		>
 			<Icon id="icon-export" />
 			JSON
 		</button>

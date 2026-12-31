@@ -187,9 +187,8 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 }) => {
 	await page.goto("./");
 
-	const dialog = page.getByRole("dialog", { name: "Settings" });
+	const dialog = await openMenu(page);
 	const linkColors = dialog.getByRole("combobox", { name: "Link colors" });
-	await openMenu(page);
 	await linkColors.selectOption("gradient");
 	await dialog.getByRole("button", { name: "Close" }).click();
 

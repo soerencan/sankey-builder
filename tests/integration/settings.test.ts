@@ -46,13 +46,30 @@ describe("settings menu", () => {
 			expect(path.getAttribute("stroke")).toBe("#aaa");
 		}
 		expect(document.querySelector("#diagram svg")?.getAttribute("viewBox")).toBe("0 0 1440 480");
-		expect(
-			byRole(dialog, "button", "Export data (JSON)").closest("section")?.querySelector("h4")
-				?.textContent,
-		).toBe("Export");
 		click(byRole(dialog, "button", "Close"));
 		expect(dialog.open).toBe(false);
 		expect(document.activeElement).toBe(byRole(document, "button", "Menu"));
+	});
+
+	it("groups JSON actions separately from the image available in each mode", async () => {
+		mountApp();
+		click(byRole(document, "button", "Menu"));
+		const dialog = requireElement<HTMLDialogElement>("#app-menu");
+		const headingFor = (action: string) =>
+			byRole(dialog, "button", action).closest("section")?.querySelector("h4")?.textContent;
+		for (const action of ["Import JSON", "Export JSON"]) {
+			const button = byRole(dialog, "button", action);
+			expect(headingFor(action)).toBe("Data");
+			expect(button.textContent).toBe("JSON");
+			expect(button.title).toBe(action);
+		}
+		expect(headingFor("PNG")).toBe("Diagram image");
+		expect(headingFor("SVG")).toBe("Diagram image");
+
+		byRole<HTMLInputElement>(requireElement(".budget-settings", dialog), "switch").click();
+		await tick();
+		expect(headingFor("PNG")).toBe("Cash flow image");
+		expect(headingFor("SVG")).toBe("Cash flow image");
 	});
 
 	it("switching back to gradient re-renders per-link gradients", () => {

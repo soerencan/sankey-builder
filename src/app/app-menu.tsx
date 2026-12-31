@@ -35,18 +35,20 @@ export function AppMenu({ state, fileActions, setSetting, signal, diagramRef }: 
 			>
 				<Icon id="icon-menu" />
 			</button>
-			<ChoiceDialog id="app-menu" heading="Settings" handle={menu}>
+			<ChoiceDialog id="app-menu" heading="Menu" handle={menu}>
 				<SettingsFields settings={state.settings} onChange={setSetting} />
-				<section class="import-section" aria-labelledby="import-heading">
-					<h4 id="import-heading">Import</h4>
+				<section class="data-files" aria-labelledby="data-files-heading">
+					<h4 id="data-files-heading">Data</h4>
 					<div class="file-buttons">
 						<ImportJsonButton actions={fileActions} signal={signal} onDismiss={menu.close} />
+						<ExportJsonButton state={state} actions={fileActions} onDismiss={menu.close} />
 					</div>
 				</section>
-				<section aria-labelledby="export-heading">
-					<h4 id="export-heading">Export</h4>
+				<section aria-labelledby="image-heading">
+					<h4 id="image-heading">
+						{state.settings.mode === "budget" ? "Cash flow image" : "Diagram image"}
+					</h4>
 					<div class="file-buttons">
-						<ExportJsonButton state={state} actions={fileActions} onDismiss={menu.close} />
 						<DiagramDownloads
 							diagramRef={diagramRef}
 							actions={fileActions}

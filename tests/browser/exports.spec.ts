@@ -10,7 +10,7 @@ async function downloadBytes(download: Download): Promise<Buffer> {
 
 async function exportFile(page: Page, format: "JSON" | "SVG" | "PNG"): Promise<Download> {
 	const menu = await openMenu(page);
-	const name = format === "JSON" ? "Export data (JSON)" : format;
+	const name = format === "JSON" ? "Export JSON" : format;
 	const pending = page.waitForEvent("download");
 	await menu.getByRole("button", { name, exact: true }).click();
 	return pending;
@@ -32,7 +32,7 @@ test("downloads JSON and imports it through the file chooser", async ({ page }) 
 	await expect(monthlyHeading).toHaveCount(0);
 	const menu = await openMenu(page);
 	const chooser = page.waitForEvent("filechooser");
-	await menu.getByRole("button", { name: "Import data (JSON)", exact: true }).click();
+	await menu.getByRole("button", { name: "Import JSON", exact: true }).click();
 	await (await chooser).setFiles({
 		name: "sankey.json",
 		mimeType: "application/json",

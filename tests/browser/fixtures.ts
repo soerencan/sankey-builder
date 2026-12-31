@@ -22,7 +22,7 @@ export { expect };
 
 export async function openMenu(page: Page) {
 	await page.getByRole("button", { name: "Menu", exact: true }).click();
-	return page.getByRole("dialog", { name: "Settings", exact: true });
+	return page.getByRole("dialog", { name: "Menu", exact: true });
 }
 
 export async function setMode(page: Page, mode: "flow" | "budget") {

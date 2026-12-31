@@ -14,11 +14,11 @@ test("loads the built app and restores edits after a reload", async ({ page }) =
 	await expect(page).toHaveURL(/\/sankey-builder\/$/);
 });
 
-test.describe("Settings pointer focus", () => {
+test.describe("Menu pointer focus", () => {
 	test.use({ hasTouch: true });
 
 	for (const action of ["click", "tap"] as const) {
-		test(`${action} opens and closes Settings without focus rings`, async ({ page }) => {
+		test(`${action} opens and closes the menu without focus rings`, async ({ page }) => {
 			if (action === "tap") await page.setViewportSize({ width: 390, height: 844 });
 			await page.goto("./");
 			const trigger = page.getByRole("button", { name: "Menu", exact: true });

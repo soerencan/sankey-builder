@@ -51,13 +51,13 @@ export function DiagramDownloads({
 
 	return (
 		<>
-			<button type="button" onClick={exportSvg}>
-				<Icon id="icon-export" />
-				SVG
-			</button>
 			<button type="button" onClick={exportPng}>
 				<Icon id="icon-export" />
 				PNG
+			</button>
+			<button type="button" onClick={exportSvg}>
+				<Icon id="icon-export" />
+				SVG
 			</button>
 		</>
 	);

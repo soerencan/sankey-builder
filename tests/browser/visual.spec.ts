@@ -21,12 +21,12 @@ for (const width of [390, 768, 1280]) {
 }
 
 for (const width of [390, 1280]) {
-	test(`Settings panel at ${width}px`, async ({ page }) => {
+	test(`Menu at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto("./");
-		await openMenu(page);
+		const menu = await openMenu(page);
 		await page.getByRole("switch", { name: "Budget Mode" }).check();
-		await expect(page.getByRole("dialog", { name: "Settings", exact: true })).toBeVisible();
+		await expect(menu).toBeVisible();
 		await expect(page).toHaveScreenshot(`settings-${width}.png`);
 	});
 

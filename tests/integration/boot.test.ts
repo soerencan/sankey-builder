@@ -78,8 +78,8 @@ describe("application boot", () => {
 		mountApp();
 		click(byRole(document, "button", "Menu"));
 		const dialog = requireElement<HTMLDialogElement>("dialog[open]");
-		expect(accessibleName(dialog)).toBe("Settings");
-		expect(dialog.querySelector("h3")?.textContent).toBe("Settings");
+		expect(accessibleName(dialog)).toBe("Menu");
+		expect(dialog.querySelector("h3")?.textContent).toBe("Menu");
 		// Safari's audit treats a header inside a dialog as another page banner.
 		expect(dialog.querySelector('header, [role="banner"]')).toBeNull();
 		expect(document.querySelectorAll(".app-header")).toHaveLength(1);
