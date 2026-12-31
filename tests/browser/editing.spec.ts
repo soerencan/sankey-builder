@@ -123,6 +123,57 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 	}
 });
 
+for (const action of ["click", "tap"] as const) {
+	test(`only the first ${action} selects a Budget Mode amount`, async ({ page }) => {
+		await page.goto("./");
+		const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+		const selection = () =>
+			amount.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]);
+		const left = { position: { x: 5, y: 16 } };
+		await amount[action](left);
+		expect(await selection()).toEqual([0, 0]);
+
+		await setMode(page, "budget");
+		const width = await amount.evaluate((input) => input.clientWidth);
+		await amount[action]({ position: { x: width - 25, y: 16 } });
+		await expect(amount).toHaveValue("1600");
+		expect(await selection()).toEqual([0, 4]);
+		await page.keyboard.type("25");
+		await expect(amount).toHaveValue("25");
+		await amount[action](left);
+		expect(await selection()).toEqual([0, 0]);
+
+		await amount.blur();
+		await amount[action](left);
+		expect(await selection()).toEqual([0, 2]);
+	});
+}
+
+test("Budget Mode preserves drag selection and selects the whole amount on Tab", async ({
+	page,
+}) => {
+	await page.goto("./");
+	await setMode(page, "budget");
+	const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+	await amount.scrollIntoViewIfNeeded();
+	const box = await amount.boundingBox();
+	if (!box) throw new Error("Missing amount field");
+	const y = box.y + box.height / 2;
+	await page.mouse.move(box.x + 5, y);
+	await page.mouse.down();
+	await page.mouse.move(box.x + box.width - 28, y, { steps: 8 });
+	await page.mouse.up();
+	const selected = () =>
+		amount.evaluate((input: HTMLInputElement) =>
+			input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0),
+		);
+	expect(["1", "16", "160"]).toContain(await selected());
+	await page.keyboard.press("Tab");
+	await page.keyboard.press("Shift+Tab");
+	await expect(amount).toBeFocused();
+	expect(await selected()).toBe("1600");
+});
+
 test("zero amounts survive reloads and only positive flows appear in the diagram", async ({
 	page,
 }) => {

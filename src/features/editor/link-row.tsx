@@ -1,5 +1,5 @@
 import type { Ref, TargetedEvent, TargetedInputEvent } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import type { Link } from "../../model/graph";
 import type { Settings } from "../../model/settings";
 import { MAX_LINK_VALUE } from "../../model/validation";
@@ -115,6 +115,7 @@ export function LinkRow({
 	sourceRef,
 }: LinkRowProps) {
 	const [draft, setDraft] = useState<LinkValueDraft | null>(null);
+	const selectOnClick = useRef(false);
 	const currency = isBudgetMode ? budgetCurrency : null;
 	const activeDraft = draft?.currency === currency ? draft : null;
 	const currencyFormatter = currency ? getBudgetAmountFormatter(currency) : null;
@@ -227,15 +228,30 @@ export function LinkRow({
 				// Mirrored as an attribute so Sortable's cloneNode drag ghost is
 				// not a blank field.
 				ref={(el) => el?.setAttribute("value", valueText)}
+				onPointerDown={(event) => {
+					selectOnClick.current =
+						isBudgetMode && event.button === 0 && !event.currentTarget.matches(":focus");
+				}}
+				onPointerCancel={() => {
+					selectOnClick.current = false;
+				}}
+				onClick={(event) => {
+					if (!selectOnClick.current) return;
+					selectOnClick.current = false;
+					const field = event.currentTarget;
+					// WebKit places the caret after focus. Keep any selection made by dragging.
+					if (field.selectionStart === field.selectionEnd) field.select();
+				}}
 				onFocus={(event) => {
 					if (!isBudgetMode) return;
 					// Edit the stored amount, including any precision from before currency was enabled.
 					const text = String(link.value).replace(".", editDecimalSeparator);
 					event.currentTarget.value = text;
-					event.currentTarget.select();
+					if (!selectOnClick.current) event.currentTarget.select();
 					setDraft({ text, currency, message: "" });
 				}}
 				onBlur={() => {
+					selectOnClick.current = false;
 					if (isBudgetMode) setDraft(null);
 				}}
 				onInput={handleInput}
