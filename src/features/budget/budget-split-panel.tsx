@@ -170,12 +170,14 @@ export function BudgetSplitPanel({
 									onSelect={(color) => onColorChange(category, color)}
 								/>
 							)}
-							<strong>{labels[category]}</strong>{" "}
+							<span class="budget-label">{labels[category]}</span>{" "}
 							<span class="budget-amount">{amountFormatter.format(totals[category])}</span>
 							{hasIncome && (
 								<>
 									{" "}
-									<span class="budget-share">{formatShare(totals[category] / totals.income)}</span>
+									<strong class="budget-share">
+										{formatShare(totals[category] / totals.income)}
+									</strong>
 								</>
 							)}
 						</li>

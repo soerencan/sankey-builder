@@ -86,8 +86,8 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Cash Flow",
 	]);
 	const incomeTotal = legend.first();
-	await expect(incomeTotal.locator("strong")).toHaveCSS("font-weight", "600");
-	await expect(incomeTotal).toHaveCSS("font-weight", "400");
+	await expect(incomeTotal.locator(".budget-label")).toHaveCSS("font-weight", "400");
+	await expect(incomeTotal.locator(".budget-share")).toHaveCSS("font-weight", "600");
 	await expect(incomeTotal.locator(".color-swatch")).toHaveCSS(
 		"background-color",
 		"rgb(88, 178, 163)",
@@ -99,7 +99,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Savings €400.00 20%",
 		"Unallocated €100.00 5%",
 	]);
-	await expect(legend.locator("strong")).toHaveText([
+	await expect(legend.locator(".budget-label")).toHaveText([
 		"Income",
 		"Needs",
 		"Wants",
@@ -148,7 +148,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 			.evaluate((list) => list.getBoundingClientRect().right);
 		const positions = await legend.evaluateAll((rows) =>
 			rows.map((row) => {
-				const name = row.querySelector("strong");
+				const name = row.querySelector(".budget-label");
 				const amount = row.querySelector(".budget-amount");
 				const share = row.querySelector(".budget-share");
 				if (!name || !amount || !share) throw new Error("Missing legend entry");
@@ -167,13 +167,8 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 			if (index > 0) expect(rect.top).toBeGreaterThanOrEqual(positions[index - 1].bottom);
 		}
 		expect(positions.every((rect) => rect.left >= 0 && rect.right <= width)).toBe(true);
-		if (width >= 768) {
-			const centers = positions.map((rect) => rect.top + rect.height / 2);
-			const spacing = centers[1] - centers[0];
-			for (let index = 2; index < centers.length; index++) {
-				expect(centers[index] - centers[index - 1]).toBeCloseTo(spacing, 0);
-			}
-		}
+		const gaps = positions.slice(1).map((rect, index) => rect.top - positions[index].bottom);
+		expect(gaps).toEqual([8, 8, 8, 12]);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 	}
 	await page.setViewportSize({ width: 1280, height: 900 });
@@ -202,6 +197,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Overallocated €252.01 13%",
 	]);
 	await expect(legend.last().getByRole("button")).toHaveCount(0);
+	await expect(legend.last().locator(".color-swatch")).toHaveCount(0);
 	const incomeShare = 2000 / (960 + 540 + 752.01);
 	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${incomeShare} 1`);
 	await expect(rings.locator("line")).toHaveCount(0);
