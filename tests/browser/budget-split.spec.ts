@@ -4,7 +4,9 @@ test("keeps monthly amounts and color pickers available without income", async (
 	await page.goto("./");
 	await setMode(page, "budget");
 	const panel = page.getByRole("region", { name: "Budget Split", exact: true });
-	const hint = panel.getByText("Set a cash flow’s category to Income to see your budget split.");
+	const hint = panel.getByText(
+		"Add an Income cash flow with a positive amount to display the budget split.",
+	);
 	const rings = panel.locator(".budget-rings");
 	const category = (row: number) =>
 		page.getByRole("combobox", { name: `Category for link ${row}` });

@@ -39,7 +39,16 @@ export function DiagramPanel({ diagram, settings, diagramRef, children }: Diagra
 				>
 					{isBudgetMode && <h3 id="cash-flow-heading">Cash Flow</h3>}
 					<div id="diagram" ref={diagramRef} style={diagramStyle}>
-						<div class="sankey-canvas">{drawing && <SankeySvg {...drawing} />}</div>
+						<div class="sankey-canvas">
+							{drawing && <SankeySvg {...drawing} />}
+							{diagram && !drawing && (
+								<p class="diagram-hint">
+									{isBudgetMode
+										? "Add a cash flow with a positive amount to display the diagram."
+										: "Add a link with a positive value to display the diagram."}
+								</p>
+							)}
+						</div>
 					</div>
 				</section>
 			</div>

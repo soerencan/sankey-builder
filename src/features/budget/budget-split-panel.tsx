@@ -115,9 +115,7 @@ export function BudgetSplitPanel({
 					<BudgetRings totals={totals} allocated={allocated} colors={colors} />
 				) : (
 					<p class="budget-split-hint">
-						{links.some((link) => link.category === "income" && isComplete(link))
-							? "Enter income above zero to see your budget split."
-							: "Set a cash flow’s category to Income to see your budget split."}
+						Add an Income cash flow with a positive amount to display the budget split.
 					</p>
 				)}
 				<ul class="budget-split-legend">

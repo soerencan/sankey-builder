@@ -250,22 +250,36 @@ test("zero amounts survive reloads and only positive flows appear in the diagram
 		.selectOption({ label: "Transfer" });
 	await expect(first).toHaveValue("€0.00");
 	await expect(page.locator(".budget-rings")).toHaveCount(0);
-	await expect(page.getByText("Enter income above zero to see your budget split.")).toBeVisible();
+	const splitHint = page.getByText(
+		"Add an Income cash flow with a positive amount to display the budget split.",
+	);
+	const cashFlowHint = page.getByText(
+		"Add a cash flow with a positive amount to display the diagram.",
+	);
+	await expect(splitHint).toBeVisible();
+	await expect(cashFlowHint).toHaveCount(0);
 	for (const field of await amounts.all()) await field.fill("0");
 	await page.reload();
 	await expect(amounts).toHaveCount(5);
 	await expect(amounts.last()).toHaveValue("€0.00");
 	await expect(diagram).toHaveCount(0);
+	await expect(cashFlowHint).toBeVisible();
+	await expect(splitHint).toBeVisible();
 
 	await first.fill("0.50");
 	await first.blur();
 	await expect(first).toHaveValue("€0.50");
 	await expect(diagram.locator("path")).toHaveCount(1);
 	await expect(page.locator(".budget-rings")).toBeVisible();
+	await expect(cashFlowHint).toHaveCount(0);
+	await expect(splitHint).toHaveCount(0);
 	await setMode(page, "flow");
 	await expect(first).toHaveValue("0.5");
 	await first.fill("0");
 	await expect(diagram).toHaveCount(0);
+	await expect(
+		page.getByText("Add a link with a positive value to display the diagram."),
+	).toBeVisible();
 });
 
 test("invalid amounts keep the usual focus styling and restore on blur in both modes", async ({

@@ -221,6 +221,10 @@ body {
 	display: grid;
 	grid-template-columns: 75%;
 	place-content: center;
+}
+
+.budget-split-hint,
+.diagram-hint {
 	margin: 0;
 	line-height: 1.5;
 	text-align: center;
@@ -571,10 +575,10 @@ select,
 	background: var(--surface);
 }
 
-/* Keeps the empty preview at the SVG's aspect instead of collapsing it to a
-   sliver. */
-.sankey-canvas:empty {
-	aspect-ratio: var(--diagram-aspect-ratio, 2 / 1);
+.sankey-canvas:has(.diagram-hint) {
+	display: grid;
+	grid-template-columns: min(90%, 18rem);
+	place-content: center;
 }
 
 .sankey-canvas svg {
