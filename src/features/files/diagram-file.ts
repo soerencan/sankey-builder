@@ -4,8 +4,7 @@ import { isComplete, withoutLinkId } from "../../model/graph";
 import { pickDiagramSettings } from "../../model/settings";
 
 export type ImportResult =
-	| { ok: true; diagram: Diagram; repairs: string[] }
-	| { ok: false; error: string };
+	{ ok: true; diagram: Diagram; repairs: string[] } | { ok: false; error: string };
 
 /** Incomplete links are local working state and never travel. Pretty-printed for hand-editability. */
 export function serializeDiagramExport(state: State): string {
