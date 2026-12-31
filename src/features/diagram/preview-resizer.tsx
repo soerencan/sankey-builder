@@ -16,14 +16,14 @@ export function clampPreviewHeight(value: number): number {
 	return Math.min(MAX_PREVIEW_HEIGHT, Math.max(MIN_PREVIEW_HEIGHT, Math.round(value)));
 }
 
-export function loadPreviewHeight(storage: Storage): number {
+export function loadPreviewHeight(storage: Storage): number | null {
 	try {
 		const stored = storage.getItem(PREVIEW_HEIGHT_STORAGE_KEY);
-		if (stored === null || stored.trim() === "") return DEFAULT_PREVIEW_HEIGHT;
+		if (stored === null || stored.trim() === "") return null;
 		const value = Number(stored);
-		return Number.isFinite(value) ? clampPreviewHeight(value) : DEFAULT_PREVIEW_HEIGHT;
+		return Number.isFinite(value) ? clampPreviewHeight(value) : null;
 	} catch {
-		return DEFAULT_PREVIEW_HEIGHT;
+		return null;
 	}
 }
 
@@ -39,6 +39,7 @@ export interface PreviewResizerProps {
 	diagramRef: RefObject<HTMLElement | null>;
 	previewRef: RefObject<HTMLElement | null>;
 	aspectRatio: number;
+	diagramHeight?: number;
 }
 
 interface DragState {
@@ -57,17 +58,26 @@ interface DragState {
  * updates into a microtask: a second click or pointermove landing before the
  * flush would otherwise compute from a stale height.
  */
-export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewResizerProps) {
+export function PreviewResizer({
+	diagramRef,
+	previewRef,
+	aspectRatio,
+	diagramHeight = 0,
+}: PreviewResizerProps) {
 	const splitterRef = useRef<HTMLDivElement>(null);
 	const menu = useDialog();
 	const dragged = useRef(false);
-	const [height, setHeight] = useState(() => loadPreviewHeight(localStorage));
+	const [preference, setPreference] = useState(() => loadPreviewHeight(localStorage));
+	// Grow dense previews at the default zoom until the user chooses a height.
+	const height =
+		preference ?? Math.max(DEFAULT_PREVIEW_HEIGHT, clampPreviewHeight(diagramHeight * 0.75));
 	const [availableWidth, setAvailableWidth] = useState(0);
 	const heightRef = useRef(height);
+	heightRef.current = height;
 	const dragRef = useRef<DragState | null>(null);
 	const maximum =
 		availableWidth > 0
-			? Math.min(MAX_PREVIEW_HEIGHT, Math.floor(availableWidth / aspectRatio))
+			? Math.min(MAX_PREVIEW_HEIGHT, Math.max(1, Math.floor(availableWidth / aspectRatio)))
 			: MAX_PREVIEW_HEIGHT;
 	const minimum = Math.min(MIN_PREVIEW_HEIGHT, maximum);
 	const boundsRef = useRef({ minimum, maximum });
@@ -85,7 +95,7 @@ export function PreviewResizer({ diagramRef, previewRef, aspectRatio }: PreviewR
 		const clamped = Math.min(bounds.maximum, Math.max(bounds.minimum, Math.round(next)));
 		if (clamped === currentHeight()) return;
 		heightRef.current = clamped;
-		setHeight(clamped);
+		setPreference(clamped);
 		persistPreviewHeight(localStorage, clamped);
 	}
 

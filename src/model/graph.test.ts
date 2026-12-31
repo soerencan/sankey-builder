@@ -33,7 +33,6 @@ describe("defaultState", () => {
 			showAmounts: "off",
 			currency: "EUR",
 			alignment: "left",
-			aspectRatio: "16:9",
 			theme: "auto",
 		});
 	});
@@ -290,7 +289,6 @@ describe("replaceDiagram", () => {
 				palette: "muted" as const,
 				linkColor: "neutral" as const,
 				alignment: "center" as const,
-				aspectRatio: "16:9" as const,
 			},
 		};
 	}
@@ -319,7 +317,6 @@ describe("replaceDiagram", () => {
 		expect(state.settings.palette).toBe("muted");
 		expect(state.settings.linkColor).toBe("neutral");
 		expect(state.settings.alignment).toBe("center");
-		expect(state.settings.aspectRatio).toBe("16:9");
 	});
 
 	it("leaves theme untouched", () => {

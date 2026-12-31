@@ -2,10 +2,9 @@ import type { ComponentChildren, RefObject } from "preact";
 import { useRef } from "preact/hooks";
 import type { Diagram } from "../../model/graph";
 import type { Settings } from "../../model/settings";
-import { aspectRatioOption } from "../../model/settings";
 import { menuFocusHandlers } from "../../shared/menu-focus";
 import { PreviewResizer } from "./preview-resizer";
-import { SankeySvg } from "./sankey-svg";
+import { SankeySvg, useSankeyDiagram } from "./sankey-svg";
 
 export interface DiagramPanelProps {
 	children?: ComponentChildren;
@@ -19,10 +18,11 @@ export function DiagramPanel({ diagram, settings, diagramRef, children }: Diagra
 	const previewRef = useRef<HTMLDivElement>(null);
 
 	const isBudgetMode = settings.mode === "budget";
-	const aspectRatio = aspectRatioOption(settings.aspectRatio);
+	const drawing = useSankeyDiagram(diagram, settings);
+	const { width, height } = drawing?.layout ?? { width: 16, height: 9 };
 	const diagramStyle = {
-		"--diagram-aspect-ratio": `${aspectRatio.width} / ${aspectRatio.height}`,
-		"--diagram-aspect-number": String(aspectRatio.width / aspectRatio.height),
+		"--diagram-aspect-ratio": `${width} / ${height}`,
+		"--diagram-aspect-number": String(width / height),
 	};
 
 	return (
@@ -39,9 +39,7 @@ export function DiagramPanel({ diagram, settings, diagramRef, children }: Diagra
 				>
 					{isBudgetMode && <h3 id="cash-flow-heading">Cash Flow</h3>}
 					<div id="diagram" ref={diagramRef} style={diagramStyle}>
-						<div class="sankey-canvas">
-							<SankeySvg diagram={diagram} settings={settings} />
-						</div>
+						<div class="sankey-canvas">{drawing && <SankeySvg {...drawing} />}</div>
 					</div>
 				</section>
 			</div>
@@ -49,7 +47,8 @@ export function DiagramPanel({ diagram, settings, diagramRef, children }: Diagra
 				<PreviewResizer
 					diagramRef={diagramRef}
 					previewRef={previewRef}
-					aspectRatio={aspectRatio.width / aspectRatio.height}
+					aspectRatio={width / height}
+					diagramHeight={drawing?.layout.height}
 				/>
 			</div>
 		</section>

@@ -178,21 +178,37 @@ describe("layoutDiagram", () => {
 		}
 	});
 
-	it("sizes the viewBox and layout extent from the aspect ratio setting", () => {
+	it("grows vertically for a busy column without squeezing the flows", () => {
 		const state = defaultState();
-		state.settings.aspectRatio = "2:1";
-		const twoToOne = layoutDiagram(diagramOf(state));
+		const before = layoutDiagram(state);
+		if (!before) throw new Error("Missing layout");
+		for (let i = 0; i < 50; i++) {
+			const id = `extra-${i}`;
+			state.nodes.push({ id, name: id, colorIndex: 0 });
+			state.links.push({ id, source: "n3", target: id, value: 0.01 });
+		}
+		const after = layoutDiagram(state);
+		if (!after) throw new Error("Missing layout");
+		expect(after.height).toBeGreaterThan(before.height);
+		expect(after.width).toBe(before.width);
+		expect(after.links[0].width).toBeCloseTo(before.links[0].width, 0);
+		const targets = after.nodes.slice(3);
+		for (const [i, node] of targets.entries()) {
+			expect(node.y1).toBeGreaterThan(node.y0);
+			if (i > 0) expect(node.y0 - targets[i - 1].y1).toBeGreaterThanOrEqual(23.99);
+		}
+	});
 
-		state.settings.aspectRatio = "3:1";
-		const threeToOne = layoutDiagram(diagramOf(state));
-
-		expect(twoToOne).toMatchObject({ width: 960, height: 480 });
-		expect(threeToOne).toMatchObject({ width: 1440, height: 480 });
-
-		const x1s = threeToOne?.nodes.map((n) => n.x1) ?? [];
-		const x0s = threeToOne?.nodes.map((n) => n.x0) ?? [];
-		expect(Math.max(...x1s)).toBeCloseTo(1439);
-		expect(Math.min(...x0s)).toBeCloseTo(1);
+	it("reserves space for both labels when columns face each other", () => {
+		const state = defaultState();
+		const layout = layoutDiagram(state, "flow", () => 350);
+		if (!layout) throw new Error("Missing layout");
+		const [source, , middle, target] = layout.nodes;
+		expect(middle.labelOnRight).toBe(true);
+		expect(target.labelOnRight).toBe(false);
+		expect(target.x0 - middle.x1).toBeGreaterThan(700);
+		expect(middle.x0 - source.x1).toBeLessThan(700);
+		expect(target.x1).toBeLessThan(layout.width);
 	});
 
 	it("selects the node-alignment function from the alignment setting", () => {

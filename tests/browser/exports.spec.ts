@@ -204,8 +204,86 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	await setMode(page, "flow");
 	await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#297c71");
 	const menu = await openMenu(page);
-	await expect(menu.getByRole("combobox")).toHaveCount(4);
+	await expect(menu.getByRole("combobox")).toHaveCount(3);
 	await expect(menu.getByRole("combobox", { name: "Currency" })).toHaveCount(0);
+});
+
+test("dense diagrams keep every label and the same composition across preview sizes and exports", async ({
+	page,
+}) => {
+	const names = [
+		"Community arts programme",
+		"Performances and educational projects",
+		...Array.from({ length: 31 }, (_, i) => `Workshop ${i + 1}`),
+	];
+	const data = {
+		settings: { mode: "budget", showAmounts: "on", aspectRatio: "3:1" },
+		nodes: names.map((name, i) => ({ id: String(i), name })),
+		links: names.slice(1).map((_, i) => ({
+			source: i === 0 ? "0" : "1",
+			target: String(i + 1),
+			value: i === 0 ? 2030 : i === 1 ? 2000 : 1,
+		})),
+	};
+	await page.goto("./");
+	const svg = page.locator("#diagram svg");
+	const initialHeight = await svg.evaluate((svg: SVGSVGElement) => svg.viewBox.baseVal.height);
+	await page.locator("#import-file").setInputFiles({
+		name: "workshops.json",
+		mimeType: "application/json",
+		buffer: Buffer.from(JSON.stringify(data)),
+	});
+	await expect(svg.locator("text")).toHaveCount(names.length);
+	const inspect = () =>
+		svg.evaluate((svg: SVGSVGElement) => {
+			const { width, height } = svg.viewBox.baseVal;
+			const labels = Array.from(svg.querySelectorAll("text"));
+			const boxes = labels.map((label) => label.getBBox());
+			return {
+				width,
+				height,
+				text: labels.map((label) => label.textContent),
+				clipped: boxes.some(
+					(b) => b.x < 0 || b.y < 0 || b.x + b.width > width || b.y + b.height > height,
+				),
+				overlap: boxes.some((a, i) =>
+					boxes
+						.slice(0, i)
+						.some(
+							(b) =>
+								a.x < b.x + b.width &&
+								b.x < a.x + a.width &&
+								a.y < b.y + b.height &&
+								b.y < a.y + a.height,
+						),
+				),
+			};
+		});
+	const preview = await inspect();
+	expect(preview.clipped).toBe(false);
+	expect(preview.overlap).toBe(false);
+	expect(preview.height).toBeGreaterThan(initialHeight);
+	expect(preview.text).toEqual(
+		names.map((name) => expect.stringMatching(new RegExp(`^${name} .+`))),
+	);
+	const markup = await svg.innerHTML();
+	await page.setViewportSize({ width: 390, height: 844 });
+	expect(await svg.innerHTML()).toBe(markup);
+	expect(await inspect()).toEqual(preview);
+	const xml = (await downloadBytes(await exportFile(page, "SVG"))).toString("utf8");
+	const exported = await page.evaluate((xml) => {
+		const root = new DOMParser().parseFromString(xml, "image/svg+xml").documentElement;
+		return {
+			width: Number(root.getAttribute("width")),
+			height: Number(root.getAttribute("height")),
+			text: Array.from(root.querySelectorAll("text"), (label) => label.textContent),
+		};
+	}, xml);
+	expect(exported).toEqual({ width: preview.width, height: preview.height, text: preview.text });
+	const png = await downloadBytes(await exportFile(page, "PNG"));
+	// The first two fields of the PNG header are the image dimensions.
+	expect(png.readUInt32BE(16)).toBe(preview.width * 2);
+	expect(png.readUInt32BE(20)).toBe(preview.height * 2);
 });
 
 for (const theme of ["Light", "Dark"]) {
@@ -215,6 +293,10 @@ for (const theme of ["Light", "Dark"]) {
 		await page.getByRole("combobox", { name: "Theme" }).selectOption({ label: theme });
 		await page.getByRole("combobox", { name: "Link colors" }).selectOption("gradient");
 		await page.getByRole("button", { name: "Close", exact: true }).click();
+		const { width, height } = await page.locator("#diagram svg").evaluate((svg: SVGSVGElement) => {
+			const { width, height } = svg.viewBox.baseVal;
+			return { width, height };
+		});
 		const svgDownload = await exportFile(page, "SVG");
 		expect(svgDownload.suggestedFilename()).toBe("sankey.svg");
 		const xml = (await downloadBytes(svgDownload)).toString("utf8");
@@ -223,7 +305,7 @@ for (const theme of ["Light", "Dark"]) {
 		const png = (await downloadBytes(pngDownload)).toString("base64");
 		const expectedLabelColor = theme === "Light" ? [13, 15, 18] : [248, 249, 250];
 		const rendered = await page.evaluate(
-			async ({ xml, png, expectedLabelColor }) => {
+			async ({ xml, png, expectedLabelColor, width, height }) => {
 				const svgDocument = new DOMParser().parseFromString(xml, "image/svg+xml");
 				if (svgDocument.querySelector("parsererror"))
 					throw new Error("Exported SVG is invalid XML");
@@ -279,8 +361,8 @@ for (const theme of ["Light", "Dark"]) {
 						gradientSamples: samples.map(({ x, y }) =>
 							Array.from(
 								context.getImageData(
-									Math.round((x * canvas.width) / 853),
-									Math.round((y * canvas.height) / 480),
+									Math.round((x * canvas.width) / width),
+									Math.round((y * canvas.height) / height),
 									1,
 									1,
 								).data,
@@ -295,10 +377,10 @@ for (const theme of ["Light", "Dark"]) {
 					gradients: svgDocument.querySelectorAll("linearGradient").length,
 				};
 			},
-			{ xml, png, expectedLabelColor },
+			{ xml, png, expectedLabelColor, width, height },
 		);
-		expect(rendered.svg).toMatchObject({ width: 853, height: 480, cornerAlpha: 0 });
-		expect(rendered.png).toMatchObject({ width: 1706, height: 960, cornerAlpha: 0 });
+		expect(rendered.svg).toMatchObject({ width, height, cornerAlpha: 0 });
+		expect(rendered.png).toMatchObject({ width: width * 2, height: height * 2, cornerAlpha: 0 });
 		// Native-size SVG glyphs may be fully antialiased; the 2× PNG has solid label interiors.
 		expect(rendered.png.themedLabelPixels).toBeGreaterThan(50);
 		for (const output of [rendered.svg, rendered.png]) {

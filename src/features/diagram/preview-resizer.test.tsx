@@ -96,11 +96,34 @@ describe("preview height preference", () => {
 		localStorage.setItem(PREVIEW_HEIGHT_STORAGE_KEY, "425");
 		expect(loadPreviewHeight(localStorage)).toBe(425);
 		localStorage.setItem(PREVIEW_HEIGHT_STORAGE_KEY, "not-a-number");
-		expect(loadPreviewHeight(localStorage)).toBe(DEFAULT_PREVIEW_HEIGHT);
+		expect(loadPreviewHeight(localStorage)).toBeNull();
 	});
 });
 
 describe("PreviewResizer", () => {
+	it("grows with the diagram until the user resizes the preview", async () => {
+		const { container, diagramRef, previewRef } = mount();
+		const resizeDiagram = (height: number) =>
+			render(
+				<PreviewResizer
+					diagramRef={diagramRef}
+					previewRef={previewRef}
+					aspectRatio={1}
+					diagramHeight={height}
+				/>,
+				container,
+			);
+		const handle = byRole(container, "separator");
+		expect(handle.getAttribute("aria-valuenow")).toBe(String(DEFAULT_PREVIEW_HEIGHT));
+		resizeDiagram(800);
+		expect(handle.getAttribute("aria-valuenow")).toBe("600");
+		expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBeNull();
+		handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+		await tick();
+		resizeDiagram(480);
+		expect(handle.getAttribute("aria-valuenow")).toBe("560");
+	});
+
 	it("starts each adjustment from the displayed height when a saved preference exceeds the width limit", async () => {
 		localStorage.setItem(PREVIEW_HEIGHT_STORAGE_KEY, "720");
 		const { panel, container } = mount(600);

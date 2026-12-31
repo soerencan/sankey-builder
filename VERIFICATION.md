@@ -32,7 +32,7 @@ The page switches to its medium layout at 48rem and its wide layout at 64rem (76
 - [ ] In medium and wide link rows, `888888888.88` fits fully in the value input, and Source and Target share the remaining width equally after the handle, value, Delete, gaps, and both Budget Mode dropdowns when shown. Compact value inputs retain their alignment with Source and Target; at 280px, horizontal scrolling within the input for this value is an accepted limitation.
 - [ ] Add node and Add link sit below their lists as foreground-colored plus icons and text, with no persistent background or visible border. Their rounded hover backgrounds and keyboard focus outlines remain visible.
 - [ ] Scrolling follows normal document flow. Keyboard focus brings controls into view without unexpected jumps.
-- [ ] With all links deleted, the empty preview retains the selected aspect ratio, and the menu and Data card remain usable.
+- [ ] With all links deleted, the empty preview retains its placeholder space, and the menu and Data card remain usable.
 - [ ] The footer stays below the Data card, wraps at narrow widths, and has legible links with comfortable touch targets.
 - [ ] System theme follows OS light/dark changes without a reload. Explicit Light and Dark choices override the OS preference.
 - [ ] Error text, delete buttons, focus rings, and native selects are legible in both themes. Diagram and Data surfaces have no unintended light seams.
@@ -53,7 +53,7 @@ The settings menu and color picker use native dialogs. The menu uses native sele
 - [ ] Open a node or Budget Split color circle in both themes. At 280px all six swatch columns fit across, and the bottom row stays reachable by scrolling. Arrow keys move focus, Escape cancels, and choosing a swatch closes the picker and restores focus.
 - [ ] Selected colors agree across node circles, Budget Split, cash-flow category dots, diagram fills and links, and image exports.
 - [ ] Data shows two JSON buttons with distinct icons, accessible names and tooltips for Import JSON and Export JSON. Diagram image (Cash flow image in Budget Mode) offers PNG and SVG. Both sections sit at the bottom of the menu and scroll into reach at 280px and in landscape while Close stays visible.
-- [ ] Click or tap the horizontal handle for Make smaller and Make larger. Dragging resizes directly without opening the menu. The preview stays within the panel when resizing the window or changing aspect ratios, including when the width leaves no adjustment range. With a screen reader, check the displayed height and current limits. In compact layouts, the controls hide and the preview fits the available width; returning to a larger window restores the saved height within its current limits.
+- [ ] Click or tap the horizontal handle for Make smaller and Make larger. Dragging resizes directly without opening the menu. The preview stays within the panel when resizing the window or adding nodes and columns, including when the width leaves no adjustment range. With a screen reader, check the displayed height and current limits. In compact layouts, the controls hide and the preview fits the available width; returning to a larger window restores the saved height within its current limits.
 
 ### Physical iPhone checks
 
@@ -89,7 +89,7 @@ The editor accepts either a period or comma as the decimal separator. In Budget 
 
 Playwright covers the JSON download/upload round trip and default-size SVG/PNG exports with gradients, transparency, and themed labels in both themes. Use the built site for the remaining export checks on wide and narrow layouts, in light and dark themes.
 
-- [ ] Change the aspect ratio and confirm PNG dimensions are twice the SVG's logical dimensions. Resizing only the preview does not change them.
+- [ ] Try long names, amounts, many small nodes in a column and several columns. Check that labels fit without overlap, SVG dimensions match the preview's viewBox, and PNG dimensions are twice the SVG's logical dimensions. Resizing only the preview does not change them.
 - [ ] Check PNG output with single-color links. In installed Safari, also repeat gradient exports, where image loading and rasterization can differ from Playwright's WebKit build.
 - [ ] At 360px, notices and their Dismiss button remain readable without overlap or horizontal overflow. At 390px, check other notice messages and stacked notices.
 - [ ] With a screen reader, check polite notice announcements. Invalid drafts keep their accessible field descriptions without triggering page-level announcements. An unrelated action does not reannounce unchanged notices.

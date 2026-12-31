@@ -9,7 +9,6 @@ export const SETTING_DOMAINS = {
 	showAmounts: ["off", "on"],
 	currency: Intl.supportedValuesOf?.("currency") ?? ["EUR", "GBP", "USD"],
 	alignment: ["left", "center", "right", "justify"],
-	aspectRatio: ["a-series", "3:2", "16:9", "2:1", "3:1"],
 	theme: ["auto", "light", "dark"],
 } as const;
 
@@ -23,7 +22,6 @@ export type Settings = {
 export type Palette = Settings["palette"];
 export type LinkColorMode = Settings["linkColor"];
 export type Alignment = Settings["alignment"];
-export type AspectRatio = Settings["aspectRatio"];
 export type Theme = Settings["theme"];
 
 export type DiagramSettingKey = Exclude<keyof Settings, "theme">;
@@ -70,31 +68,6 @@ export function assignSetting<K extends DiagramSettingKey>(
 	target[key] = value;
 }
 
-export interface AspectRatioOption {
-	value: AspectRatio;
-	width: number;
-	height: number;
-}
-
-// A fixed logical height keeps typography, node width, and padding stable
-// between presets. Integer widths make export dimensions predictable;
-// A-series and 16:9 are rounded by less than one logical pixel.
-export const ASPECT_RATIO_OPTIONS: readonly AspectRatioOption[] = [
-	{ value: "a-series", width: 679, height: 480 },
-	{ value: "3:2", width: 720, height: 480 },
-	{ value: "16:9", width: 853, height: 480 },
-	{ value: "2:1", width: 960, height: 480 },
-	{ value: "3:1", width: 1440, height: 480 },
-];
-
-const ASPECT_RATIO_OPTIONS_BY_VALUE = new Map(
-	ASPECT_RATIO_OPTIONS.map((option) => [option.value, option]),
-);
-
-export function aspectRatioOption(value: AspectRatio): AspectRatioOption {
-	return ASPECT_RATIO_OPTIONS_BY_VALUE.get(value) as AspectRatioOption;
-}
-
 export const DEFAULT_SETTINGS: Settings = {
 	mode: "flow",
 	palette: "balanced",
@@ -103,6 +76,5 @@ export const DEFAULT_SETTINGS: Settings = {
 	showAmounts: "off",
 	currency: "EUR",
 	alignment: "left",
-	aspectRatio: "16:9",
 	theme: "auto",
 };

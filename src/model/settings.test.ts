@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-	ASPECT_RATIO_OPTIONS,
-	aspectRatioOption,
 	DEFAULT_SETTINGS,
 	DIAGRAM_SETTING_KEYS,
 	isSettingValue,
@@ -45,18 +43,6 @@ describe.each(SETTING_KEYS)("isSettingValue(%j, value)", (key) => {
 	);
 });
 
-describe("aspectRatioOption", () => {
-	it("returns the matching option for every value in ASPECT_RATIO_OPTIONS", () => {
-		for (const option of ASPECT_RATIO_OPTIONS) {
-			expect(aspectRatioOption(option.value)).toBe(option);
-		}
-	});
-
-	it("covers exactly the aspect ratio domain, so a new value can't be added without a width/height entry", () => {
-		expect(ASPECT_RATIO_OPTIONS.map((option) => option.value)).toEqual(SETTING_DOMAINS.aspectRatio);
-	});
-});
-
 describe("DEFAULT_SETTINGS", () => {
 	it("has the expected default value for every setting", () => {
 		expect(DEFAULT_SETTINGS).toEqual({
@@ -67,7 +53,6 @@ describe("DEFAULT_SETTINGS", () => {
 			showAmounts: "off",
 			currency: "EUR",
 			alignment: "left",
-			aspectRatio: "16:9",
 			theme: "auto",
 		});
 	});
@@ -98,7 +83,6 @@ describe("pickDiagramSettings", () => {
 			showAmounts: DEFAULT_SETTINGS.showAmounts,
 			currency: DEFAULT_SETTINGS.currency,
 			alignment: DEFAULT_SETTINGS.alignment,
-			aspectRatio: DEFAULT_SETTINGS.aspectRatio,
 		});
 		expect(picked).not.toHaveProperty("theme");
 	});

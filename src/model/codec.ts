@@ -33,7 +33,6 @@ export const SETTING_NAMES: Record<DiagramSettingKey, string> = {
 	showAmounts: "show amounts",
 	currency: "currency",
 	alignment: "alignment",
-	aspectRatio: "aspect ratio",
 };
 
 function asRecord(value: unknown): Record<string, unknown> {

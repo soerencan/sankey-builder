@@ -34,18 +34,16 @@ describe("settings menu", () => {
 		const dialog = requireElement<HTMLDialogElement>("#app-menu");
 		expect(dialog.open).toBe(true);
 		chooseSetting("Node alignment", "justify");
-		chooseSetting("Aspect ratio", "3:1");
+		expect(dialog.querySelector("#setting-aspectRatio-label")).toBeNull();
 		chooseSetting("Link colors", "neutral");
 		expect(dialog.open).toBe(true);
 		expect(getStoredState().settings).toMatchObject({
 			alignment: "justify",
-			aspectRatio: "3:1",
 			linkColor: "neutral",
 		});
 		for (const path of Array.from(document.querySelectorAll("#diagram svg path"))) {
 			expect(path.getAttribute("stroke")).toBe("#aaa");
 		}
-		expect(document.querySelector("#diagram svg")?.getAttribute("viewBox")).toBe("0 0 1440 480");
 		click(byRole(dialog, "button", "Close"));
 		expect(dialog.open).toBe(false);
 		expect(document.activeElement).toBe(byRole(document, "button", "Menu"));
@@ -79,39 +77,6 @@ describe("settings menu", () => {
 		expect(getStoredState().settings.linkColor).toBe("gradient");
 		expect(document.querySelectorAll("#diagram linearGradient").length).toBeGreaterThan(0);
 		expect(document.querySelector('#diagram path[stroke="url(#link-grad-0)"]')).not.toBeNull();
-	});
-
-	it("changing aspect ratio preserves the resized preview height", async () => {
-		mountApp();
-		click(byRole(document, "separator", "Resize diagram preview"));
-		click(byRole(document, "button", "Make larger"));
-		await tick();
-		chooseSetting("Aspect ratio", "3:1");
-		const diagram = document.getElementById("diagram");
-		const preview = document.querySelector<HTMLElement>(".diagram-views");
-		expect(preview?.style.getPropertyValue("--diagram-preview-height")).toBe("400px");
-		expect(diagram?.style.getPropertyValue("--diagram-aspect-ratio")).toBe("1440 / 480");
-		expect(diagram?.style.getPropertyValue("--diagram-aspect-number")).toBe("3");
-	});
-
-	it("uses the current aspect ratio for the preview while an invalid graph retains the last valid SVG", () => {
-		mountApp();
-		const diagram = document.getElementById("diagram");
-		const svg = diagram?.querySelector("svg");
-		const svgBefore = svg?.outerHTML;
-		expect(svg).not.toBeNull();
-
-		const target = byRole<HTMLSelectElement>(document, "combobox", "To, link 3");
-		target.value = "n1";
-		fireChange(target);
-		chooseSetting("Aspect ratio", "3:1");
-
-		expect(document.getElementById("error")?.textContent).toContain("cycle");
-		expect(document.getElementById("diagram")).toBe(diagram);
-		expect(diagram?.style.getPropertyValue("--diagram-aspect-ratio")).toBe("1440 / 480");
-		expect(diagram?.style.getPropertyValue("--diagram-aspect-number")).toBe("3");
-		expect(diagram?.querySelector("svg")).toBe(svg);
-		expect(svg?.outerHTML).toBe(svgBefore);
 	});
 
 	it("choosing Light persists it and leaves the sidebar open", () => {
@@ -170,17 +135,6 @@ describe("diagram-only settings redraw and persist", () => {
 
 		expect(document.querySelector("#diagram svg")?.outerHTML).not.toBe(svgHtmlBefore);
 		expect(getStoredState().settings.alignment).toBe("justify");
-	});
-
-	it("changing aspect ratio redraws the diagram and persists", () => {
-		mountApp();
-
-		const svgHtmlBefore = document.querySelector("#diagram svg")?.outerHTML;
-
-		chooseSetting("Aspect ratio", "3:1");
-
-		expect(document.querySelector("#diagram svg")?.outerHTML).not.toBe(svgHtmlBefore);
-		expect(getStoredState().settings.aspectRatio).toBe("3:1");
 	});
 });
 
@@ -281,7 +235,6 @@ describe("dialog markup vs settings metadata contract", () => {
 	it.each([
 		["theme", "Theme"],
 		["alignment", "Node alignment"],
-		["aspectRatio", "Aspect ratio"],
 		["linkColor", "Link colors"],
 	] as const)("%s exposes every preset with its saved value", (key, label) => {
 		mountApp();

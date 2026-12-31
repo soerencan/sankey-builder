@@ -7,7 +7,6 @@ import {
 	accessibleName,
 	byRole,
 	click,
-	getStoredState,
 	installMarkup,
 	mountApp,
 	requireElement,
@@ -97,7 +96,6 @@ describe("application boot", () => {
 		expect(preview?.style.getPropertyValue("--diagram-preview-height")).toBe("400px");
 		expect(diagram?.querySelector("svg")?.getAttribute("viewBox")).toBe(viewBoxBefore);
 		expect(localStorage.getItem(PREVIEW_HEIGHT_STORAGE_KEY)).toBe("400");
-		expect(getStoredState().settings.aspectRatio).toBe("16:9");
 	});
 
 	it("boots without throwing and renders the default diagram", () => {

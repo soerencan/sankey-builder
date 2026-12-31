@@ -76,7 +76,6 @@ export function SettingsFields({
 				<h4>Diagram</h4>
 				{renderSelect(isBudgetMode ? "budgetLinkColor" : "linkColor", "Link colors")}
 				{renderSelect("alignment", "Node alignment")}
-				{renderSelect("aspectRatio", "Aspect ratio")}
 				<SettingSwitch
 					label="Show amounts"
 					checked={settings.showAmounts === "on"}

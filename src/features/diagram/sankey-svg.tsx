@@ -6,7 +6,7 @@ import { getBudgetAmountFormatter } from "../budget/amount-format";
 import type { NodeColorResolver } from "./colors";
 import { createDiagramNodeColorResolver } from "./colors";
 import type { LayoutLink } from "./layout";
-import { layoutDiagram } from "./layout";
+import { LABEL_GAP, LABEL_SIZE, layoutDiagram } from "./layout";
 
 const flowAmountFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 });
 
@@ -22,36 +22,56 @@ function linkStroke(
 	return (d) => `url(#link-grad-${d.index})`;
 }
 
-export interface SankeySvgProps {
-	diagram: Diagram | null;
-	/** Display settings also apply while an invalid edit keeps the last valid graph on screen. */
-	settings: Readonly<Pick<Settings, "mode" | "showAmounts" | "currency">>;
+const LABEL_FONT = "system-ui, sans-serif";
+
+function labelMeasurer(formatter: Intl.NumberFormat | null) {
+	// WebKit uses proportionally wider system glyphs at small sizes. Measure
+	// at a compact size and scale back to SVG units, independently of zoom.
+	const sampleSize = 6;
+	const scale = LABEL_SIZE / sampleSize;
+	const context = document.createElement("canvas").getContext("2d");
+	return (name: string, value: number) => {
+		const amount = formatter ? ` ${formatter.format(value)}` : "";
+		if (!context) return (name.length + amount.length) * LABEL_SIZE;
+		context.font = `${formatter ? 600 : 400} ${sampleSize}px ${LABEL_FONT}`;
+		const width = context.measureText(name).width;
+		if (!formatter) return width * scale;
+		context.font = `${sampleSize}px ${LABEL_FONT}`;
+		return (width + context.measureText(amount).width) * scale;
+	};
 }
 
-/**
- * Renders the pure layout `layoutDiagram` computes as an SVG vnode tree.
- * Memoizes on the diagram reference and display mode so re-renders that don't change
- * the diagram (notices, theme, edits to an invalid graph) skip d3-sankey.
- * The memo is only an optimization: the controller keeps the last valid
- * diagram on screen by leaving the reference unchanged, not by relying on it.
- */
-export function SankeySvg({ diagram, settings }: SankeySvgProps) {
-	const displayMode = settings.mode;
-	const positioned = useMemo(() => {
+// Display settings still apply to the last valid graph during an invalid edit.
+export function useSankeyDiagram(
+	diagram: Diagram | null,
+	{ mode, showAmounts, currency }: Pick<Settings, "mode" | "showAmounts" | "currency">,
+) {
+	return useMemo(() => {
 		if (!diagram) return null;
-		const layout = layoutDiagram(diagram, displayMode);
+		const formatter =
+			showAmounts === "off"
+				? null
+				: mode === "budget"
+					? getBudgetAmountFormatter(currency)
+					: flowAmountFormatter;
+		const layout = layoutDiagram(diagram, mode, labelMeasurer(formatter));
 		if (!layout) return null;
-		return { layout, nodeColor: createDiagramNodeColorResolver(diagram, displayMode) };
-	}, [diagram, displayMode]);
+		const nodeColor = createDiagramNodeColorResolver(diagram, mode);
+		const linkColor =
+			mode === "budget" ? diagram.settings.budgetLinkColor : diagram.settings.linkColor;
+		const stroke = linkStroke(linkColor, nodeColor, budgetColors(diagram.budgetColors));
+		return { layout, nodeColor, linkColor, stroke, formatter };
+	}, [diagram, mode, showAmounts, currency]);
+}
 
-	if (!diagram || !positioned) return null;
-	const { layout, nodeColor } = positioned;
+export function SankeySvg({
+	layout,
+	nodeColor,
+	linkColor,
+	stroke,
+	formatter,
+}: NonNullable<ReturnType<typeof useSankeyDiagram>>) {
 	const { width, height, nodes, links } = layout;
-	const amountFormatter =
-		displayMode === "budget" ? getBudgetAmountFormatter(settings.currency) : flowAmountFormatter;
-	const linkColor =
-		displayMode === "budget" ? diagram.settings.budgetLinkColor : diagram.settings.linkColor;
-	const stroke = linkStroke(linkColor, nodeColor, budgetColors(diagram.budgetColors));
 
 	return (
 		// role="img" and aria-label name the svg without a <title>, which export.ts's clone would otherwise leak into exported files.
@@ -89,20 +109,21 @@ export function SankeySvg({ diagram, settings }: SankeySvgProps) {
 					/>
 				))}
 			</g>
-			<g font-family="system-ui, sans-serif" font-size={10}>
+			{/* Keep Chromium from rounding label metrics to whole pixels in small previews. */}
+			<g font-family={LABEL_FONT} font-size={LABEL_SIZE} text-rendering="geometricPrecision">
 				{nodes.map((node) => (
 					<text
 						key={node.id}
-						x={node.x0 < width / 2 ? node.x1 + 6 : node.x0 - 6}
+						x={node.labelOnRight ? node.x1 + LABEL_GAP : node.x0 - LABEL_GAP}
 						y={(node.y0 + node.y1) / 2}
 						dy="0.35em"
-						text-anchor={node.x0 < width / 2 ? "start" : "end"}
+						text-anchor={node.labelOnRight ? "start" : "end"}
 						fill="currentColor"
 					>
-						{settings.showAmounts === "on" ? (
+						{formatter ? (
 							<>
 								<tspan font-weight="600">{node.name}</tspan>
-								{` ${amountFormatter.format(node.value)}`}
+								{` ${formatter.format(node.value)}`}
 							</>
 						) : (
 							node.name

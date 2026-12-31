@@ -6,7 +6,7 @@ import type { Diagram, State } from "../../model/graph";
 import { defaultState } from "../../model/graph";
 import { DEFAULT_SETTINGS, type LinkColorMode } from "../../model/settings";
 import { layoutDiagram } from "./layout";
-import { SankeySvg } from "./sankey-svg";
+import { SankeySvg, useSankeyDiagram } from "./sankey-svg";
 
 // Memoization has no observable but its call count: an unchanged reference
 // produces the same markup with or without it.
@@ -19,18 +19,23 @@ function diagramOf(state: State): Diagram {
 	return { nodes: state.nodes, links: state.links, settings: state.settings };
 }
 
+function TestDiagram({
+	diagram,
+	mode,
+}: {
+	diagram: Diagram | null;
+	mode: State["settings"]["mode"];
+}) {
+	const drawing = useSankeyDiagram(diagram, { ...(diagram?.settings ?? DEFAULT_SETTINGS), mode });
+	return drawing && <SankeySvg {...drawing} />;
+}
+
 function mount(
 	container: HTMLElement,
 	diagram: Diagram | null,
 	displayMode = diagram?.settings.mode ?? "flow",
 ): void {
-	render(
-		<SankeySvg
-			diagram={diagram}
-			settings={{ ...(diagram?.settings ?? DEFAULT_SETTINGS), mode: displayMode }}
-		/>,
-		container,
-	);
+	render(<TestDiagram diagram={diagram} mode={displayMode} />, container);
 }
 
 beforeEach(() => {

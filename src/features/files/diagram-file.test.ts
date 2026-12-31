@@ -18,7 +18,6 @@ function sampleState(): State {
 			budgetLinkColor: "gradient",
 			showAmounts: "on",
 			alignment: "center",
-			aspectRatio: "16:9",
 			theme: "dark",
 		},
 	};
@@ -31,9 +30,9 @@ describe("serializeDiagramExport", () => {
 		expect("theme" in parsed.settings).toBe(false);
 	});
 
-	it("includes the output aspect ratio in diagram JSON", () => {
+	it("omits the retired aspect ratio from diagram JSON", () => {
 		const parsed = JSON.parse(serializeDiagramExport(sampleState()));
-		expect(parsed.settings.aspectRatio).toBe("16:9");
+		expect(parsed.settings).not.toHaveProperty("aspectRatio");
 	});
 
 	it("omits colorMode from the exported settings", () => {
@@ -241,7 +240,6 @@ describe("parseImport repairs", () => {
 				showAmounts: "off",
 				currency: "EUR",
 				alignment: "center",
-				aspectRatio: "2:1",
 			});
 			expect(result.repairs).toEqual(["settings: unknown palette — using default"]);
 		},
@@ -326,7 +324,6 @@ describe("normalizeState and parseImport agreement", () => {
 				colorMode: "manual",
 				linkColor: "nope",
 				alignment: "nope",
-				aspectRatio: "nope",
 			},
 		};
 
@@ -349,7 +346,6 @@ describe("normalizeState and parseImport agreement", () => {
 			"settings: unknown palette — using default",
 			"settings: unknown link color — using default",
 			"settings: unknown alignment — using default",
-			"settings: unknown aspect ratio — using default",
 			"settings: legacy manual colors replaced with palette colors",
 		]);
 	});

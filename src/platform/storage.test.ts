@@ -104,7 +104,6 @@ describe("loadState", () => {
 				palette: "grayscale",
 				linkColor: "neutral",
 				alignment: "center",
-				aspectRatio: "16:9",
 				theme: "dark",
 			},
 		};
@@ -128,7 +127,6 @@ describe("loadState", () => {
 				palette: "grayscale",
 				linkColor: "neutral",
 				alignment: "center",
-				aspectRatio: "16:9",
 				theme: "dark",
 			},
 		};

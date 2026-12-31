@@ -187,18 +187,14 @@ describe("normalizeState", () => {
 			["keeps a recognized linkColor", { linkColor: "neutral" }, "linkColor", "neutral"],
 			["falls back to left for an unknown alignment", { alignment: "bogus" }, "alignment", "left"],
 			["keeps a recognized alignment", { alignment: "center" }, "alignment", "center"],
-			["defaults diagrams without an aspect ratio to 16:9", {}, "aspectRatio", "16:9"],
-			["keeps a recognized aspect ratio", { aspectRatio: "2:1" }, "aspectRatio", "2:1"],
-			[
-				"falls back to 16:9 for an unknown aspect ratio",
-				{ aspectRatio: "portrait" },
-				"aspectRatio",
-				"16:9",
-			],
 			["falls back to auto for an unknown theme", { theme: "bogus" }, "theme", "auto"],
 			["keeps a recognized theme", { theme: "dark" }, "theme", "dark"],
 		])("%s", (_label, settings, field, expected) => {
 			expect(normalizeWithSettings(settings)[field]).toBe(expected);
+		});
+
+		it("ignores the aspect ratio in older browser saves", () => {
+			expect(normalizeWithSettings({ aspectRatio: "2:1" })).toEqual(normalizeWithSettings({}));
 		});
 
 		it("loads a legacy manual colorMode silently, keeping the saved palette and dropping colorMode", () => {

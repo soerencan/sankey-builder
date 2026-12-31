@@ -39,13 +39,6 @@ export const SETTING_LABELS: { [K in keyof Settings]: Record<Settings[K], string
 		right: "Right",
 		justify: "Justify",
 	},
-	aspectRatio: {
-		"a-series": "A-series",
-		"3:2": "3:2",
-		"16:9": "16:9",
-		"2:1": "2:1",
-		"3:1": "3:1",
-	},
 	theme: {
 		auto: "System",
 		light: "Light",
