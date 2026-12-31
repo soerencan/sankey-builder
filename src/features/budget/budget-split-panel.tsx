@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "preact/hooks";
 import {
 	type BudgetColors,
 	isLinkCategory,
@@ -23,6 +24,46 @@ function formatShare(share: number): string {
 	return share > 0 && share < 0.005
 		? `<${percentFormat.format(0.01)}`
 		: percentFormat.format(share);
+}
+
+// Fit all rows together. The widest category, amount and percentage can belong
+// to different rows, and currency formatting changes their combined width.
+function fitLegend(legend: HTMLUListElement) {
+	delete legend.dataset.layout;
+	for (const layout of ["stacked", "compact", "vertical"]) {
+		if (legend.scrollWidth <= legend.clientWidth) break;
+		legend.dataset.layout = layout;
+	}
+}
+
+function useLegendLayout() {
+	const ref = useRef<HTMLUListElement>(null);
+	const previousText = useRef("");
+	useLayoutEffect(() => {
+		const legend = ref.current;
+		if (!legend || legend.textContent === previousText.current) return;
+		previousText.current = legend.textContent;
+		fitLegend(legend);
+	});
+	useLayoutEffect(() => {
+		const legend = ref.current;
+		if (!legend) return;
+		let width = legend.clientWidth;
+		let frame = 0;
+		const observer = new ResizeObserver(() => {
+			if (legend.clientWidth === width) return;
+			width = legend.clientWidth;
+			// A change of layout can change the observed height.
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => fitLegend(legend));
+		});
+		observer.observe(legend);
+		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+		};
+	}, []);
+	return ref;
 }
 
 function BudgetRings({
@@ -87,6 +128,7 @@ export function BudgetSplitPanel({
 	colors: BudgetColors;
 	onColorChange(category: LinkCategory, color: Swatch): void;
 }) {
+	const legendRef = useLegendLayout();
 	const totals = { income: 0, needs: 0, wants: 0, savings: 0, unallocated: 0, overallocated: 0 };
 	for (const link of links) {
 		if (link.category && isComplete(link)) {
@@ -118,7 +160,7 @@ export function BudgetSplitPanel({
 						Add an Income cash flow with a positive amount to display the budget split.
 					</p>
 				)}
-				<ul class="budget-split-legend">
+				<ul class="budget-split-legend" ref={legendRef}>
 					{legendCategories.map((category) => (
 						<li key={category} class="budget-split-total" data-category={category}>
 							{isLinkCategory(category) && (
@@ -128,10 +170,14 @@ export function BudgetSplitPanel({
 									onSelect={(color) => onColorChange(category, color)}
 								/>
 							)}
-							<span>
-								<strong>{labels[category]}</strong> {amountFormatter.format(totals[category])}
-								{hasIncome && ` (${formatShare(totals[category] / totals.income)})`}
-							</span>
+							<strong>{labels[category]}</strong>{" "}
+							<span class="budget-amount">{amountFormatter.format(totals[category])}</span>
+							{hasIncome && (
+								<>
+									{" "}
+									<span class="budget-share">{formatShare(totals[category] / totals.income)}</span>
+								</>
+							)}
 						</li>
 					))}
 				</ul>
