@@ -26,11 +26,12 @@ function svgViewBoxSize(svg: SVGSVGElement): { width: number; height: number } {
 
 /**
  * Makes the on-screen svg standalone: explicit dimensions (a viewBox alone
- * opens at an arbitrary size in a bare viewer), currentColor resolved (it
- * falls back to black outside the page). The background stays transparent.
+ * opens at an arbitrary size in a bare viewer) and label colors resolved
+ * without the page's theme styles. The background stays transparent.
  */
 function snapshotDiagramSvg(svg: SVGSVGElement): { xml: string; width: number; height: number } {
-	const labelColor = getComputedStyle(svg).color;
+	const style = getComputedStyle(svg);
+	const labelColor = style.color;
 	const { width, height } = svgViewBoxSize(svg);
 	const clone = svg.cloneNode(true) as SVGSVGElement;
 	clone.setAttribute("xmlns", SVG_NS);
@@ -40,6 +41,9 @@ function snapshotDiagramSvg(svg: SVGSVGElement): { xml: string; width: number; h
 	for (const el of Array.from(clone.querySelectorAll('[fill="currentColor"]'))) {
 		el.setAttribute("fill", labelColor);
 	}
+	clone
+		.querySelector('[stroke="var(--surface)"]')
+		?.setAttribute("stroke", style.getPropertyValue("--surface").trim());
 
 	const xml = new XMLSerializer().serializeToString(clone);
 	return { xml: `<?xml version="1.0" encoding="UTF-8"?>\n${xml}`, width, height };

@@ -110,7 +110,16 @@ export function SankeySvg({
 				))}
 			</g>
 			{/* Keep Chromium from rounding label metrics to whole pixels in small previews. */}
-			<g font-family={LABEL_FONT} font-size={LABEL_SIZE} text-rendering="geometricPrecision">
+			<g
+				font-family={LABEL_FONT}
+				font-size={LABEL_SIZE}
+				text-rendering="geometricPrecision"
+				paint-order="stroke"
+				stroke="var(--surface)"
+				stroke-width="2.5"
+				stroke-opacity="0.6"
+				stroke-linejoin="round"
+			>
 				{nodes.map((node) => (
 					<text
 						key={node.id}

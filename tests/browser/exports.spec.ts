@@ -374,6 +374,7 @@ for (const theme of ["Light", "Dark"]) {
 					svg: await pixels(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`),
 					png: await pixels(`data:image/png;base64,${png}`),
 					labelColor: svgDocument.querySelector("text")?.getAttribute("fill"),
+					haloColor: svgDocument.querySelector("text")?.parentElement?.getAttribute("stroke"),
 					gradients: svgDocument.querySelectorAll("linearGradient").length,
 				};
 			},
@@ -398,6 +399,10 @@ for (const theme of ["Light", "Dark"]) {
 		}
 		expect(rendered.gradients).toBe(5);
 		expect(rendered.labelColor).toBe(`rgb(${expectedLabelColor.join(", ")})`);
+		const surface = await page
+			.locator(".sankey-canvas")
+			.evaluate((canvas) => getComputedStyle(canvas).getPropertyValue("--surface").trim());
+		expect(rendered.haloColor).toBe(surface);
 	});
 }
 
