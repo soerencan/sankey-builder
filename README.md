@@ -1,6 +1,6 @@
 # Sankey Builder
 
-Build Sankey diagrams in the browser. Edit nodes and links, choose colors and alignment, and see the diagram update as you work. Enable **Show amounts** in the menu to include totals beside node names in the preview and image exports.
+Build Sankey diagrams in the browser. Edit nodes and links, choose colors and alignment, and see the diagram update as you work. Enable **Show values** (**Show amounts** in Budget Mode) in the menu to include totals beside node names in the preview and image exports.
 
 Open the top-left menu and turn on **Budget Mode** to view average monthly cash flow. Enter an amount, choose its frequency, and optionally assign a category to each link. Turning Budget Mode off restores the entered amounts in the diagram. Under the switch, choose from the browser’s currency list to format cash-flow amounts, Budget Split, and monthly diagram totals using your browser’s locale. Amount fields accept a comma or period as the decimal separator, and use the selected currency’s decimal places. Budget Mode defaults to EUR. Flow mode allows up to four decimal places. Choosing a currency preserves the precision of existing amounts. Browser saves and JSON files remember the mode, frequencies, categories, and currency.
 

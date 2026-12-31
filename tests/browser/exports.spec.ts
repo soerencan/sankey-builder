@@ -51,7 +51,7 @@ test.describe("localized amounts", () => {
 	test("shows optional node totals in the diagram and SVG export", async ({ page }) => {
 		await page.goto("./");
 
-		const toggle = page.getByRole("switch", { name: "Show amounts" });
+		const toggle = page.getByRole("switch", { name: "Show values" });
 		const salary = page.locator("#diagram text").filter({ hasText: "Salary" });
 		await openMenu(page);
 		await expect(toggle).not.toBeChecked();

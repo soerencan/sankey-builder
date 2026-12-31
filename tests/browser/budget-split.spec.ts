@@ -232,17 +232,19 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 
 	await openMenu(page);
 	await expect(dialog.getByRole("combobox", { name: "Color saturation" })).toHaveCount(0);
-	await expect(linkColors.locator("option")).toHaveText(["Solid", "Gradient"]);
-	await expect(linkColors).toHaveValue("solid");
-	await linkColors.selectOption("gradient");
+	await expect(dialog.getByRole("combobox", { name: "Item alignment" })).toBeVisible();
+	const cashFlowColors = dialog.getByRole("combobox", { name: "Cash flow colors" });
+	await expect(cashFlowColors.locator("option")).toHaveText(["Solid", "Gradient"]);
+	await expect(cashFlowColors).toHaveValue("solid");
+	await cashFlowColors.selectOption("gradient");
 	const incomeGradient = diagram.locator("#link-grad-0 stop");
 	await expect(incomeGradient.first()).toHaveCSS("stop-color", income);
 	await expect(incomeGradient.last()).toHaveCSS("stop-color", neutral);
 	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
 	await page.reload();
 	await openMenu(page);
-	await expect(linkColors).toHaveValue("gradient");
-	await linkColors.selectOption("solid");
+	await expect(cashFlowColors).toHaveValue("gradient");
+	await cashFlowColors.selectOption("solid");
 	await expect(strokes.first()).toHaveCSS("stroke", income);
 	await dialog.getByRole("button", { name: "Close" }).click();
 	await setMode(page, "flow");
@@ -250,5 +252,6 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await expect(strokes.first()).toHaveAttribute("stroke", "url(#link-grad-0)");
 	await expect(diagram.locator("linearGradient")).toHaveCount(5);
 	await openMenu(page);
+	await expect(dialog.getByRole("combobox", { name: "Node alignment" })).toBeVisible();
 	await expect(linkColors).toHaveValue("gradient");
 });
