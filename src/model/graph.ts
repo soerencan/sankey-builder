@@ -37,6 +37,11 @@ export function isComplete(link: Link): link is CompleteLink {
 	return link.source !== null && link.target !== null;
 }
 
+/** A zero-value link stays in the editor and JSON but carries no flow. */
+export function isActiveLink(link: Link): link is CompleteLink {
+	return isComplete(link) && link.value > 0;
+}
+
 export function withoutLinkId(link: Readonly<Link>): Omit<Link, "id"> {
 	const { id: _id, ...data } = link;
 	return data;

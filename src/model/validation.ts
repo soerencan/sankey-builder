@@ -1,5 +1,5 @@
 import type { CompleteLink, State } from "./graph";
-import { isComplete } from "./graph";
+import { isActiveLink, isComplete } from "./graph";
 
 // d3-sankey multiplies y-coordinates by link values; near Number.MAX_VALUE
 // that overflows into NaN geometry even though the value itself is finite.
@@ -28,10 +28,10 @@ export function validate(state: State): ValidationResult {
 				error: `A link cannot connect ${nameById.get(link.source) ?? link.source} to itself.`,
 			};
 		}
-		if (!Number.isFinite(link.value) || link.value <= 0) {
+		if (!Number.isFinite(link.value) || link.value < 0) {
 			return {
 				ok: false,
-				error: `${describeLink(index, link, nameById)} needs a value greater than 0.`,
+				error: `${describeLink(index, link, nameById)} needs a value of 0 or more.`,
 			};
 		}
 		if (link.value > MAX_LINK_VALUE) {
@@ -44,7 +44,7 @@ export function validate(state: State): ValidationResult {
 
 	const adjacency = new Map<string, string[]>();
 	for (const link of state.links) {
-		if (!isComplete(link)) continue;
+		if (!isActiveLink(link)) continue;
 		if (!adjacency.has(link.source)) adjacency.set(link.source, []);
 		adjacency.get(link.source)?.push(link.target);
 	}

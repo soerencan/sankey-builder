@@ -180,7 +180,7 @@ function normalizeEndpoint(value: unknown, nodeIds: Set<string>): string | null 
 }
 
 function isValidLinkValue(value: unknown): value is number {
-	return typeof value === "number" && value > 0 && value <= MAX_LINK_VALUE;
+	return typeof value === "number" && value >= 0 && value <= MAX_LINK_VALUE;
 }
 
 function normalizeLinkValue(value: unknown): number {

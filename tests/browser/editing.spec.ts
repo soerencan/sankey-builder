@@ -123,6 +123,65 @@ test("Budget Mode keeps link fields and header actions usable through the layout
 	}
 });
 
+test("zero amounts survive reloads and only positive flows appear in the diagram", async ({
+	page,
+}) => {
+	await page.goto("./");
+	const amounts = page.getByRole("textbox", { name: /^Value for link / });
+	const diagram = page.locator("#diagram svg");
+	const first = amounts.first();
+	await first.fill("0");
+	await first.blur();
+	await expect(diagram.locator("path")).toHaveCount(4);
+	await page.reload();
+	await expect(first).toHaveValue("0");
+
+	await setMode(page, "budget");
+	await page.getByRole("combobox", { name: "Category for link 1" }).selectOption("income");
+	await expect(first).toHaveValue("€0.00");
+	await expect(page.locator(".budget-rings")).toHaveCount(0);
+	await expect(page.getByText("Enter income above zero to see your budget split.")).toBeVisible();
+	for (const field of await amounts.all()) await field.fill("0");
+	await page.reload();
+	await expect(amounts).toHaveCount(5);
+	await expect(amounts.last()).toHaveValue("€0.00");
+	await expect(diagram).toHaveCount(0);
+
+	await first.fill("0.50");
+	await first.blur();
+	await expect(first).toHaveValue("€0.50");
+	await expect(diagram.locator("path")).toHaveCount(1);
+	await expect(page.locator(".budget-rings")).toBeVisible();
+	await setMode(page, "flow");
+	await expect(first).toHaveValue("0.5");
+	await first.fill("0");
+	await expect(diagram).toHaveCount(0);
+});
+
+test("invalid amounts keep the usual focus styling and restore on blur in both modes", async ({
+	page,
+}) => {
+	await page.goto("./");
+	const amount = page.getByRole("textbox", { name: "Value for link 1", exact: true });
+	const appearance = () =>
+		amount.evaluate((input) => {
+			const { borderColor, boxShadow, outline } = getComputedStyle(input);
+			return { borderColor, boxShadow, outline, rowHeight: input.parentElement?.offsetHeight };
+		});
+	for (const mode of ["flow", "budget"] as const) {
+		if (mode === "budget") await setMode(page, mode);
+		const original = await amount.inputValue();
+		await amount.focus();
+		const focused = await appearance();
+		await amount.fill("1..2");
+		await expect(amount).toHaveAccessibleDescription("Enter a number of 0 or more.");
+		await expect(page.getByText("Enter a number of 0 or more.")).toBeHidden();
+		expect(await appearance()).toEqual(focused);
+		await amount.blur();
+		await expect(amount).toHaveValue(original);
+	}
+});
+
 test.describe("currency amount editing", () => {
 	test.use({ locale: "de-DE" });
 
@@ -193,10 +252,10 @@ test.describe("currency amount editing", () => {
 		await amount.pressSequentially("asdf");
 		await expect(amount).toHaveValue("9876,54");
 		await expect(amount).not.toHaveAttribute("aria-invalid", "true");
-		await amount.fill("0");
+		await amount.fill("1..2");
 		await amount.press("Enter");
 		await expect(amount).toBeFocused();
-		await expect(amount).toHaveValue("0");
+		await expect(amount).toHaveValue("1..2");
 		await expect(amount).toHaveAttribute("aria-invalid", "true");
 		await amount.blur();
 		await expect(amount).toHaveValue(/^9\.876,54\s€$/);

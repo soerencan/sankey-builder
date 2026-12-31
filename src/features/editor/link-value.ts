@@ -1,6 +1,6 @@
 import { MAX_LINK_VALUE } from "../../model/validation";
 
-export type LinkValueInvalidReason = "format" | "precision" | "non-positive" | "above-maximum";
+export type LinkValueInvalidReason = "format" | "precision" | "above-maximum";
 
 export type LinkValueParse =
 	| { kind: "empty" }
@@ -14,7 +14,7 @@ export const DEFAULT_MAX_FRACTION_DIGITS = 4;
 /**
  * The fractional-digit cap is an input-format rule, counted on the raw
  * string, so excess precision cannot disappear through numeric conversion.
- * Check precision before positivity and magnitude so an input that violates
+ * Check precision before magnitude so an input that violates
  * several rules gets a consistent error.
  */
 export function parseLinkValue(
@@ -32,7 +32,6 @@ export function parseLinkValue(
 		return { kind: "invalid", reason: "precision" };
 
 	const value = Number(trimmed.replace(",", "."));
-	if (!(value > 0)) return { kind: "invalid", reason: "non-positive" };
 	if (value > MAX_LINK_VALUE) return { kind: "invalid", reason: "above-maximum" };
 	return { kind: "valid", value };
 }

@@ -76,6 +76,16 @@ describe("serializeDiagramExport", () => {
 });
 
 describe("parseImport round-trip", () => {
+	it("keeps a zero amount and its cash flow settings without repairs", () => {
+		const state = sampleState();
+		state.links[0] = { ...state.links[0], value: 0, category: "needs", frequency: "annually" };
+		const result = parseImport(serializeDiagramExport(state));
+		expect(result.ok).toBe(true);
+		if (!result.ok) throw new Error(result.error);
+		expect(result.repairs).toEqual([]);
+		expect(result.diagram.links.map(withoutLinkId)).toEqual(state.links.map(withoutLinkId));
+	});
+
 	it.each(["source-target", "static"])(
 		"defaults unsupported link color %s on import and export",
 		(value) => {

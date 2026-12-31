@@ -8,8 +8,7 @@ import {
 	sankeyRight,
 } from "d3-sankey";
 import { type LinkCategory, monthlyAverage } from "../../model/budget";
-import type { CompleteLink, Diagram, Node } from "../../model/graph";
-import { isComplete } from "../../model/graph";
+import { type CompleteLink, type Diagram, isActiveLink, type Node } from "../../model/graph";
 import type { Alignment } from "../../model/settings";
 import { aspectRatioOption } from "../../model/settings";
 
@@ -77,16 +76,15 @@ function toLayoutNode(node: PositionedNode): LayoutNode {
  * Positions nodes and links for the given diagram, returning plain data the
  * caller can draw without recomputing anything. `null` when there is nothing
  * to draw: d3-sankey throws a RangeError (`new Array(-1)`) on an empty node
- * list, and produces NaN geometry rather than throwing on zero complete
- * links.
+ * list, and produces NaN geometry without a positive flow.
  */
 export function layoutDiagram(
 	diagram: Readonly<Diagram>,
 	mode = diagram.settings.mode,
 ): SankeyLayout | null {
 	if (diagram.nodes.length === 0) return null;
-	const completeLinks: CompleteLink[] = diagram.links.filter(isComplete);
-	if (completeLinks.length === 0) return null;
+	const activeLinks = diagram.links.filter(isActiveLink);
+	if (activeLinks.length === 0) return null;
 
 	const { width, height } = aspectRatioOption(diagram.settings.aspectRatio);
 
@@ -95,7 +93,7 @@ export function layoutDiagram(
 	// spread is a full copy.
 	const working = {
 		nodes: diagram.nodes.map((n) => ({ ...n })),
-		links: completeLinks.map((link) => ({
+		links: activeLinks.map((link) => ({
 			...link,
 			value: mode === "budget" ? monthlyAverage(link.value, link.frequency) : link.value,
 		})),

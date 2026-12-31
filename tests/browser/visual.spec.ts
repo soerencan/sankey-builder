@@ -31,7 +31,7 @@ for (const width of [390, 1280]) {
 	});
 
 	for (const colorScheme of ["light", "dark"] as const) {
-		test(`edited layout with validation feedback at ${width}px in ${colorScheme}`, async ({
+		test(`edited layout with an invalid amount and import notice at ${width}px in ${colorScheme}`, async ({
 			page,
 		}) => {
 			await page.setViewportSize({ width, height: 900 });
@@ -51,11 +51,9 @@ for (const width of [390, 1280]) {
 			await expect(page.locator("#io-notice")).toContainText("doesn't look like a diagram export");
 			await expect(page.getByRole("button", { name: "Dismiss", exact: true })).toBeVisible();
 			const value = page.getByRole("textbox", { name: "Value for link 1", exact: true });
-			await value.fill("0");
+			await value.fill("1..2");
 			await expect(value).toHaveAttribute("aria-invalid", "true");
-			await expect(
-				page.getByText("Enter a plain number greater than 0.", { exact: true }),
-			).toBeVisible();
+			await expect(value).toBeFocused();
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 				true,
 			);

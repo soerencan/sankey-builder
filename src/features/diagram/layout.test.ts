@@ -108,6 +108,16 @@ describe("layoutDiagram", () => {
 		expect(layoutDiagram(diagramOf(state))).toBeNull();
 	});
 
+	it.each(["flow", "budget"] as const)("omits zero-value links from the %s layout", (mode) => {
+		const state = defaultState();
+		state.links[0].value = 0;
+		const withoutFirst = { ...state, links: state.links.slice(1) };
+		expect(layoutDiagram(state, mode)).toEqual(layoutDiagram(withoutFirst, mode));
+
+		for (const link of state.links) link.value = 0;
+		expect(layoutDiagram(state, mode)).toBeNull();
+	});
+
 	it("positions every node and every complete link for the default graph", () => {
 		const state = defaultState();
 

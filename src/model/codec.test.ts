@@ -149,7 +149,7 @@ describe("normalizeState", () => {
 			["does not round a stored decimal below the 4-digit input cap", 0.123456, 0.123456],
 			["coerces a legacy null (blank mid-edit row) to 1", null, 1],
 			["coerces a negative value to 1", -3, 1],
-			["coerces zero to 1", 0, 1],
+			["keeps zero", 0, 0],
 			["coerces an out-of-range value to 1", 1e16, 1],
 			["coerces a non-number value to 1", "abc", 1],
 			["coerces a numeric string to 1 (no lenient parsing)", "5", 1],

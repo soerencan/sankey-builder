@@ -475,25 +475,6 @@ select,
 	color: var(--ink);
 }
 
-/* --danger carries its own light/dark variants, so the error ring reads in
-   both themes. The box-shadow stays visible under the accent :focus-visible
-   outline the field also gets while being typed in. */
-.link-value[aria-invalid="true"] {
-	border-color: var(--danger);
-	box-shadow: 0 0 0 2px var(--danger);
-}
-
-/* Keep validation below all fields in both inline and compact link rows. */
-.field-error {
-	grid-column: 1 / -1;
-	color: var(--danger);
-	font-size: 0.8rem;
-}
-
-.field-error:empty {
-	display: none;
-}
-
 .link-delete {
 	grid-column: 3;
 }
@@ -976,10 +957,6 @@ input[role="switch"]:checked::before {
 		.link-value {
 			margin-inline-start: 2.5rem;
 			flex: 1;
-		}
-
-		.field-error {
-			flex-basis: 100%;
 		}
 	}
 }

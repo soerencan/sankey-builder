@@ -50,7 +50,7 @@ describe("node & link editing", () => {
 		expect(document.contains(valueInput)).toBe(true);
 		expect(getStoredState().links[0].value).toBe(1600);
 
-		valueInput.value = "0";
+		valueInput.value = "1..2";
 		fireInput(valueInput);
 		// Draft state renders on the next microtask, unlike a committed action.
 		await tick();
@@ -88,7 +88,7 @@ describe("node & link editing", () => {
 		expect(getStoredState().links[0].value).toBe(20);
 	});
 
-	it("shows an inline, accessible error message for an invalid link value and clears it once valid", async () => {
+	it("describes an invalid link value to assistive technology and clears the description once valid", async () => {
 		mountApp();
 
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");
@@ -101,20 +101,20 @@ describe("node & link editing", () => {
 
 		expect(errorEl.textContent).toBe("");
 
-		valueInput.value = "0";
+		valueInput.value = "1..2";
 		fireInput(valueInput);
 		await tick();
 
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
-		expect(errorEl.textContent).toBe("Enter a plain number greater than 0.");
+		expect(errorEl.textContent).toBe("Enter a number of 0 or more.");
 
 		// The message clears only once the value becomes valid or blank.
-		valueInput.value = "0.0";
+		valueInput.value = "1..23";
 		fireInput(valueInput);
 		await tick();
 
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
-		expect(errorEl.textContent).toBe("Enter a plain number greater than 0.");
+		expect(errorEl.textContent).toBe("Enter a number of 0 or more.");
 
 		valueInput.value = "20";
 		fireInput(valueInput);
@@ -169,9 +169,8 @@ describe("node & link editing", () => {
 		fireInput(valueInput);
 		await tick();
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
-		expect(errorEl.textContent).toBe("Enter a plain number greater than 0.");
+		expect(errorEl.textContent).toBe("Enter a number of 0 or more.");
 
-		// Precision wins over non-positive.
 		valueInput.value = "0.00000";
 		fireInput(valueInput);
 		await tick();
@@ -193,7 +192,7 @@ describe("node & link editing", () => {
 		expect(getStoredState().links[0].value).toBe(1600);
 	});
 
-	it("intercepts the 4-decimal cap at beforeinput (block keystroke, truncate paste)", async () => {
+	it("intercepts the 4-decimal cap at beforeinput (block keystroke, truncate paste)", () => {
 		mountApp();
 
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");
@@ -249,12 +248,9 @@ describe("node & link editing", () => {
 		expect(beforeinput({ inputType: "insertFromPaste", data: "0.00001" }).defaultPrevented).toBe(
 			true,
 		);
-		// The truncated value and caret are synchronous DOM writes; the
-		// aria-invalid marker is a render on the next microtask.
 		expect(valueInput.value).toBe("0.0000");
-		await tick();
-		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
-		expect(getStoredState().links[0].value).toBe(12.3456);
+		expect(valueInput.hasAttribute("aria-invalid")).toBe(false);
+		expect(getStoredState().links[0].value).toBe(0);
 
 		// Unsupported characters leave the selected amount intact.
 		valueInput.value = "12.3456";
@@ -342,12 +338,12 @@ describe("node & link editing", () => {
 		expect(errorEl).not.toBeNull();
 		if (!errorEl) throw new Error("unreachable");
 
-		valueInput.value = "0";
+		valueInput.value = "1..2";
 		fireInput(valueInput);
 		await tick();
 
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
-		expect(errorEl.textContent).toBe("Enter a plain number greater than 0.");
+		expect(errorEl.textContent).toBe("Enter a number of 0 or more.");
 
 		// An unrelated rename's re-render must leave the row's draft intact.
 		const nameInput = byRole<HTMLInputElement>(document, "textbox", "Name for Salary");
@@ -357,9 +353,9 @@ describe("node & link editing", () => {
 		// Identity, not attribute equality: a rebuilt row would carry the same
 		// defaults on a detached node and pass while the draft was lost.
 		expect(byRole<HTMLInputElement>(document, "textbox", "Value for link 1")).toBe(valueInput);
-		expect(valueInput.value).toBe("0");
+		expect(valueInput.value).toBe("1..2");
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
-		expect(errorEl.textContent).toBe("Enter a plain number greater than 0.");
+		expect(errorEl.textContent).toBe("Enter a number of 0 or more.");
 
 		// The rename must actually have reached the app.
 		const n1Option = requireElement<HTMLOptionElement>(
@@ -397,7 +393,7 @@ describe("node & link editing", () => {
 		const errorBefore = document.getElementById("error")?.textContent;
 		const noticeBefore = document.getElementById("io-notice")?.textContent;
 
-		valueInput.value = "0";
+		valueInput.value = "1..2";
 		fireInput(valueInput);
 		await tick();
 
@@ -427,7 +423,7 @@ describe("node & link editing", () => {
 		// index shifts. Rows keyed by index would hand it the deleted row's
 		// state.
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 3");
-		valueInput.value = "0";
+		valueInput.value = "1..2";
 		fireInput(valueInput);
 		await tick();
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
@@ -438,11 +434,11 @@ describe("node & link editing", () => {
 		expect(document.querySelectorAll("#link-editor .link-row")).toHaveLength(4);
 		const survivingValueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 2");
 		expect(survivingValueInput).toBe(valueInput);
-		expect(survivingValueInput.value).toBe("0");
+		expect(survivingValueInput.value).toBe("1..2");
 		expect(survivingValueInput.getAttribute("aria-invalid")).toBe("true");
 		const describedbyId = survivingValueInput.getAttribute("aria-describedby");
 		const errorEl = describedbyId ? document.getElementById(describedbyId) : null;
-		expect(errorEl?.textContent).toBe("Enter a plain number greater than 0.");
+		expect(errorEl?.textContent).toBe("Enter a number of 0 or more.");
 
 		// The other surviving link (n1->n3, untouched, now row 0) is unaffected.
 		const otherValueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");

@@ -23,12 +23,12 @@ Open [localhost:8000/sankey-builder/](http://localhost:8000/sankey-builder/). Th
 
 ## Layout and theme
 
-The page switches to its medium layout at 48rem and its wide layout at 64rem (768px and 1024px at the default font size). Budget Mode also changes its cash-flow rows at 32.875rem (526px). Screenshot tests cover default layouts at 390px, 768px, and 1280px, plus long names, field errors, and import notices at 390px and 1280px, in both themes. Check 525px, 526px, 527px, 767px, 768px, 769px, 1023px, 1024px, and 1025px around the transitions, plus 1440px, 600px, 360px, 320px, and 280px. Use both light and dark themes.
+The page switches to its medium layout at 48rem and its wide layout at 64rem (768px and 1024px at the default font size). Budget Mode also changes its cash-flow rows at 32.875rem (526px). Screenshot tests cover default layouts at 390px, 768px, and 1280px, plus long names, invalid amount drafts, and import notices at 390px and 1280px, in both themes. Check 525px, 526px, 527px, 767px, 768px, 769px, 1023px, 1024px, and 1025px around the transitions, plus 1440px, 600px, 360px, 320px, and 280px. Use both light and dark themes.
 
 - [ ] Keyboard and screen-reader navigation follow the document order: header and notices, diagram, Nodes, Links, footer.
 - [ ] The diagram panel spans the available content width above the Data card. In wide layouts, Nodes takes one third and Links takes two thirds of the Data card width. In Budget Mode, Budget Items and Cash Flows take 28% and 72% respectively. They stack in that order in medium and compact layouts. Check both transitions for overlap or unusably narrow controls.
 - [ ] At the remaining widths, headings and actions stay legible without collisions or horizontal page overflow.
-- [ ] Compact link rows put source and target on separate rows, followed by value and Delete together, with the drag handle beside the source. In Budget Mode below 526px, Source, Target, Amount, and Frequency each have their own line, followed by Category and Delete together. From 526px through 767px, Source and Target share the first line and the remaining controls share the second. Medium and wide link rows stay horizontal. Field errors remain readable.
+- [ ] Compact link rows put source and target on separate rows, followed by value and Delete together, with the drag handle beside the source. In Budget Mode below 526px, Source, Target, Amount, and Frequency each have their own line, followed by Category and Delete together. From 526px through 767px, Source and Target share the first line and the remaining controls share the second. Medium and wide link rows stay horizontal.
 - [ ] In medium and wide link rows, `888888888.88` fits fully in the value input, and Source and Target share the remaining width equally after the handle, value, Delete, gaps, and both Budget Mode dropdowns when shown. Compact value inputs retain their alignment with Source and Target; at 280px, horizontal scrolling within the input for this value is an accepted limitation.
 - [ ] Add node and Add link sit below their lists as foreground-colored plus icons and text, with no persistent background or visible border. Their rounded hover backgrounds and keyboard focus outlines remain visible.
 - [ ] Scrolling follows normal document flow. Keyboard focus brings controls into view without unexpected jumps.
@@ -78,8 +78,10 @@ SortableJS uses a floating clone on all platforms (`forceFallback`). Playwright 
 
 The editor accepts either a period or comma as the decimal separator. In Budget Mode it uses the selected currency’s decimal places. In Flow mode it allows four. It ignores characters other than digits and decimal separators, blocks extra typed decimal places, and truncates over-precise pasted or dropped decimals. When an event does not expose its text through `data`, or composition input bypasses that interception, validation must still keep the invalid draft out of saved state and diagram geometry. Test native editing events, not only scripted input dispatches.
 
-- [ ] In Chrome, Safari, and Firefox, paste `1.23456789` into an empty value field. Record whether it truncates to `1.2345` or shows an inline error. Repeat with JPY, EUR, and KWD and confirm the caps are zero, two, and three digits for either separator. Truncated input updates the diagram; an invalid draft leaves the last committed value unchanged.
-- [ ] Drop the same text into a value field. Check truncation or inline validation according to the browser's event behavior.
+- [ ] In both modes, enter `0` in an amount field. The flow disappears, the row remains editable, and reloading preserves zero. Set all amounts to zero and check the empty preview. Restore a positive amount and check that its flow returns.
+- [ ] In both modes, enter `1..2` in an amount field. The normal focus ring stays visible, no error appears below the field, and the next row stays in place. Leaving the field restores the last valid amount.
+- [ ] In Chrome, Safari, and Firefox, paste `1.23456789` into an empty value field. Check whether it truncates to `1.2345` or stays as a draft until the field loses focus. Repeat with JPY, EUR, and KWD and confirm the caps are zero, two, and three digits for either separator. Truncated input updates the diagram; an invalid draft leaves the last committed value unchanged.
+- [ ] Drop the same text into a value field. Check the same truncation and restoration behavior.
 - [ ] With a mobile input method editor (IME), enter an over-precise value. Confirm validation catches any input that bypasses the keystroke limit.
 
 ## Import, export, and notices
@@ -89,4 +91,4 @@ Playwright covers the JSON download/upload round trip and default-size SVG/PNG e
 - [ ] Change the aspect ratio and confirm PNG dimensions are twice the SVG's logical dimensions. Resizing only the preview does not change them.
 - [ ] Check PNG output with single-color links. In installed Safari, also repeat gradient exports, where image loading and rasterization can differ from Playwright's WebKit build.
 - [ ] At 360px, notices and their Dismiss button remain readable without overlap or horizontal overflow. At 390px, check other notice messages and stacked notices.
-- [ ] With a screen reader, check polite notice announcements. Repeated invalid value drafts produce inline errors without repeated page-level announcements. An unrelated action does not reannounce unchanged notices.
+- [ ] With a screen reader, check polite notice announcements. Invalid drafts keep their accessible field descriptions without triggering page-level announcements. An unrelated action does not reannounce unchanged notices.

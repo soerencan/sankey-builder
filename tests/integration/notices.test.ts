@@ -148,13 +148,13 @@ describe("NoticeRegion: consolidated notice slots", () => {
 		mountApp();
 
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");
-		valueInput.value = "0";
+		valueInput.value = "1..2";
 		fireInput(valueInput);
 		await tick();
 
 		const describedbyId = valueInput.getAttribute("aria-describedby");
 		const fieldError = describedbyId ? document.getElementById(describedbyId) : null;
-		expect(fieldError?.textContent).toBe("Enter a plain number greater than 0.");
+		expect(fieldError?.textContent).toBe("Enter a number of 0 or more.");
 
 		const noticeRegion = requireElement<HTMLElement>(".notice-region");
 		expect(fieldError).not.toBeNull();

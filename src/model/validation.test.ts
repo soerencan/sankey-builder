@@ -12,14 +12,13 @@ describe("validate", () => {
 		it.each<[string, number]>([
 			["NaN (the blank-field mid-edit case)", Number.NaN],
 			["Infinity", Number.POSITIVE_INFINITY],
-			["zero", 0],
 			["a negative value", -5],
 		])("rejects %s", (_label, value) => {
 			const state = defaultState();
 			state.links[0].value = value;
 			expect(validate(state)).toEqual({
 				ok: false,
-				error: "Link 1 (Salary to Budget) needs a value greater than 0.",
+				error: "Link 1 (Salary to Budget) needs a value of 0 or more.",
 			});
 		});
 
@@ -28,7 +27,7 @@ describe("validate", () => {
 			state.links.push({ id: "l4", source: "n1", target: "n3", value: -1 });
 			expect(validate(state)).toEqual({
 				ok: false,
-				error: "Link 6 (Salary to Budget) needs a value greater than 0.",
+				error: "Link 6 (Salary to Budget) needs a value of 0 or more.",
 			});
 		});
 	});
@@ -82,7 +81,7 @@ describe("validate", () => {
 
 		it("ignores an incomplete link's value even when it would otherwise be invalid", () => {
 			const state = defaultState();
-			state.links.push({ id: "l4", source: null, target: "n2", value: 0 });
+			state.links.push({ id: "l4", source: null, target: "n2", value: -1 });
 			expect(validate(state)).toEqual({ ok: true });
 		});
 
@@ -104,6 +103,15 @@ describe("validate", () => {
 	});
 
 	describe("cycle detection", () => {
+		it("ignores a zero-value return link until it carries a flow", () => {
+			const state = defaultState();
+			const reverse = { id: "reverse", source: "n3", target: "n1", value: 0 };
+			state.links.push(reverse);
+			expect(validate(state)).toEqual({ ok: true });
+			reverse.value = 1;
+			expect(validate(state).ok).toBe(false);
+		});
+
 		it("reports a simple 2-node cycle by node names", () => {
 			const state: State = {
 				nodes: [
@@ -158,12 +166,12 @@ describe("validate", () => {
 		it("falls back to the raw id when a dangling link also has a bad value", () => {
 			const state: State = {
 				nodes: [{ id: "n1", name: "A", colorIndex: 0 }],
-				links: [{ id: "l1", source: "n1", target: "missing", value: 0 }],
+				links: [{ id: "l1", source: "n1", target: "missing", value: -1 }],
 				settings: defaultState().settings,
 			};
 			expect(validate(state)).toEqual({
 				ok: false,
-				error: "Link 1 (A to missing) needs a value greater than 0.",
+				error: "Link 1 (A to missing) needs a value of 0 or more.",
 			});
 		});
 	});
@@ -193,7 +201,7 @@ describe("validate", () => {
 			};
 			expect(validate(state)).toEqual({
 				ok: false,
-				error: "Link 2 (B to A) needs a value greater than 0.",
+				error: "Link 2 (B to A) needs a value of 0 or more.",
 			});
 		});
 	});

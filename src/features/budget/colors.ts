@@ -1,5 +1,5 @@
 import { type BudgetCategory, type BudgetColors, DEFAULT_BUDGET_COLORS } from "../../model/budget";
-import { isComplete, type Link, type Node } from "../../model/graph";
+import { isActiveLink, type Link, type Node } from "../../model/graph";
 
 export function createBudgetItemColorResolver(
 	links: readonly Link[],
@@ -8,7 +8,7 @@ export function createBudgetItemColorResolver(
 	const categoryByItem = new Map<string, BudgetCategory>();
 	const incomeSources = new Set<string>();
 	for (const link of links) {
-		if (!isComplete(link)) continue;
+		if (!isActiveLink(link)) continue;
 		if (link.category === "income") incomeSources.add(link.source);
 		const category = link.category ?? "unallocated";
 		for (const id of [link.source, link.target]) {

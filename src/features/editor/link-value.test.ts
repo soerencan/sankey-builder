@@ -13,15 +13,13 @@ describe("parseLinkValue", () => {
 		["value with surrounding whitespace", "  7  ", { kind: "valid", value: 7 }],
 		["exactly 4 fractional digits", "0.1234", { kind: "valid", value: 0.1234 }],
 		["exactly the cap", "1000000000000000", { kind: "valid", value: MAX_LINK_VALUE }],
-		["zero", "0", { kind: "invalid", reason: "non-positive" }],
-		["all-zero decimal", "0.0000", { kind: "invalid", reason: "non-positive" }],
-		// A sign isn't part of the plain-decimal format, so never non-positive.
+		["zero", "0", { kind: "valid", value: 0 }],
+		["all-zero decimal", "0.0000", { kind: "valid", value: 0 }],
 		["negative value", "-1", { kind: "invalid", reason: "format" }],
 		// Format wins over above-maximum.
 		["exponent notation", "1e5", { kind: "invalid", reason: "format" }],
 		["exponent notation above the cap", "1e20", { kind: "invalid", reason: "format" }],
 		["more than 4 fractional digits", "0.12345", { kind: "invalid", reason: "precision" }],
-		// Precision wins over non-positive.
 		["all-zero decimal with excess precision", "0.00000", { kind: "invalid", reason: "precision" }],
 		["decimal comma", "1,025", { kind: "valid", value: 1.025 }],
 		["mixed separators", "1,000.50", { kind: "invalid", reason: "format" }],

@@ -240,7 +240,7 @@ describe("row reordering", () => {
 		mountApp();
 
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");
-		valueInput.value = "0";
+		valueInput.value = "1..2";
 		fireInput(valueInput);
 		await tick();
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
@@ -252,7 +252,7 @@ describe("row reordering", () => {
 		// Same element, now at row 1: the draft follows the link, not the index.
 		const movedValueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 2");
 		expect(movedValueInput).toBe(valueInput);
-		expect(movedValueInput.value).toBe("0");
+		expect(movedValueInput.value).toBe("1..2");
 		expect(movedValueInput.getAttribute("aria-invalid")).toBe("true");
 
 		// The link now at row 0 (the one that was displaced) is unaffected.
@@ -265,7 +265,7 @@ describe("row reordering", () => {
 		mountApp();
 
 		const valueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 1");
-		valueInput.value = "0";
+		valueInput.value = "1..2";
 		fireInput(valueInput);
 		await tick();
 		expect(valueInput.getAttribute("aria-invalid")).toBe("true");
@@ -281,7 +281,7 @@ describe("row reordering", () => {
 
 		const movedValueInput = byRole<HTMLInputElement>(document, "textbox", "Value for link 2");
 		expect(movedValueInput).toBe(valueInput);
-		expect(movedValueInput.value).toBe("0");
+		expect(movedValueInput.value).toBe("1..2");
 		expect(movedValueInput.getAttribute("aria-invalid")).toBe("true");
 	});
 

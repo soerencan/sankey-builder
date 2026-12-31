@@ -38,8 +38,7 @@ function linkValueErrorMessage(reason: LinkValueInvalidReason, maxFractionDigits
 		case "above-maximum":
 			return `Enter a number no greater than ${MAX_LINK_VALUE}.`;
 		case "format":
-		case "non-positive":
-			return "Enter a plain number greater than 0.";
+			return "Enter a number of 0 or more.";
 	}
 }
 
@@ -268,12 +267,7 @@ export function LinkRow({
 			>
 				<Icon id="icon-delete" />
 			</button>
-			{/*
-				Last in DOM order so grid auto-placement gives it a fresh implicit
-				row; placed earlier it would push Delete onto its own row whenever an
-				error shows. Always present so aria-describedby has a stable target.
-			*/}
-			<span class="field-error" id={linkValueErrorId(link.id)}>
+			<span hidden id={linkValueErrorId(link.id)}>
 				{activeDraft?.message}
 			</span>
 		</div>

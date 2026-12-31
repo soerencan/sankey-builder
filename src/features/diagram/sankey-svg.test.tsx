@@ -39,6 +39,17 @@ beforeEach(() => {
 });
 
 describe("SankeySvg", () => {
+	it("ignores zero-value flows when drawing paths and choosing budget item colors", () => {
+		const state = defaultState();
+		const container = document.createElement("div");
+		mount(container, diagramOf(state), "budget");
+		const original = container.innerHTML;
+
+		state.links.push({ ...state.links[0], id: "inactive", category: "income", value: 0 });
+		mount(container, diagramOf(state), "budget");
+		expect(container.innerHTML).toBe(original);
+	});
+
 	it("renders an SVG with node rects, link paths, and labels for the default graph", () => {
 		const state = defaultState();
 		const container = document.createElement("div");
