@@ -245,7 +245,9 @@ test("zero amounts survive reloads and only positive flows appear in the diagram
 	await expect(first).toHaveValue("0");
 
 	await setMode(page, "budget");
-	await page.getByRole("combobox", { name: "Category for link 1" }).selectOption("income");
+	await page
+		.getByRole("combobox", { name: "Category for link 2" })
+		.selectOption({ label: "Transfer" });
 	await expect(first).toHaveValue("€0.00");
 	await expect(page.locator(".budget-rings")).toHaveCount(0);
 	await expect(page.getByText("Enter income above zero to see your budget split.")).toBeVisible();
@@ -297,8 +299,8 @@ test.describe("currency amount editing", () => {
 		await page.goto("./");
 		await setMode(page, "budget");
 		await page
-			.getByRole("combobox", { name: "Category for link 1", exact: true })
-			.selectOption("income");
+			.getByRole("combobox", { name: "Category for link 2", exact: true })
+			.selectOption({ label: "Transfer" });
 
 		const amount = page.getByRole("textbox", { name: "Amount for link 1", exact: true });
 		const income = page.getByRole("region", { name: "Budget Split" }).getByRole("listitem").first();

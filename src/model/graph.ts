@@ -74,11 +74,11 @@ export function defaultState(): State {
 			{ id: "n6", name: "Savings", colorIndex: 5, swatch: "#a1ad61" },
 		],
 		links: [
-			{ id: nextLinkId(), source: "n1", target: "n3", value: 1600 },
-			{ id: nextLinkId(), source: "n2", target: "n3", value: 400 },
-			{ id: nextLinkId(), source: "n3", target: "n4", value: 1000 },
-			{ id: nextLinkId(), source: "n3", target: "n5", value: 600 },
-			{ id: nextLinkId(), source: "n3", target: "n6", value: 400 },
+			{ id: nextLinkId(), source: "n1", target: "n3", value: 1600, category: "income" },
+			{ id: nextLinkId(), source: "n2", target: "n3", value: 400, category: "income" },
+			{ id: nextLinkId(), source: "n3", target: "n4", value: 1000, category: "needs" },
+			{ id: nextLinkId(), source: "n3", target: "n5", value: 600, category: "wants" },
+			{ id: nextLinkId(), source: "n3", target: "n6", value: 400, category: "savings" },
 		],
 		settings: { ...DEFAULT_SETTINGS },
 	};

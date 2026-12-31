@@ -98,13 +98,9 @@ describe("deleteNode", () => {
 
 	it("keeps links that don't reference the deleted node", () => {
 		const state = defaultState();
+		const remaining = state.links.filter((link) => link.target !== "n4").map(withoutLinkId);
 		deleteNode(state, "n4");
-		expect(state.links.map(withoutLinkId)).toEqual([
-			{ source: "n1", target: "n3", value: 1600 },
-			{ source: "n2", target: "n3", value: 400 },
-			{ source: "n3", target: "n5", value: 600 },
-			{ source: "n3", target: "n6", value: 400 },
-		]);
+		expect(state.links.map(withoutLinkId)).toEqual(remaining);
 	});
 
 	it("prunes only links referencing the deleted id, leaving null endpoints untouched", () => {

@@ -92,8 +92,8 @@ test.describe("localized amounts", () => {
 		await page.keyboard.press("Escape");
 		await setMode(page, "budget");
 		await page
-			.getByRole("combobox", { name: "Category for link 1", exact: true })
-			.selectOption("income");
+			.getByRole("combobox", { name: "Category for link 2", exact: true })
+			.selectOption({ label: "Transfer" });
 		await expect(income).toHaveText("Income 1.600,00 € (100 %)");
 		await openMenu(page);
 		await expect(currency).toHaveValue("EUR");
@@ -166,9 +166,6 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	await picker.getByRole("button", { name: "Deep Teal", exact: true }).click();
 	await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#297c71");
 	await setMode(page, "budget");
-	await page
-		.getByRole("combobox", { name: "Category for link 1", exact: true })
-		.selectOption("income");
 	const categoryButton = page.getByRole("button", { name: "Color for Income", exact: true });
 	await page.setViewportSize({ width: 280, height: 360 });
 	await categoryButton.click();

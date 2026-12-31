@@ -11,6 +11,11 @@ test("keeps monthly amounts and color pickers available without income", async (
 	const categories = ["Income", "Needs", "Wants", "Savings"];
 	const legend = panel.getByRole("listitem");
 
+	// A saved copy of the old example has the same links, all set to Transfer.
+	for (const field of await page.getByRole("combobox", { name: /Category for link/ }).all()) {
+		await field.selectOption({ label: "Transfer" });
+	}
+	await page.reload();
 	await expect(hint).toBeVisible();
 	await expect(legend).toHaveText(categories.map((name) => `${name} €0.00`));
 	for (const name of categories) {
@@ -43,27 +48,26 @@ test("keeps monthly amounts and color pickers available without income", async (
 	);
 });
 
-test("shows the monthly split of tagged income with a stacked legend at every width", async ({
+test("shows the default 50/30/20 split and updates monthly totals at every width", async ({
 	page,
 }) => {
 	await page.goto("./");
 	const monthlyAverage = page.getByRole("region", { name: "Monthly Average", exact: true });
 	const panel = monthlyAverage.getByRole("region", { name: "Budget Split", exact: true });
 	const legend = panel.getByRole("listitem");
-	const category = (row: number) =>
-		page.getByRole("combobox", { name: `Category for link ${row}` });
 	const amount = (row: number) => page.getByRole("textbox", { name: `Amount for link ${row}` });
 
 	await setMode(page, "budget");
-	await category(3).selectOption("needs");
-	await category(1).selectOption("income");
-	await category(2).selectOption("income");
+	await expect(legend).toHaveText([
+		"Income €2,000.00 (100%)",
+		"Needs €1,000.00 (50%)",
+		"Wants €600.00 (30%)",
+		"Savings €400.00 (20%)",
+	]);
 	await amount(2).fill("1200");
 	await page.getByRole("combobox", { name: "Frequency for link 2" }).selectOption("quarterly");
 	await amount(3).fill("960");
-	await category(4).selectOption("wants");
 	await amount(4).fill("540");
-	await category(5).selectOption("savings");
 
 	await expect(monthlyAverage.getByRole("heading", { level: 2 })).toHaveText("Monthly Average");
 	await expect(monthlyAverage.getByRole("heading", { level: 3 })).toHaveText([
@@ -195,8 +199,7 @@ test("switching modes shows cash-flow colors in the category dropdown and restor
 	await setMode(page, "budget");
 	const category = (row: number) =>
 		page.getByRole("combobox", { name: `Category for link ${row}` });
-	await category(1).selectOption("income");
-	await category(3).selectOption("needs");
+	await category(2).selectOption({ label: "Transfer" });
 	const diagram = page.getByRole("img", { name: "Sankey diagram" });
 	const fills = diagram.locator("rect");
 	const strokes = diagram.locator("path");
