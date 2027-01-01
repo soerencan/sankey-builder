@@ -215,6 +215,10 @@ body {
 	width: min(100%, 32.5rem);
 }
 
+.budget-split-body:has(.budget-rings .budget-amount) {
+	margin-inline: -0.5rem;
+}
+
 .budget-rings {
 	fill: var(--ink);
 	text-rendering: geometricPrecision;
@@ -242,7 +246,7 @@ body {
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	font-size: clamp(0.875rem, 4.5cqi, 1rem);
+	font-size: var(--split-font-size, clamp(0.875rem, 4.5cqi, 1rem));
 	line-height: 1.75;
 	text-align: center;
 	text-wrap: balance;

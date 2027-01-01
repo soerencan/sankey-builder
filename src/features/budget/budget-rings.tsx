@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "preact/hooks";
 import type { BudgetCategory } from "../../model/budget";
 
 interface Entry {
@@ -16,7 +17,7 @@ const outerEdge = allocationRadius + strokeWidth / 2;
 const labelGap = 9;
 
 function halfWidth(amounts: boolean) {
-	return amounts ? 270 : 236;
+	return amounts ? 280 : 236;
 }
 
 type Point = [number, number];
@@ -46,9 +47,9 @@ function innerLabels(
 	// The two midpoints are opposite one another. Keep the labels on the
 	// same side of the horizontal axis as their arcs, even above 200% spent.
 	const [incomeX, incomeY] = point(fraction / 2, innerEdge);
-	// Slide the two labels past each other as the anchors approach twelve
-	// and six, so neither connector needs to turn back on itself.
-	const elbow = Math.min(50, incomeX);
+	// Percentages can slide past each other near twelve and six. With amounts
+	// reserve the full row width even for a sliver of overallocation.
+	const elbow = amounts ? 63 : Math.min(50, incomeX);
 	const lineEnd = elbow - 9;
 	const textEdge = lineEnd - labelGap;
 	const rowDistance = 31 - Math.max(0, 36 - elbow) / 5;
@@ -58,13 +59,15 @@ function innerLabels(
 		const x = side * textEdge;
 		const y = direction * rowDistance - (amounts ? 4 : 0);
 		const lineY = amounts ? y - 8 : y;
-		const points: Point[] = [
-			[side * incomeX, side * incomeY],
-			[side * elbow, lineY],
-			[side * lineEnd, lineY],
-		];
+		const points: Point[] = [[side * incomeX, side * incomeY]];
+		if (incomeX < elbow) {
+			// Route around the text instead of cutting across the amount.
+			points.push([side * elbow, direction * 52]);
+		}
+		points.push([side * elbow, lineY], [side * lineEnd, lineY]);
 		// Leave room for the far corner of each two-line label inside the rim.
-		return { entry, x, y, available: 69 + textEdge, anchor: side === -1 ? "start" : "end", points };
+		const available = (amounts ? 63 : 69) + textEdge;
+		return { entry, x, y, available, anchor: side === -1 ? "start" : "end", points };
 	});
 }
 
@@ -78,7 +81,7 @@ function outerLabels(arcs: { entry: Entry; mid: number }[], amounts: boolean): C
 	for (const { entry, mid, start } of ordered) {
 		const [sx, sy] = start;
 		let side = mid <= 0.5 ? 1 : -1;
-		const gap = amounts ? 50 : 34;
+		const gap = amounts ? 56 : 34;
 		const bend = Math.abs(sx) < (amounts && sy < 0 ? 98 : 78);
 		let [x, y] = bend ? point(mid, amounts ? 174 : 166) : start;
 		const neighbor = (direction: number) =>
@@ -98,7 +101,7 @@ function outerLabels(arcs: { entry: Entry; mid: number }[], amounts: boolean): C
 		}
 		const points: Point[] = [start];
 		if (bend || sy !== y) points.push([x, y]);
-		const lineEnd = x + side * 23;
+		const lineEnd = x + side * (amounts ? 12 : 20);
 		points.push([lineEnd, y]);
 		const textEdge = lineEnd + side * labelGap;
 		placed.push({
@@ -115,7 +118,7 @@ function outerLabels(arcs: { entry: Entry; mid: number }[], amounts: boolean): C
 
 let measureContext: CanvasRenderingContext2D | null = null;
 function labelFontSize(labels: Callout[], amounts: boolean) {
-	const size = amounts ? 20 : 24;
+	const size = amounts ? 24 : 28;
 	measureContext ??= document.createElement("canvas").getContext("2d");
 	if (!measureContext) return size;
 	// Measure the localized strings at their intended weights, then scale the whole chart's text together.
@@ -161,6 +164,37 @@ function BudgetLabel({ label, amounts }: { label: Callout; amounts: boolean }) {
 	);
 }
 
+// SVG font sizes are in viewBox units. Match the legend in CSS pixels and
+// cap both at the surrounding text size when the chart has room to grow.
+function useSplitFontSize(viewBoxWidth: number, maxSize: number) {
+	const ref = useRef<SVGSVGElement>(null);
+	useLayoutEffect(() => {
+		const svg = ref.current;
+		const body = svg?.parentElement;
+		if (!svg || !body) return;
+		const resize = (width: number) => {
+			if (!width) return;
+			const scale = width / viewBoxWidth;
+			body.style.setProperty("--split-font-size", `min(1rem, ${maxSize * scale}px)`);
+			svg.style.fontSize = `calc(var(--split-font-size) / ${scale})`;
+		};
+		resize(svg.getBoundingClientRect().width);
+		let frame = 0;
+		const observer = new ResizeObserver(([entry]) => {
+			// A change in legend wrapping can resize the panel during layout.
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => resize(entry.contentRect.width));
+		});
+		observer.observe(svg);
+		return () => {
+			cancelAnimationFrame(frame);
+			observer.disconnect();
+			body.style.removeProperty("--split-font-size");
+		};
+	}, [viewBoxWidth, maxSize]);
+	return ref;
+}
+
 export function BudgetRings({
 	entries,
 	allocated,
@@ -187,11 +221,12 @@ export function BudgetRings({
 		...outerLabels(arcs, showAmounts),
 	];
 	const width = halfWidth(showAmounts);
-	const height = Math.max(200, ...labels.map((label) => Math.abs(label.y) + 26));
+	const height = Math.max(200, ...labels.map((label) => Math.abs(label.y) + 34));
+	const ref = useSplitFontSize(2 * width, labelFontSize(labels, showAmounts));
 	return (
 		<svg
+			ref={ref}
 			class="budget-rings"
-			font-size={labelFontSize(labels, showAmounts)}
 			viewBox={`-${width} -${height} ${2 * width} ${2 * height}`}
 			aria-hidden="true"
 		>

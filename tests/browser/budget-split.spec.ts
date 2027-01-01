@@ -239,7 +239,39 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	await expect(panel).toHaveCount(0);
 });
 
-test("inner connectors start at each arc midpoint and turn once toward the label", async ({
+test("ring labels and legend share a rendered size as the panel resizes", async ({ page }) => {
+	await page.goto("./");
+	await setMode(page, "budget");
+	const panel = page.locator(".budget-split");
+	const sizes = () =>
+		panel.evaluate((el) => {
+			const legend = el.querySelector(".budget-label");
+			if (!legend) throw new Error("Missing legend");
+			const legendSize = parseFloat(getComputedStyle(legend).fontSize);
+			const labels = Array.from(el.querySelectorAll<SVGTextElement>(".budget-rings text"));
+			const difference = labels.map((label) => {
+				const matrix = label.getScreenCTM();
+				if (!matrix) throw new Error("Missing label transform");
+				const size = parseFloat(getComputedStyle(label).fontSize) * matrix.a;
+				return Math.abs(size - legendSize);
+			});
+			return { legendSize, difference: Math.max(...difference) };
+		});
+	for (const showAmounts of [false, true]) {
+		await openMenu(page);
+		await page.getByRole("switch", { name: "Show amounts" }).setChecked(showAmounts);
+		await page.keyboard.press("Escape");
+		for (const width of [768, 1024, 1280, 390, 280]) {
+			await page.setViewportSize({ width, height: 900 });
+			await expect.poll(async () => (await sizes()).difference).toBeLessThan(0.05);
+			const { legendSize } = await sizes();
+			expect(legendSize).toBeLessThanOrEqual(16);
+			if (width === 390 || width === 1280) expect(legendSize).toBeGreaterThanOrEqual(12);
+		}
+	}
+});
+
+test("inner connectors start at each arc midpoint and end horizontally beside the label", async ({
 	page,
 }) => {
 	await page.goto("./");
@@ -266,14 +298,19 @@ test("inner connectors start at each arc midpoint and turn once toward the label
 					.evaluate((line: SVGPolylineElement) =>
 						Array.from(line.points, ({ x, y }) => ({ x, y })),
 					);
-				expect(points).toHaveLength(3);
-				const [start, bend, end] = points;
+				const start = points[0];
+				const [approach, bend, end] = points.slice(-3);
 				const angle = Math.PI * (fraction + 1 - index);
 				const radius = Math.hypot(start.x, start.y);
 				expect(start.x).toBeCloseTo(Math.sin(angle) * radius);
 				expect(start.y).toBeCloseTo(-Math.cos(angle) * radius);
 				expect(end.y).toEqual(bend.y);
-				expect((bend.x - start.x) * (end.x - bend.x)).toBeGreaterThanOrEqual(0);
+				if (showAmounts && Math.abs(start.x) < Math.abs(bend.x)) {
+					expect(points).toHaveLength(4);
+					expect(approach.x).toEqual(bend.x);
+					expect(Math.abs(approach.y)).toBeGreaterThan(Math.abs(bend.y));
+				} else expect(points).toHaveLength(3);
+				expect((bend.x - approach.x) * (end.x - bend.x)).toBeGreaterThanOrEqual(0);
 				const edge = Number(await label.locator(".budget-share").getAttribute("x"));
 				expect(anchor === "start" ? edge > end.x : edge < end.x).toBe(true);
 				if (showAmounts)
