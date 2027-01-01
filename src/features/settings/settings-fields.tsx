@@ -100,16 +100,16 @@ export function SettingsFields({
 				</section>
 			)}
 			<section class="diagram-settings">
-				<h4>Diagram</h4>
-				{isBudgetMode
-					? renderSelect("budgetLinkColor", "Cash flow colors")
-					: renderSelect("linkColor", "Link colors")}
-				{renderSelect("alignment", isBudgetMode ? "Item alignment" : "Node alignment")}
+				<h4>Diagrams</h4>
 				<SettingSwitch
 					label={isBudgetMode ? "Show amounts" : "Show values"}
 					checked={settings.showAmounts === "on"}
 					onChange={(checked) => onChange("showAmounts", checked ? "on" : "off")}
 				/>
+				{isBudgetMode
+					? renderSelect("budgetLinkColor", "Cash flow colors")
+					: renderSelect("linkColor", "Link colors")}
+				{renderSelect("alignment", isBudgetMode ? "Item alignment" : "Node alignment")}
 			</section>
 		</>
 	);

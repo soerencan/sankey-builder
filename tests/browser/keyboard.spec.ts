@@ -53,6 +53,8 @@ test("Space toggles settings and Tab follows the currency field as it appears", 
 	await page.keyboard.press("Space");
 	await expect(budget).not.toBeChecked();
 	await page.keyboard.press("Tab");
+	await expect(menu.getByRole("switch", { name: "Show values" })).toBeFocused();
+	await page.keyboard.press("Tab");
 	await expect(menu.getByRole("combobox", { name: "Link colors" })).toBeFocused();
 });
 
