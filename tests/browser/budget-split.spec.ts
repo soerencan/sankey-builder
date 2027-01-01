@@ -87,7 +87,13 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	]);
 	const incomeTotal = legend.first();
 	await expect(incomeTotal.locator(".budget-label")).toHaveCSS("font-weight", "400");
-	await expect(incomeTotal.locator(".budget-share")).toHaveCSS("font-weight", "600");
+	const rings = panel.locator(".budget-rings");
+	const shares = rings.locator(".budget-share");
+	const amounts = rings.locator(".budget-amount");
+	await expect(shares.first()).toHaveCSS("font-weight", "600");
+	await expect(amounts).toHaveCount(0);
+	await expect(shares.first()).toHaveText("100%");
+	await expect(rings.locator("polyline")).toHaveCount(4);
 	await expect(incomeTotal.locator(".color-swatch")).toHaveCSS(
 		"background-color",
 		"rgb(88, 178, 163)",
@@ -106,11 +112,14 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Savings",
 		"Unallocated",
 	]);
-	const rings = panel.locator(".budget-rings");
 	const arc = (category: string) => rings.locator(`circle[data-category="${category}"]`);
 	const unallocated = legend.filter({ hasText: "Unallocated" });
-	await expect(unallocated.getByRole("button")).toHaveCount(0);
-	await expect(unallocated.locator(".color-swatch")).toHaveCount(0);
+	await expect(unallocated.getByRole("button", { name: "Color for Unallocated" })).toBeDisabled();
+	await expect(unallocated.locator(".color-swatch")).toHaveCSS(
+		"background-color",
+		await arc("unallocated").evaluate((el) => getComputedStyle(el).stroke),
+	);
+	await expect(shares.filter({ hasText: "5%" })).toHaveCount(1);
 	await expect(arc("income")).toHaveCSS("stroke", "rgb(88, 178, 163)");
 	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
 	const incomeRadius = Number(await arc("income").getAttribute("r"));
@@ -126,10 +135,13 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	const cashFlow = monthlyAverage.getByRole("region", { name: "Cash Flow", exact: true });
 	const budgetItems = page.getByRole("region", { name: "Budget Items", exact: true });
 	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
+	const initialHeight = (await rings.boundingBox())?.height;
 	for (const width of [1280, 1024, 1023, 768, 390, 280]) {
 		await page.setViewportSize({ width, height: 900 });
 		const bodyWidth = await panel.locator(".budget-split-body").evaluate((el) => el.clientWidth);
-		await expect(rings).toHaveCSS("height", `${Math.min(240, bodyWidth)}px`);
+		const ringBox = await rings.boundingBox();
+		if (!ringBox) throw new Error("Missing chart");
+		expect(ringBox.width).toBeLessThanOrEqual(bodyWidth + 1);
 		const chart = await cashFlow.boundingBox();
 		const split = await panel.boundingBox();
 		const items = await budgetItems.boundingBox();
@@ -145,32 +157,17 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		await expect
 			.poll(() => panel.getByRole("list").evaluate((list) => list.scrollWidth <= list.clientWidth))
 			.toBe(true);
-		const legendRight = await panel
-			.getByRole("list")
-			.evaluate((list) => list.getBoundingClientRect().right);
 		const positions = await legend.evaluateAll((rows) =>
-			rows.map((row) => {
-				const name = row.querySelector(".budget-label");
-				const amount = row.querySelector(".budget-amount");
-				const share = row.querySelector(".budget-share");
-				if (!name || !amount || !share) throw new Error("Missing legend entry");
-				return {
-					...row.getBoundingClientRect().toJSON(),
-					nameLeft: name.getBoundingClientRect().left,
-					amountRight: amount.getBoundingClientRect().right,
-					shareRight: share.getBoundingClientRect().right,
-				};
-			}),
+			rows.map((row) => row.getBoundingClientRect().toJSON()),
 		);
 		for (const [index, rect] of positions.entries()) {
-			expect(rect.nameLeft).toBe(positions[0].nameLeft);
-			expect(rect.amountRight).toBe(positions[0].amountRight);
-			expect(rect.shareRight).toBeCloseTo(legendRight, 0);
-			if (index > 0) expect(rect.top).toBeGreaterThanOrEqual(positions[index - 1].bottom);
+			expect(rect.top).toBeGreaterThanOrEqual(ringBox.y + ringBox.height);
+			expect(rect.left).toBeGreaterThanOrEqual(split.x);
+			expect(rect.right).toBeLessThanOrEqual(split.x + split.width);
+			for (const other of positions.slice(index + 1)) {
+				expect(other.top >= rect.bottom || other.left >= rect.right).toBe(true);
+			}
 		}
-		expect(positions.every((rect) => rect.left >= 0 && rect.right <= width)).toBe(true);
-		const gaps = positions.slice(1).map((rect, index) => rect.top - positions[index].bottom);
-		expect(gaps).toEqual([8, 8, 8, 12]);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 	}
 	await page.setViewportSize({ width: 1280, height: 900 });
@@ -180,7 +177,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	await expect
 		.poll(async () => (await canvas.boundingBox())?.width ?? 0)
 		.toBeGreaterThan(initialWidth);
-	await expect(rings).toHaveCSS("height", "240px");
+	expect((await rings.boundingBox())?.height).toBe(initialHeight);
 
 	await amount(5).fill("500");
 	await expect(arc("savings")).toHaveCSS("stroke-dasharray", "none");
@@ -198,17 +195,71 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Savings €752.01 38%",
 		"Overallocated €252.01 13%",
 	]);
-	await expect(legend.last().getByRole("button")).toHaveCount(0);
-	await expect(legend.last().locator(".color-swatch")).toHaveCount(0);
+	await expect(
+		legend.last().getByRole("button", { name: "Color for Overallocated" }),
+	).toBeDisabled();
 	const incomeShare = 2000 / (960 + 540 + 752.01);
 	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${incomeShare} 1`);
-	await expect(rings.locator("line")).toHaveCount(0);
+	await expect(rings.locator("polyline")).toHaveCount(5);
+	expect(await shares.allTextContents()).toEqual(
+		expect.arrayContaining(["13%", "100%", "48%", "27%", "38%"]),
+	);
+	await openMenu(page);
+	await page.getByRole("switch", { name: "Show amounts" }).check();
+	await page.keyboard.press("Escape");
+	for (const [share, formatted] of [
+		["13%", "€252.01"],
+		["100%", "€2,000.00"],
+		["48%", "€960.00"],
+		["27%", "€540.00"],
+		["38%", "€752.01"],
+	]) {
+		await expect(
+			rings.getByText(share, { exact: true }).locator("..").locator(".budget-amount"),
+		).toHaveText(formatted);
+	}
 	await amount(5).fill("499.99");
 	await expect(legend.last()).toHaveText("Unallocated €0.01 <1%");
 	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
 
 	await setMode(page, "flow");
 	await expect(panel).toHaveCount(0);
+});
+
+test("inner connectors start at each arc midpoint and turn once toward the label", async ({
+	page,
+}) => {
+	await page.goto("./");
+	await setMode(page, "budget");
+	const rings = page.locator(".budget-rings");
+	const wants = page.getByRole("textbox", { name: "Amount for link 4" });
+	for (const showAmounts of [false, true]) {
+		await openMenu(page);
+		await page.getByRole("switch", { name: "Show amounts" }).setChecked(showAmounts);
+		await page.keyboard.press("Escape");
+		for (const value of [600.01, 800, 1100, 2600]) {
+			await wants.fill(String(value));
+			const fraction = 2000 / (1400 + value);
+			const segments = await rings
+				.locator('g[text-anchor="middle"] polyline')
+				.evaluateAll((lines) =>
+					lines.map((line) =>
+						Array.from((line as SVGPolylineElement).points, ({ x, y }) => ({ x, y })),
+					),
+				);
+			expect(segments).toHaveLength(2);
+			for (const [index, points] of segments.entries()) {
+				expect(points).toHaveLength(3);
+				const [start, bend, end] = points;
+				const angle = Math.PI * (fraction + 1 - index);
+				const radius = Math.hypot(start.x, start.y);
+				expect(start.x).toBeCloseTo(Math.sin(angle) * radius);
+				expect(start.y).toBeCloseTo(-Math.cos(angle) * radius);
+				expect(end.y).toEqual(bend.y);
+				expect((bend.x - start.x) * (end.x - bend.x)).toBeGreaterThanOrEqual(0);
+			}
+		}
+	}
 });
 
 test("switching modes shows cash-flow colors in the category dropdown and restores Flow gradients", async ({

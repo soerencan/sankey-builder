@@ -70,6 +70,7 @@ export function App({
 						<BudgetSplitPanel
 							links={lastValidDiagram?.links ?? []}
 							currency={state.settings.currency}
+							showAmounts={state.settings.showAmounts === "on"}
 							colors={budgetColors(state.budgetColors)}
 							onColorChange={onBudgetColorChange}
 						/>

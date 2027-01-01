@@ -22,14 +22,18 @@ const OpenPicker = createContext<(choice: ColorChoice, trigger: HTMLButtonElemen
 const tones = ["Soft", "", "Vivid", "Deep"];
 const grays = ["Silver", "Gray", "Slate", "Charcoal"];
 
-export function SwatchButton(choice: ColorChoice) {
+export function SwatchButton(
+	choice: ColorChoice | (Pick<ColorChoice, "label" | "value"> & { disabled: true }),
+) {
 	const openPicker = useContext(OpenPicker);
+	const disabled = "disabled" in choice;
 	return (
 		<Button
 			class="color-button"
 			aria-label={choice.label}
-			aria-haspopup="dialog"
-			onClick={(event) => openPicker(choice, event.currentTarget)}
+			disabled={disabled}
+			aria-haspopup={disabled ? undefined : "dialog"}
+			onClick={disabled ? undefined : (event) => openPicker(choice, event.currentTarget)}
 		>
 			<span aria-hidden="true" class="color-swatch" style={{ backgroundColor: choice.value }} />
 		</Button>
