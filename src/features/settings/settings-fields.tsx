@@ -81,25 +81,24 @@ export function SettingsFields({
 					checked={isBudgetMode}
 					onChange={(checked) => onChange("mode", checked ? "budget" : "flow")}
 				/>
-				{isBudgetMode && (
-					<>
-						{renderSelect("currency", "Currency")}
-						<div class="setting-field category-colors">
-							{categories.map((category) => (
-								<label key={category} for={`color-${category}`}>
-									<SwatchButton
-										id={`color-${category}`}
-										label={`Color for ${LINK_CATEGORIES[category]}`}
-										value={colors[category]}
-										onSelect={(color) => onBudgetColorChange(category, color)}
-									/>
-									{LINK_CATEGORIES[category]}
-								</label>
-							))}
-						</div>
-					</>
-				)}
+				{isBudgetMode && renderSelect("currency", "Currency")}
 			</section>
+			{isBudgetMode && (
+				<section class="category-colors" aria-labelledby="category-colors-heading">
+					<h4 id="category-colors-heading">Category colors</h4>
+					{categories.map((category) => (
+						<label class="setting-field" key={category} for={`color-${category}`}>
+							{LINK_CATEGORIES[category]}
+							<SwatchButton
+								id={`color-${category}`}
+								label={`Color for ${LINK_CATEGORIES[category]}`}
+								value={colors[category]}
+								onSelect={(color) => onBudgetColorChange(category, color)}
+							/>
+						</label>
+					))}
+				</section>
+			)}
 			<section class="diagram-settings">
 				<h4>Diagram</h4>
 				{isBudgetMode

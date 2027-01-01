@@ -778,10 +778,10 @@ html:has(#app-menu[open][data-reserve-gutter]) {
 }
 
 #app-menu .budget-settings {
-	container-type: inline-size;
 	padding-top: var(--editor-row-gap, 0.5rem);
 }
 
+#app-menu .category-colors,
 #app-menu .diagram-settings,
 #app-menu .data-files {
 	border-top: 1px solid var(--border);
@@ -803,29 +803,14 @@ html:has(#app-menu[open][data-reserve-gutter]) {
 	margin-top: var(--editor-row-gap, 0.5rem);
 }
 
-.category-colors {
-	row-gap: var(--editor-row-gap, 0.5rem);
-	font-size: clamp(0.875rem, 6cqi, 1rem);
-}
-
-.category-colors label {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	cursor: pointer;
-}
-
-.category-colors .color-button {
-	width: clamp(2.75rem, 19.5cqi, 3.25rem);
-}
-
 .setting-field select {
 	width: 100%;
 	min-width: 0;
 	text-overflow: ellipsis;
 }
 
-.setting-switch {
+.setting-switch,
+.category-colors .setting-field {
 	display: flex;
 	justify-content: space-between;
 	cursor: pointer;
@@ -868,11 +853,7 @@ input[role="switch"]:checked::before {
 }
 
 @media (max-width: 21rem) {
-	.category-colors {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.setting-field:not(.setting-switch, .category-colors) {
+	.setting-field:has(select) {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.25rem;
 	}
