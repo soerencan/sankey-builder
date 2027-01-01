@@ -75,8 +75,8 @@ function BudgetRings({
 	allocated: number;
 	colors: BudgetColors;
 }) {
-	const incomeRadius = 44;
-	const allocationRadius = 34;
+	const incomeRadius = 34;
+	const allocationRadius = 44;
 	const strokeWidth = 9;
 	const ringTotal = Math.max(allocated, totals.income);
 	const incomeFraction = totals.income / ringTotal;

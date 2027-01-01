@@ -113,11 +113,13 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	await expect(unallocated.locator(".color-swatch")).toHaveCount(0);
 	await expect(arc("income")).toHaveCSS("stroke", "rgb(88, 178, 163)");
 	await expect(arc("income")).toHaveCSS("stroke-dasharray", "none");
+	const incomeRadius = Number(await arc("income").getAttribute("r"));
 	for (const [category, end, color] of [
 		["needs", 0.48, "rgb(82, 139, 237)"],
 		["wants", 0.75, "rgb(175, 133, 223)"],
 		["savings", 0.95, "rgb(220, 178, 79)"],
 	] as const) {
+		expect(Number(await arc(category).getAttribute("r"))).toBeGreaterThan(incomeRadius);
 		await expect(arc(category)).toHaveAttribute("stroke-dasharray", `${end} 1`);
 		await expect(arc(category)).toHaveCSS("stroke", color);
 	}
