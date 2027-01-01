@@ -184,10 +184,11 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	await expect(categoryButton).toBeFocused();
 	await page.keyboard.press("Escape");
 	const verifyIncome = async () => {
-		await expect(
-			page.locator('.budget-split-legend [data-category="income"] .color-swatch'),
-		).toHaveCSS("background-color", "rgb(155, 81, 128)");
-		await expect(page.locator(".budget-rings [data-category=income]")).toHaveCSS(
+		await expect(page.locator('.budget-split-legend [data-category="income"] circle')).toHaveCSS(
+			"fill",
+			"rgb(155, 81, 128)",
+		);
+		await expect(page.locator(".budget-rings circle[data-category=income]")).toHaveCSS(
 			"stroke",
 			"rgb(155, 81, 128)",
 		);

@@ -201,6 +201,7 @@ body {
 }
 
 .budget-split-body {
+	margin-block: auto;
 	container-type: inline-size;
 	--balance-color: color-mix(in srgb, var(--ink) 13%, var(--surface));
 	--balance-line: color-mix(in srgb, var(--ink) 45%, var(--surface));
@@ -210,22 +211,19 @@ body {
 	gap: 0.75rem;
 }
 
-.budget-split-hint,
-.budget-rings {
-	width: min(100%, 32.5rem);
-}
-
 .budget-split-body:has(.budget-rings .budget-amount) {
 	margin-inline: -0.5rem;
 }
 
 .budget-rings {
+	width: 100%;
 	fill: var(--ink);
 	text-rendering: geometricPrecision;
 	font-family: system-ui, sans-serif;
 }
 
 .budget-split-hint {
+	width: min(100%, 32.5rem);
 	aspect-ratio: 472 / 400;
 	display: grid;
 	grid-template-columns: min(75%, 16rem);
@@ -241,32 +239,18 @@ body {
 	color: color-mix(in srgb, var(--ink) 70%, var(--surface));
 }
 
-.budget-split-legend {
-	width: 100%;
+.budget-split-totals {
+	width: min(100%, 32.5rem);
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	font-size: var(--split-font-size, clamp(0.875rem, 4.5cqi, 1rem));
+	font-size: clamp(0.875rem, 4.5cqi, 1rem);
 	line-height: 1.75;
-	text-align: center;
-	text-wrap: balance;
-}
 
-.budget-split-total {
-	display: inline-flex;
-	align-items: center;
-	vertical-align: middle;
-	margin-inline: clamp(0.25rem, 1.8cqi, 0.75rem);
-	gap: 0.375rem;
-}
-
-.budget-split-legend:has(.budget-amount) {
-	display: grid;
-	width: min(100%, 32.5rem);
-	grid-template-columns: minmax(0, 1fr);
-
-	.budget-split-total {
-		margin-inline: 0;
+	li {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
 	}
 
 	.budget-amount {
@@ -442,7 +426,7 @@ select,
 	border: 1px solid var(--border);
 }
 
-.budget-split-total .color-swatch,
+.budget-split-totals .color-swatch,
 .category-colors .color-swatch {
 	flex-shrink: 0;
 	width: 0.75rem;
@@ -956,6 +940,10 @@ input[role="switch"]:checked::before {
 
 	:where(.budget-link-row) .link-value {
 		width: calc(15ch + 1rem + 3px);
+	}
+
+	.budget-rings {
+		width: min(100%, calc(var(--diagram-preview-height, 360px) * var(--split-aspect-number)));
 	}
 
 	.sankey-canvas {

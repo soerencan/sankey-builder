@@ -55,8 +55,16 @@ test("keeps monthly amounts in the legend and category colors in the menu withou
 
 	await category(1).selectOption("income");
 	await expect(hint).toHaveCount(0);
-	expect(await rings.evaluate((el) => [el.clientWidth, el.clientHeight])).toEqual(hintSize);
-	await expect(rings.locator('[data-category="income"]')).toHaveCSS("stroke", "rgb(155, 81, 128)");
+	const chartSize = await rings.evaluate((svg: SVGSVGElement) => {
+		const viewBox = svg.viewBox.baseVal;
+		const scale = svg.getBoundingClientRect().width / viewBox.width;
+		return [svg.clientWidth, Math.round(-2 * viewBox.y * scale)];
+	});
+	expect(chartSize).toEqual(hintSize);
+	await expect(rings.locator('circle[data-category="income"]')).toHaveCSS(
+		"stroke",
+		"rgb(155, 81, 128)",
+	);
 	await category(1).selectOption({ label: "Transfer" });
 	await expect(hint).toBeVisible();
 	await expect(rings).toHaveCount(0);
@@ -93,19 +101,17 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Budget Split",
 		"Cash Flow",
 	]);
-	const incomeTotal = legend.first();
-	await expect(incomeTotal.locator(".budget-label")).toHaveCSS("font-weight", "400");
 	const rings = panel.locator(".budget-rings");
+	const key = rings.locator(".budget-split-legend");
+	const incomeTotal = key.locator('[data-category="income"]');
+	await expect(incomeTotal.locator(".budget-label")).toHaveCSS("font-weight", "400");
 	const shares = rings.locator(".budget-share");
 	const amounts = rings.locator(".budget-amount");
 	await expect(shares.first()).toHaveCSS("font-weight", "700");
 	await expect(amounts).toHaveCount(0);
 	await expect(shares.first()).toHaveText("100%");
 	await expect(rings.locator("polyline")).toHaveCount(4);
-	await expect(incomeTotal.locator(".color-swatch")).toHaveCSS(
-		"background-color",
-		"rgb(88, 178, 163)",
-	);
+	await expect(incomeTotal.locator("circle")).toHaveCSS("fill", "rgb(88, 178, 163)");
 	await expect(legend).toHaveText([
 		"Income €2,000.00 100%",
 		"Needs €960.00 48%",
@@ -113,7 +119,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Savings €400.00 20%",
 		"Unallocated €100.00 5%",
 	]);
-	await expect(legend.locator(".budget-label")).toHaveText([
+	await expect(key.locator(".budget-label")).toHaveText([
 		"Income",
 		"Needs",
 		"Wants",
@@ -121,10 +127,10 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Unallocated",
 	]);
 	const arc = (category: string) => rings.locator(`circle[data-category="${category}"]`);
-	const unallocated = legend.filter({ hasText: "Unallocated" });
+	const unallocated = key.locator('[data-category="unallocated"]');
 	await expect(panel.getByRole("button")).toHaveCount(0);
-	await expect(unallocated.locator(".color-swatch")).toHaveCSS(
-		"background-color",
+	await expect(unallocated.locator("circle")).toHaveCSS(
+		"fill",
 		await arc("unallocated").evaluate((el) => getComputedStyle(el).stroke),
 	);
 	await expect(shares.filter({ hasText: "5%" })).toHaveCount(1);
@@ -143,7 +149,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	const cashFlow = monthlyAverage.getByRole("region", { name: "Cash Flow", exact: true });
 	const budgetItems = page.getByRole("region", { name: "Budget Items", exact: true });
 	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
-	const initialHeight = (await rings.boundingBox())?.height;
+	const initialViewBox = await rings.getAttribute("viewBox");
 	for (const width of [1280, 1024, 1023, 768, 390, 280]) {
 		await page.setViewportSize({ width, height: 900 });
 		const bodyWidth = await panel.locator(".budget-split-body").evaluate((el) => el.clientWidth);
@@ -162,16 +168,14 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 			const controls = await handle.boundingBox();
 			expect(controls?.y).toBeGreaterThanOrEqual(chart.y + chart.height);
 		} else await expect(handle).toBeHidden();
-		await expect
-			.poll(() => panel.getByRole("list").evaluate((list) => list.scrollWidth <= list.clientWidth))
-			.toBe(true);
-		const positions = await legend.evaluateAll((rows) =>
-			rows.map((row) => row.getBoundingClientRect().toJSON()),
-		);
+		const positions = await key
+			.locator("g")
+			.evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().toJSON()));
 		for (const [index, rect] of positions.entries()) {
-			expect(rect.top).toBeGreaterThanOrEqual(ringBox.y + ringBox.height);
-			expect(rect.left).toBeGreaterThanOrEqual(split.x);
-			expect(rect.right).toBeLessThanOrEqual(split.x + split.width);
+			expect(rect.top).toBeGreaterThan(ringBox.y + ringBox.height / 2);
+			expect(rect.bottom).toBeLessThanOrEqual(ringBox.y + ringBox.height + 1);
+			expect(rect.left).toBeGreaterThanOrEqual(ringBox.x);
+			expect(rect.right).toBeLessThanOrEqual(ringBox.x + ringBox.width + 1);
 			for (const other of positions.slice(index + 1)) {
 				expect(other.top >= rect.bottom || other.left >= rect.right).toBe(true);
 			}
@@ -185,7 +189,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	await expect
 		.poll(async () => (await canvas.boundingBox())?.width ?? 0)
 		.toBeGreaterThan(initialWidth);
-	expect((await rings.boundingBox())?.height).toBe(initialHeight);
+	expect(await rings.getAttribute("viewBox")).toBe(initialViewBox);
 
 	await amount(5).fill("500");
 	await expect(arc("savings")).toHaveCSS("stroke-dasharray", "none");
@@ -204,7 +208,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Overallocated €252.01 13%",
 	]);
 	await expect(panel.getByRole("button")).toHaveCount(0);
-	await expect(legend.last().locator(".color-swatch")).toBeVisible();
+	await expect(key.locator('[data-category="overallocated"] circle')).toBeVisible();
 	const incomeShare = 2000 / (960 + 540 + 752.01);
 	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${incomeShare} 1`);
 	await expect(rings.locator("polyline")).toHaveCount(5);
@@ -239,36 +243,70 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	await expect(panel).toHaveCount(0);
 });
 
-test("ring labels and legend share a rendered size as the panel resizes", async ({ page }) => {
+test("the handle scales the whole Budget Split without reflowing its labels or legend", async ({
+	page,
+}) => {
 	await page.goto("./");
 	await setMode(page, "budget");
-	const panel = page.locator(".budget-split");
-	const sizes = () =>
-		panel.evaluate((el) => {
-			const legend = el.querySelector(".budget-label");
-			if (!legend) throw new Error("Missing legend");
-			const legendSize = parseFloat(getComputedStyle(legend).fontSize);
-			const labels = Array.from(el.querySelectorAll<SVGTextElement>(".budget-rings text"));
-			const difference = labels.map((label) => {
-				const matrix = label.getScreenCTM();
-				if (!matrix) throw new Error("Missing label transform");
-				const size = parseFloat(getComputedStyle(label).fontSize) * matrix.a;
-				return Math.abs(size - legendSize);
-			});
-			return { legendSize, difference: Math.max(...difference) };
-		});
+	const rings = page.locator(".budget-rings");
+	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
+	const layout = () =>
+		rings.evaluate((svg: SVGSVGElement) => ({
+			viewBox: svg.getAttribute("viewBox"),
+			fontSizes: Array.from(
+				new Set(
+					Array.from(svg.querySelectorAll("text"), (text) => getComputedStyle(text).fontSize),
+				),
+			),
+			positions: Array.from(svg.querySelectorAll(".budget-split-legend g"), (item) =>
+				item.getAttribute("transform"),
+			),
+			connectors: Array.from(svg.querySelectorAll("polyline"), (line) =>
+				line.getAttribute("points"),
+			),
+		}));
 	for (const showAmounts of [false, true]) {
+		await page.setViewportSize({ width: 1440, height: 900 });
 		await openMenu(page);
 		await page.getByRole("switch", { name: "Show amounts" }).setChecked(showAmounts);
 		await page.keyboard.press("Escape");
+		await handle.press("Home");
+		const initial = await layout();
+		expect(initial.positions).toHaveLength(4);
+		expect(initial.fontSizes).toHaveLength(1);
+		const height = () => rings.evaluate((svg) => svg.getBoundingClientRect().height);
+		await expect.poll(height).toBeCloseTo(240, 0);
+		await handle.press("End");
+		await expect.poll(height).toBeGreaterThan(240);
+		expect(await layout()).toEqual(initial);
 		for (const width of [768, 1024, 1280, 390, 280]) {
 			await page.setViewportSize({ width, height: 900 });
-			await expect.poll(async () => (await sizes()).difference).toBeLessThan(0.05);
-			const { legendSize } = await sizes();
-			expect(legendSize).toBeLessThanOrEqual(16);
-			if (width === 390 || width === 1280) expect(legendSize).toBeGreaterThanOrEqual(12);
+			expect(await layout()).toEqual(initial);
+			if (width < 768) {
+				const body = page.locator(".budget-split-body");
+				expect((await rings.boundingBox())?.width).toBe((await body.boundingBox())?.width);
+			}
 		}
 	}
+});
+
+test("the handle follows the pointer while both stacked charts grow", async ({ page }) => {
+	await page.setViewportSize({ width: 900, height: 1250 });
+	await page.goto("./");
+	await setMode(page, "budget");
+	const handle = page.getByRole("separator", { name: "Resize diagram preview" });
+	await handle.press("Home");
+	await expect(handle).toHaveAttribute("aria-valuenow", "240");
+	const start = await handle.boundingBox();
+	if (!start) throw new Error("Missing preview handle");
+	const x = start.x + start.width / 2;
+	const y = start.y + start.height / 2;
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await page.mouse.move(x, y + 80, { steps: 8 });
+	await page.mouse.up();
+	await expect(handle).toHaveAttribute("aria-valuenow", "280");
+	expect((await handle.boundingBox())?.y).toBeCloseTo(start.y + 80, 0);
 });
 
 test("inner connectors start at each arc midpoint and end horizontally beside the label", async ({

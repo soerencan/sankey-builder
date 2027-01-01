@@ -46,7 +46,24 @@ interface DragState {
 	startX: number;
 	startY: number;
 	startHeight: number;
+	stackedHeightLimit: number;
 	pointerId: number;
+}
+
+function stackedHeightLimit(preview: HTMLElement | null, diagram: HTMLElement | null) {
+	const split = preview?.querySelector<SVGSVGElement>(".budget-rings");
+	if (!split?.parentElement || !diagram) return 0;
+	if (split.getBoundingClientRect().bottom > diagram.getBoundingClientRect().top) return 0;
+	const { width, height } = split.viewBox.baseVal;
+	return (split.parentElement.clientWidth * height) / width;
+}
+
+function heightAfterDrag(drag: DragState, pointerY: number) {
+	// In stacked layouts the handle moves by the sum of both height changes.
+	// Once Budget Split fills its width, only the Sankey continues growing.
+	const { startHeight, startY, stackedHeightLimit: limit } = drag;
+	const total = startHeight + Math.min(startHeight, limit) + pointerY - startY;
+	return Math.max(total / 2, total - limit);
 }
 
 /**
@@ -137,7 +154,7 @@ export function PreviewResizer({
 				if (distance < DRAG_THRESHOLD_PX) return;
 				dragged.current = true;
 			}
-			const next = drag.startHeight + event.clientY - drag.startY;
+			const next = heightAfterDrag(drag, event.clientY);
 			apply(next);
 			const { minimum, maximum } = boundsRef.current;
 			if (next < minimum || next > maximum) {
@@ -198,6 +215,7 @@ export function PreviewResizer({
 			startX: event.clientX,
 			startY: event.clientY,
 			startHeight: currentHeight(),
+			stackedHeightLimit: stackedHeightLimit(previewRef.current, diagramRef.current),
 			pointerId: event.pointerId,
 		};
 		splitterRef.current?.setPointerCapture?.(event.pointerId);

@@ -10,7 +10,7 @@ Click a node’s color circle to choose among 48 swatches. In Budget Mode, use t
 
 The app saves your work in the current browser. At the bottom of the menu, **Data** lets you import or export editable JSON. **Diagram image** downloads a PNG or SVG. In Budget Mode, **Cash flow image** exports the cash flow diagram without the Budget Split.
 
-The diagram grows to fit its columns, labels and busiest group of nodes. The preview, SVG and PNG share the same layout. Resizing the preview only changes its magnification. Older saves and JSON files still load, and the app ignores their aspect ratio setting.
+The diagram grows to fit its columns, labels and busiest group of nodes. The preview, SVG and PNG share the same layout. Resizing the preview only changes its magnification. In Budget Mode, the handle also scales the Budget Split rings, labels and legend together until they fill the available width. Older saves and JSON files still load, and the app ignores their aspect ratio setting.
 
 [Open Sankey Builder](https://soerencan.github.io/sankey-builder/)
 

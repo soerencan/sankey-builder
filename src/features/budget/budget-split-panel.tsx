@@ -56,6 +56,7 @@ export function BudgetSplitPanel({
 
 	const entries = legendCategories.map((category) => ({
 		category,
+		label: labels[category],
 		value: totals[category],
 		amount: amountFormatter.format(totals[category]),
 		share: hasIncome ? formatShare(totals[category] / totals.income) : "",
@@ -73,17 +74,14 @@ export function BudgetSplitPanel({
 						Add an Income cash flow with a positive amount to display the budget split.
 					</p>
 				)}
-				<ul class="budget-split-legend">
-					{entries.map(({ category, color, amount, share }) => (
-						<li
-							key={category}
-							class="budget-split-total"
-							data-category={category}
-							title={hasIncome ? `${labels[category]} ${amount} ${share}` : undefined}
-						>
-							<span class="color-swatch" aria-hidden="true" style={{ backgroundColor: color }} />
-							<span class="budget-label">{labels[category]}</span>{" "}
-							<span class={hasIncome ? "visually-hidden" : "budget-amount"}>
+				<ul class={hasIncome ? "visually-hidden" : "budget-split-totals"}>
+					{entries.map(({ category, label, color, amount, share }) => (
+						<li key={category}>
+							{!hasIncome && (
+								<span class="color-swatch" aria-hidden="true" style={{ backgroundColor: color }} />
+							)}
+							{label}{" "}
+							<span class="budget-amount">
 								{amount}
 								{share && ` ${share}`}
 							</span>

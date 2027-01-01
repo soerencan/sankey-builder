@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef } from "preact/hooks";
 import type { BudgetCategory } from "../../model/budget";
 
 interface Entry {
+	label: string;
 	category: BudgetCategory | "overallocated";
 	value: number;
 	amount: string;
@@ -117,21 +117,22 @@ function outerLabels(arcs: { entry: Entry; mid: number }[], amounts: boolean): C
 }
 
 let measureContext: CanvasRenderingContext2D | null = null;
-function labelFontSize(labels: Callout[], amounts: boolean) {
-	const size = amounts ? 24 : 28;
+// Use the same unit for legend spacing and text measurements, independent of preview zoom.
+function textWidthInEms(text: string, weight = 400) {
 	measureContext ??= document.createElement("canvas").getContext("2d");
-	if (!measureContext) return size;
-	// Measure the localized strings at their intended weights, then scale the whole chart's text together.
-	let scale = 1;
+	if (!measureContext) return text.length * 0.6;
+	const sampleSize = 24;
+	measureContext.font = `${weight} ${sampleSize}px system-ui, sans-serif`;
+	return measureContext.measureText(text).width / sampleSize;
+}
+
+function labelFontSize(labels: Callout[], amounts: boolean) {
+	let size = amounts ? 24 : 28;
 	for (const { entry, available } of labels) {
-		measureContext.font = `700 ${size}px system-ui, sans-serif`;
-		scale = Math.min(scale, available / measureContext.measureText(entry.share).width);
-		if (amounts) {
-			measureContext.font = `400 ${size}px system-ui, sans-serif`;
-			scale = Math.min(scale, available / measureContext.measureText(entry.amount).width);
-		}
+		size = Math.min(size, available / textWidthInEms(entry.share, 700));
+		if (amounts) size = Math.min(size, available / textWidthInEms(entry.amount));
 	}
-	return size * scale;
+	return size;
 }
 
 function BudgetLabel({ label, amounts }: { label: Callout; amounts: boolean }) {
@@ -164,35 +165,37 @@ function BudgetLabel({ label, amounts }: { label: Callout; amounts: boolean }) {
 	);
 }
 
-// SVG font sizes are in viewBox units. Match the legend in CSS pixels and
-// cap both at the surrounding text size when the chart has room to grow.
-function useSplitFontSize(viewBoxWidth: number, maxSize: number) {
-	const ref = useRef<SVGSVGElement>(null);
-	useLayoutEffect(() => {
-		const svg = ref.current;
-		const body = svg?.parentElement;
-		if (!svg || !body) return;
-		const resize = (width: number) => {
-			if (!width) return;
-			const scale = width / viewBoxWidth;
-			body.style.setProperty("--split-font-size", `min(1rem, ${maxSize * scale}px)`);
-			svg.style.fontSize = `calc(var(--split-font-size) / ${scale})`;
-		};
-		resize(svg.getBoundingClientRect().width);
-		let frame = 0;
-		const observer = new ResizeObserver(([entry]) => {
-			// A change in legend wrapping can resize the panel during layout.
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(() => resize(entry.contentRect.width));
+// Keep legend rows independent of the preview width. A balance entry shares
+// the second row with Savings instead of sitting on a line by itself.
+function layoutLegend(entries: Entry[], width: number, maxSize: number) {
+	const rows = entries.length === 4 ? [entries] : [entries.slice(0, 3), entries.slice(3)];
+	const dot = 0.7;
+	const textOffset = dot + 0.32;
+	const gap = 0.8;
+	const measured = rows.map((row) => {
+		const items = row.map((entry) => ({
+			entry,
+			width: textOffset + textWidthInEms(entry.label),
+		}));
+		const length = items.reduce((sum, item) => sum + item.width, 0) + gap * (items.length - 1);
+		return { items, length };
+	});
+	const fontSize = Math.min(maxSize, (width - 12) / Math.max(...measured.map((row) => row.length)));
+	const items = measured.flatMap((row, index) => {
+		let x = -row.length / 2;
+		return row.items.map((item) => {
+			const position = { entry: item.entry, x: x * fontSize, y: (0.8 + index * 1.5) * fontSize };
+			x += item.width + gap;
+			return position;
 		});
-		observer.observe(svg);
-		return () => {
-			cancelAnimationFrame(frame);
-			observer.disconnect();
-			body.style.removeProperty("--split-font-size");
-		};
-	}, [viewBoxWidth, maxSize]);
-	return ref;
+	});
+	return {
+		fontSize,
+		items,
+		height: rows.length * 1.5 * fontSize,
+		radius: (dot * fontSize) / 2,
+		textOffset: textOffset * fontSize,
+	};
 }
 
 export function BudgetRings({
@@ -222,12 +225,14 @@ export function BudgetRings({
 	];
 	const width = halfWidth(showAmounts);
 	const height = Math.max(200, ...labels.map((label) => Math.abs(label.y) + 34));
-	const ref = useSplitFontSize(2 * width, labelFontSize(labels, showAmounts));
+	const legend = layoutLegend(entries, 2 * width, labelFontSize(labels, showAmounts));
+	const totalHeight = 2 * height + legend.height;
 	return (
 		<svg
-			ref={ref}
 			class="budget-rings"
-			viewBox={`-${width} -${height} ${2 * width} ${2 * height}`}
+			viewBox={`-${width} -${height} ${2 * width} ${totalHeight}`}
+			font-size={legend.fontSize}
+			style={{ "--split-aspect-number": String((2 * width) / totalHeight) }}
 			aria-hidden="true"
 		>
 			<g fill="none" stroke-width={strokeWidth} transform="rotate(-90)">
@@ -254,6 +259,17 @@ export function BudgetRings({
 			{labels.map((label) => (
 				<BudgetLabel key={label.entry.category} label={label} amounts={showAmounts} />
 			))}
+			<g class="budget-split-legend" transform={`translate(0 ${height})`}>
+				{legend.items.map(({ entry, x, y }) => (
+					<g key={entry.category} data-category={entry.category} transform={`translate(${x} ${y})`}>
+						<title>{`${entry.label} ${entry.amount} ${entry.share}`}</title>
+						<circle cx={legend.radius} r={legend.radius} fill={entry.color} />
+						<text class="budget-label" x={legend.textOffset} dy="0.35em">
+							{entry.label}
+						</text>
+					</g>
+				))}
+			</g>
 		</svg>
 	);
 }
