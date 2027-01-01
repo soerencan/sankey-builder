@@ -23,6 +23,7 @@ function linkStroke(
 }
 
 const LABEL_FONT = "system-ui, sans-serif";
+const NODE_NAME_WEIGHT = 700;
 
 function labelMeasurer(formatter: Intl.NumberFormat | null) {
 	// WebKit uses proportionally wider system glyphs at small sizes. Measure
@@ -33,7 +34,7 @@ function labelMeasurer(formatter: Intl.NumberFormat | null) {
 	return (name: string, value: number) => {
 		const amount = formatter ? ` ${formatter.format(value)}` : "";
 		if (!context) return (name.length + amount.length) * LABEL_SIZE;
-		context.font = `${formatter ? 600 : 400} ${sampleSize}px ${LABEL_FONT}`;
+		context.font = `${NODE_NAME_WEIGHT} ${sampleSize}px ${LABEL_FONT}`;
 		const width = context.measureText(name).width;
 		if (!formatter) return width * scale;
 		context.font = `${sampleSize}px ${LABEL_FONT}`;
@@ -129,14 +130,8 @@ export function SankeySvg({
 						text-anchor={node.labelOnRight ? "start" : "end"}
 						fill="currentColor"
 					>
-						{formatter ? (
-							<>
-								<tspan font-weight="600">{node.name}</tspan>
-								{` ${formatter.format(node.value)}`}
-							</>
-						) : (
-							node.name
-						)}
+						<tspan font-weight={NODE_NAME_WEIGHT}>{node.name}</tspan>
+						{formatter && ` ${formatter.format(node.value)}`}
 					</text>
 				))}
 			</g>

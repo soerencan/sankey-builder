@@ -237,11 +237,6 @@ body {
 	color: color-mix(in srgb, var(--ink) 70%, var(--surface));
 }
 
-.budget-amount {
-	color: color-mix(in srgb, var(--ink) 70%, var(--surface));
-	fill: currentColor;
-}
-
 .budget-split-legend {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -272,6 +267,7 @@ body {
 		margin-inline-start: auto;
 		text-align: right;
 		overflow-wrap: anywhere;
+		color: color-mix(in srgb, var(--ink) 70%, var(--surface));
 	}
 }
 
@@ -286,7 +282,7 @@ body {
 }
 
 .budget-share {
-	font-weight: 600;
+	font-weight: 700;
 }
 
 .data-section h2,

@@ -53,11 +53,15 @@ test.describe("localized amounts", () => {
 
 		const toggle = page.getByRole("switch", { name: "Show values" });
 		const salary = page.locator("#diagram text").filter({ hasText: "Salary" });
+		const name = salary.locator("tspan");
+		await expect(name).toHaveCSS("font-weight", "700");
 		await openMenu(page);
 		await expect(toggle).not.toBeChecked();
 		await toggle.check();
 		await page.keyboard.press("Escape");
 		await expect(salary).toHaveText("Salary 1.600");
+		await expect(name).toHaveCSS("font-weight", "700");
+		await expect(salary).toHaveCSS("font-weight", "400");
 		await expect(page.locator("#diagram text").filter({ hasText: "Budget" })).toHaveText(
 			"Budget 2.000",
 		);
@@ -70,14 +74,17 @@ test.describe("localized amounts", () => {
 		await expect(salary).toHaveText("Salary 533,33 €");
 		const svg = await downloadBytes(await exportFile(page, "SVG"));
 		await expect(salary).toHaveCSS("font-weight", "400");
-		await expect(salary.locator("tspan")).toHaveCSS("font-weight", "600");
-		expect(svg.toString()).toMatch(/<tspan font-weight="600">Salary<\/tspan> 533,33\s€/);
+		await expect(name).toHaveCSS("font-weight", "700");
+		expect(svg.toString()).toMatch(/<tspan font-weight="700">Salary<\/tspan> 533,33\s€/);
 		await setMode(page, "flow");
 		await expect(salary).toHaveText("Salary 1.600");
 		await openMenu(page);
 		await toggle.uncheck();
 		await page.keyboard.press("Escape");
 		await expect(salary).toHaveText("Salary");
+		await expect(name).toHaveCSS("font-weight", "700");
+		const namesOnly = await downloadBytes(await exportFile(page, "SVG"));
+		expect(namesOnly.toString()).toContain('<tspan font-weight="700">Salary</tspan></text>');
 	});
 
 	test("formats totals in the browser locale and restores currency from storage and JSON", async ({

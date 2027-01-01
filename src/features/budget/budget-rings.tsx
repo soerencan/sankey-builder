@@ -13,6 +13,7 @@ const allocationRadius = 132;
 const strokeWidth = 27;
 const innerEdge = incomeRadius - strokeWidth / 2;
 const outerEdge = allocationRadius + strokeWidth / 2;
+const labelGap = 9;
 
 function halfWidth(amounts: boolean) {
 	return amounts ? 270 : 236;
@@ -29,6 +30,7 @@ interface Callout {
 	entry: Entry;
 	x: number;
 	y: number;
+	available: number;
 	anchor: "start" | "middle" | "end";
 	points: Point[];
 }
@@ -39,7 +41,7 @@ function innerLabels(
 	fraction: number,
 	amounts: boolean,
 ): Callout[] {
-	if (!over) return [{ entry: income, x: 0, y: 0, anchor: "middle", points: [] }];
+	if (!over) return [{ entry: income, x: 0, y: 0, available: 144, anchor: "middle", points: [] }];
 
 	// The two midpoints are opposite one another. Keep the labels on the
 	// same side of the horizontal axis as their arcs, even above 200% spent.
@@ -47,20 +49,22 @@ function innerLabels(
 	// Slide the two labels past each other as the anchors approach twelve
 	// and six, so neither connector needs to turn back on itself.
 	const elbow = Math.min(50, incomeX);
-	const offset = Math.min(43, 50 - elbow);
-	const rowDistance = 31 - Math.max(0, offset - 14) / 5;
+	const lineEnd = elbow - 9;
+	const textEdge = lineEnd - labelGap;
+	const rowDistance = 31 - Math.max(0, 36 - elbow) / 5;
 	return [over, income].map((entry, index) => {
 		const side = index === 0 ? -1 : 1;
 		const direction = fraction >= 0.5 ? side : -side;
-		const x = -side * offset;
+		const x = side * textEdge;
 		const y = direction * rowDistance - (amounts ? 4 : 0);
 		const lineY = amounts ? y - 8 : y;
 		const points: Point[] = [
 			[side * incomeX, side * incomeY],
 			[side * elbow, lineY],
-			[side * (elbow - (entry === income ? 9 : 12)), lineY],
+			[side * lineEnd, lineY],
 		];
-		return { entry, x, y, anchor: "middle", points };
+		// Leave room for the far corner of each two-line label inside the rim.
+		return { entry, x, y, available: 69 + textEdge, anchor: side === -1 ? "start" : "end", points };
 	});
 }
 
@@ -94,36 +98,47 @@ function outerLabels(arcs: { entry: Entry; mid: number }[], amounts: boolean): C
 		}
 		const points: Point[] = [start];
 		if (bend || sy !== y) points.push([x, y]);
-		points.push([x + side * 23, y]);
-		placed.push({ entry, x: x + side * 32, y, anchor: side === 1 ? "start" : "end", points });
+		const lineEnd = x + side * 23;
+		points.push([lineEnd, y]);
+		const textEdge = lineEnd + side * labelGap;
+		placed.push({
+			entry,
+			x: textEdge,
+			y,
+			available: halfWidth(amounts) - Math.abs(textEdge) - 4,
+			anchor: side === 1 ? "start" : "end",
+			points,
+		});
 	}
 	return placed;
 }
 
-// Currency codes, grouping and the space before % differ across locales.
-// Fit only labels that exceed their own available space.
 let measureContext: CanvasRenderingContext2D | null = null;
-function fitText(text: string, size: number, width: number, weight: number) {
+function labelFontSize(labels: Callout[], amounts: boolean) {
+	const size = amounts ? 20 : 24;
 	measureContext ??= document.createElement("canvas").getContext("2d");
 	if (!measureContext) return size;
-	measureContext.font = `${weight} ${size}px system-ui, sans-serif`;
-	return size * Math.min(1, width / measureContext.measureText(text).width);
+	// Measure the localized strings at their intended weights, then scale the whole chart's text together.
+	let scale = 1;
+	for (const { entry, available } of labels) {
+		measureContext.font = `700 ${size}px system-ui, sans-serif`;
+		scale = Math.min(scale, available / measureContext.measureText(entry.share).width);
+		if (amounts) {
+			measureContext.font = `400 ${size}px system-ui, sans-serif`;
+			scale = Math.min(scale, available / measureContext.measureText(entry.amount).width);
+		}
+	}
+	return size * scale;
 }
 
 function BudgetLabel({ label, amounts }: { label: Callout; amounts: boolean }) {
 	const { entry, x, y, anchor, points } = label;
-	const center = anchor === "middle";
-	const inside = center && points.length > 0;
-	// Reserve space on both sides of a centered label as it moves toward the rim.
-	const available = center
-		? Math.min(inside ? 86 : 144, 144 - 2 * Math.abs(x))
-		: halfWidth(amounts) - Math.abs(x) - 4;
 	const stroke =
 		entry.category === "overallocated" || entry.category === "unallocated"
 			? "var(--balance-line)"
 			: entry.color;
 	return (
-		<g text-anchor={anchor}>
+		<g data-label={entry.category} text-anchor={anchor}>
 			{points.length > 0 && (
 				<polyline
 					points={points.map((p) => p.join(",")).join(" ")}
@@ -134,21 +149,11 @@ function BudgetLabel({ label, amounts }: { label: Callout; amounts: boolean }) {
 					stroke-linecap="round"
 				/>
 			)}
-			<text
-				x={x}
-				y={y + (amounts ? 0 : 8)}
-				class="budget-share"
-				font-size={fitText(entry.share, 24, inside ? Math.min(67, available) : available, 600)}
-			>
+			<text x={x} y={y} dy={amounts ? 0 : "0.35em"} class="budget-share">
 				{entry.share}
 			</text>
 			{amounts && (
-				<text
-					x={x}
-					y={y + 22}
-					class="budget-amount"
-					font-size={fitText(entry.amount, 18, available, 400)}
-				>
+				<text x={x} y={y} dy="1.1em" class="budget-amount">
 					{entry.amount}
 				</text>
 			)}
@@ -186,6 +191,7 @@ export function BudgetRings({
 	return (
 		<svg
 			class="budget-rings"
+			font-size={labelFontSize(labels, showAmounts)}
 			viewBox={`-${width} -${height} ${2 * width} ${2 * height}`}
 			aria-hidden="true"
 		>

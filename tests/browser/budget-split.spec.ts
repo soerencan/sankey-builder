@@ -90,7 +90,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	const rings = panel.locator(".budget-rings");
 	const shares = rings.locator(".budget-share");
 	const amounts = rings.locator(".budget-amount");
-	await expect(shares.first()).toHaveCSS("font-weight", "600");
+	await expect(shares.first()).toHaveCSS("font-weight", "700");
 	await expect(amounts).toHaveCount(0);
 	await expect(shares.first()).toHaveText("100%");
 	await expect(rings.locator("polyline")).toHaveCount(4);
@@ -214,9 +214,15 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		["27%", "€540.00"],
 		["38%", "€752.01"],
 	]) {
-		await expect(
-			rings.getByText(share, { exact: true }).locator("..").locator(".budget-amount"),
-		).toHaveText(formatted);
+		const percentage = rings.getByText(share, { exact: true });
+		const amountLabel = percentage.locator("..").locator(".budget-amount");
+		await expect(amountLabel).toHaveText(formatted);
+		await expect(percentage).toHaveCSS("font-weight", "700");
+		await expect(amountLabel).toHaveCSS("font-weight", "400");
+		await expect(amountLabel).toHaveCSS(
+			"fill",
+			await percentage.evaluate((el) => getComputedStyle(el).fill),
+		);
 	}
 	await amount(5).fill("499.99");
 	await expect(legend.last()).toHaveText("Unallocated €0.01 <1%");
@@ -239,16 +245,20 @@ test("inner connectors start at each arc midpoint and turn once toward the label
 		await page.keyboard.press("Escape");
 		for (const value of [600.01, 800, 1100, 2600]) {
 			await wants.fill(String(value));
+			const sizes = await rings
+				.locator("text")
+				.evaluateAll((labels) => labels.map((label) => getComputedStyle(label).fontSize));
+			expect(new Set(sizes).size).toBe(1);
 			const fraction = 2000 / (1400 + value);
-			const segments = await rings
-				.locator('g[text-anchor="middle"] polyline')
-				.evaluateAll((lines) =>
-					lines.map((line) =>
-						Array.from((line as SVGPolylineElement).points, ({ x, y }) => ({ x, y })),
-					),
-				);
-			expect(segments).toHaveLength(2);
-			for (const [index, points] of segments.entries()) {
+			for (const [index, category] of ["overallocated", "income"].entries()) {
+				const label = rings.locator(`[data-label="${category}"]`);
+				const anchor = category === "overallocated" ? "start" : "end";
+				await expect(label).toHaveAttribute("text-anchor", anchor);
+				const points = await label
+					.locator("polyline")
+					.evaluate((line: SVGPolylineElement) =>
+						Array.from(line.points, ({ x, y }) => ({ x, y })),
+					);
 				expect(points).toHaveLength(3);
 				const [start, bend, end] = points;
 				const angle = Math.PI * (fraction + 1 - index);
@@ -257,6 +267,10 @@ test("inner connectors start at each arc midpoint and turn once toward the label
 				expect(start.y).toBeCloseTo(-Math.cos(angle) * radius);
 				expect(end.y).toEqual(bend.y);
 				expect((bend.x - start.x) * (end.x - bend.x)).toBeGreaterThanOrEqual(0);
+				const edge = Number(await label.locator(".budget-share").getAttribute("x"));
+				expect(anchor === "start" ? edge > end.x : edge < end.x).toBe(true);
+				if (showAmounts)
+					await expect(label.locator(".budget-amount")).toHaveAttribute("x", String(edge));
 			}
 		}
 	}
