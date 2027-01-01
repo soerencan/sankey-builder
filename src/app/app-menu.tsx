@@ -5,7 +5,12 @@ import {
 	ExportJsonButton,
 	ImportJsonButton,
 } from "../features/files/data-file-actions";
-import { type SetSetting, SettingsFields } from "../features/settings/settings-fields";
+import {
+	type SetBudgetColor,
+	type SetSetting,
+	SettingsFields,
+} from "../features/settings/settings-fields";
+import { budgetColors } from "../model/budget";
 import type { State } from "../model/graph";
 import { Button } from "../shared/button";
 import { ChoiceDialog } from "../shared/choice-dialog";
@@ -17,6 +22,7 @@ interface AppMenuProps {
 	state: State;
 	fileActions: DataFileActions;
 	setSetting: SetSetting;
+	onBudgetColorChange: SetBudgetColor;
 	signal: AbortSignal;
 	diagramRef: RefObject<HTMLDivElement | null>;
 	triggerRef: RefObject<HTMLButtonElement | null>;
@@ -26,6 +32,7 @@ export function AppMenu({
 	state,
 	fileActions,
 	setSetting,
+	onBudgetColorChange,
 	signal,
 	diagramRef,
 	triggerRef,
@@ -45,7 +52,12 @@ export function AppMenu({
 				<Icon id="icon-menu" />
 			</Button>
 			<ChoiceDialog id="app-menu" heading="Menu" handle={menu}>
-				<SettingsFields settings={state.settings} onChange={setSetting} />
+				<SettingsFields
+					settings={state.settings}
+					onChange={setSetting}
+					colors={budgetColors(state.budgetColors)}
+					onBudgetColorChange={onBudgetColorChange}
+				/>
 				<section class="data-files" aria-labelledby="data-files-heading">
 					<h4 id="data-files-heading">Data</h4>
 					<div class="file-buttons">

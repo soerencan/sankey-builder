@@ -153,7 +153,7 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	page,
 }) => {
 	await page.goto("./");
-	const picker = page.getByRole("dialog");
+	const picker = page.getByRole("dialog", { name: /^Color for / });
 	const node = page.getByRole("button", { name: "Color for Salary", exact: true });
 	await node.click();
 	await expect(picker.getByRole("button", { pressed: true })).toHaveAccessibleName("Blue");
@@ -175,12 +175,18 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	await setMode(page, "budget");
 	const categoryButton = page.getByRole("button", { name: "Color for Income", exact: true });
 	await page.setViewportSize({ width: 280, height: 360 });
+	await openMenu(page);
 	await categoryButton.click();
 	const options = picker.locator(".swatch-option");
 	await expect(options).toHaveCount(48);
 	expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 	await picker.getByRole("button", { name: "Deep Rose", exact: true }).click();
+	await expect(categoryButton).toBeFocused();
+	await page.keyboard.press("Escape");
 	const verifyIncome = async () => {
+		await expect(
+			page.locator('.budget-split-legend [data-category="income"] .color-swatch'),
+		).toHaveCSS("background-color", "rgb(155, 81, 128)");
 		await expect(page.locator(".budget-rings [data-category=income]")).toHaveCSS(
 			"stroke",
 			"rgb(155, 81, 128)",
@@ -192,6 +198,7 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 		await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#9b5180");
 		await expect(page.locator("#diagram path").first()).toHaveAttribute("stroke", "#9b5180");
 	};
+	await verifyIncome();
 	await page.reload();
 	await verifyIncome();
 	const data = await downloadBytes(await exportFile(page, "JSON"));
@@ -208,6 +215,7 @@ test("node and budget category swatches survive reload, mode switches, and JSON 
 	await setMode(page, "flow");
 	await expect(page.locator("#diagram rect").first()).toHaveAttribute("fill", "#297c71");
 	const menu = await openMenu(page);
+	await expect(menu.getByRole("button", { name: /^Color for / })).toHaveCount(0);
 	await expect(menu.getByRole("combobox")).toHaveCount(3);
 	await expect(menu.getByRole("combobox", { name: "Currency" })).toHaveCount(0);
 });

@@ -6,7 +6,7 @@ Open the top-left menu and turn on **Budget Mode** to view average monthly cash 
 
 In either mode, set an amount to zero to hide its flow from the diagram. The row stays editable, and browser saves and JSON exports keep the zero amount. If all amounts are zero, the diagram is empty.
 
-Click a node’s color circle to choose among 48 swatches. In Budget Mode, use the circles in Budget Split to set category colors across the chart, diagram, and cash-flow rows. Browser saves and JSON files remember both sets of choices.
+Click a node’s color circle to choose among 48 swatches. In Budget Mode, use the color pickers below **Currency** in the menu to set category colors across the chart, diagram, and cash-flow rows. Browser saves and JSON files remember both sets of choices.
 
 The app saves your work in the current browser. At the bottom of the menu, **Data** lets you import or export editable JSON. **Diagram image** downloads a PNG or SVG. In Budget Mode, **Cash flow image** exports the cash flow diagram without the Budget Split.
 

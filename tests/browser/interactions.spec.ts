@@ -52,19 +52,23 @@ test.describe("Menu pointer focus", () => {
 	}
 });
 
-test("plain Tab reaches each Budget Split color picker and Escape returns to its button", async ({
+test("Tab reaches the category colors after Currency and Escape returns to the menu", async ({
 	page,
 }) => {
 	await page.goto("./");
 	await setMode(page, "budget");
+	const menu = await openMenu(page);
+	await menu.getByRole("combobox", { name: "Currency" }).focus();
 	for (const category of ["Income", "Needs", "Wants", "Savings"]) {
-		const button = page.getByRole("button", { name: `Color for ${category}`, exact: true });
+		const button = menu.getByRole("button", { name: `Color for ${category}`, exact: true });
 		await page.keyboard.press("Tab");
 		await expect(button).toBeFocused();
 		await expect(button).toHaveCSS("outline-style", "solid");
 		await page.keyboard.press("Space");
-		await expect(page.getByRole("dialog").locator('[aria-pressed="true"]')).toBeFocused();
+		const picker = page.getByRole("dialog", { name: `Color for ${category}` });
+		await expect(picker.locator('[aria-pressed="true"]')).toBeFocused();
 		await page.keyboard.press("Escape");
+		await expect(picker).toBeHidden();
 		await expect(button).toBeFocused();
 	}
 	await page.keyboard.press("Shift+Tab");

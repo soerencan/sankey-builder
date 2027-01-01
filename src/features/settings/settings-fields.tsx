@@ -1,7 +1,14 @@
+import { type BudgetColors, LINK_CATEGORIES, type LinkCategory } from "../../model/budget";
 import { isSettingValue, SETTING_DOMAINS, type Settings } from "../../model/settings";
+import type { Swatch } from "../../model/swatches";
 import { currencyLabel, SETTING_LABELS } from "./options";
+import { SwatchButton } from "./swatch-picker";
 
 export type SetSetting = <K extends keyof Settings>(key: K, value: Settings[K]) => void;
+
+export type SetBudgetColor = (category: LinkCategory, color: Swatch) => void;
+
+const categories = Object.keys(LINK_CATEGORIES) as LinkCategory[];
 
 function SettingSwitch({
 	label,
@@ -30,9 +37,13 @@ function SettingSwitch({
 export function SettingsFields({
 	settings,
 	onChange,
+	colors,
+	onBudgetColorChange,
 }: {
 	settings: Readonly<Settings>;
 	onChange: SetSetting;
+	colors: BudgetColors;
+	onBudgetColorChange: SetBudgetColor;
 }) {
 	const isBudgetMode = settings.mode === "budget";
 
@@ -70,7 +81,24 @@ export function SettingsFields({
 					checked={isBudgetMode}
 					onChange={(checked) => onChange("mode", checked ? "budget" : "flow")}
 				/>
-				{isBudgetMode && renderSelect("currency", "Currency")}
+				{isBudgetMode && (
+					<>
+						{renderSelect("currency", "Currency")}
+						<div class="setting-field category-colors">
+							{categories.map((category) => (
+								<label key={category} for={`color-${category}`}>
+									<SwatchButton
+										id={`color-${category}`}
+										label={`Color for ${LINK_CATEGORIES[category]}`}
+										value={colors[category]}
+										onSelect={(color) => onBudgetColorChange(category, color)}
+									/>
+									{LINK_CATEGORIES[category]}
+								</label>
+							))}
+						</div>
+					</>
+				)}
 			</section>
 			<section class="diagram-settings">
 				<h4>Diagram</h4>

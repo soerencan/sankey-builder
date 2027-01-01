@@ -2,13 +2,10 @@ import {
 	type BudgetColors,
 	isLinkCategory,
 	LINK_CATEGORIES,
-	type LinkCategory,
 	monthlyAverage,
 } from "../../model/budget";
 import { isComplete, type Link } from "../../model/graph";
 import type { Settings } from "../../model/settings";
-import type { Swatch } from "../../model/swatches";
-import { SwatchButton } from "../settings/swatch-picker";
 import { getBudgetAmountFormatter } from "./amount-format";
 import { BudgetRings } from "./budget-rings";
 
@@ -31,13 +28,11 @@ export function BudgetSplitPanel({
 	currency,
 	showAmounts,
 	colors,
-	onColorChange,
 }: {
 	links: readonly Link[];
 	currency: Settings["currency"];
 	showAmounts: boolean;
 	colors: BudgetColors;
-	onColorChange(category: LinkCategory, color: Swatch): void;
 }) {
 	const totals = { income: 0, needs: 0, wants: 0, savings: 0, unallocated: 0, overallocated: 0 };
 	for (const link of links) {
@@ -86,15 +81,7 @@ export function BudgetSplitPanel({
 							data-category={category}
 							title={hasIncome ? `${labels[category]} ${amount} ${share}` : undefined}
 						>
-							{isLinkCategory(category) ? (
-								<SwatchButton
-									label={`Color for ${labels[category]}`}
-									value={color}
-									onSelect={(swatch) => onColorChange(category, swatch)}
-								/>
-							) : (
-								<SwatchButton label={`Color for ${labels[category]}`} value={color} disabled />
-							)}
+							<span class="color-swatch" aria-hidden="true" style={{ backgroundColor: color }} />
 							<span class="budget-label">{labels[category]}</span>{" "}
 							<span class={hasIncome ? "visually-hidden" : "budget-amount"}>
 								{amount}

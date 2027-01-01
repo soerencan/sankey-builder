@@ -1,6 +1,8 @@
 import { expect, openMenu, setMode, test } from "./fixtures";
 
-test("keeps monthly amounts and color pickers available without income", async ({ page }) => {
+test("keeps monthly amounts in the legend and category colors in the menu without income", async ({
+	page,
+}) => {
 	await page.goto("./");
 	await setMode(page, "budget");
 	const panel = page.getByRole("region", { name: "Budget Split", exact: true });
@@ -29,11 +31,17 @@ test("keeps monthly amounts and color pickers available without income", async (
 			.locator(".budget-amount")
 			.evaluate((el) => el.getBoundingClientRect().right),
 	).toBeCloseTo(legendRight, 0);
+	await expect(panel.getByRole("button")).toHaveCount(0);
+	const menu = await openMenu(page);
 	for (const name of categories) {
-		await expect(panel.getByRole("button", { name: `Color for ${name}` })).toBeEnabled();
+		await expect(menu.getByRole("button", { name: `Color for ${name}` })).toBeEnabled();
 	}
-	await panel.getByRole("button", { name: "Color for Income" }).click();
+	const income = menu.getByRole("button", { name: "Color for Income" });
+	await income.click();
 	await page.getByRole("button", { name: "Deep Rose", exact: true }).click();
+	await expect(income).toBeFocused();
+	await expect(income.locator(".color-swatch")).toHaveCSS("background-color", "rgb(155, 81, 128)");
+	await page.keyboard.press("Escape");
 
 	await category(3).selectOption("needs");
 	await page.getByRole("combobox", { name: "Frequency for link 3" }).selectOption("quarterly");
@@ -114,7 +122,7 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 	]);
 	const arc = (category: string) => rings.locator(`circle[data-category="${category}"]`);
 	const unallocated = legend.filter({ hasText: "Unallocated" });
-	await expect(unallocated.getByRole("button", { name: "Color for Unallocated" })).toBeDisabled();
+	await expect(panel.getByRole("button")).toHaveCount(0);
 	await expect(unallocated.locator(".color-swatch")).toHaveCSS(
 		"background-color",
 		await arc("unallocated").evaluate((el) => getComputedStyle(el).stroke),
@@ -195,9 +203,8 @@ test("shows the default 50/30/20 split and updates monthly totals at every width
 		"Savings €752.01 38%",
 		"Overallocated €252.01 13%",
 	]);
-	await expect(
-		legend.last().getByRole("button", { name: "Color for Overallocated" }),
-	).toBeDisabled();
+	await expect(panel.getByRole("button")).toHaveCount(0);
+	await expect(legend.last().locator(".color-swatch")).toBeVisible();
 	const incomeShare = 2000 / (960 + 540 + 752.01);
 	await expect(arc("income")).toHaveAttribute("stroke-dasharray", `${incomeShare} 1`);
 	await expect(rings.locator("polyline")).toHaveCount(5);

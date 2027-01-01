@@ -5,11 +5,10 @@ import { DataPanel } from "../features/editor/data-panel";
 import type { LinkEditorActions } from "../features/editor/link-editor";
 import type { NodeEditorActions, NodeView } from "../features/editor/node-editor";
 import type { DataFileActions } from "../features/files/data-file-actions";
-import type { SetSetting } from "../features/settings/settings-fields";
+import type { SetBudgetColor, SetSetting } from "../features/settings/settings-fields";
 import { SwatchPickerProvider } from "../features/settings/swatch-picker";
-import { budgetColors, type LinkCategory } from "../model/budget";
+import { budgetColors } from "../model/budget";
 import type { Diagram, State } from "../model/graph";
-import type { Swatch } from "../model/swatches";
 import type { Notice, NoticeKind } from "../shared/notice";
 import { NoticeRegion } from "../shared/notice";
 import { AppMenu } from "./app-menu";
@@ -18,7 +17,7 @@ export interface AppProps {
 	state: State;
 	nodes: readonly NodeView[];
 	notices: Partial<Record<NoticeKind, Notice>>;
-	onBudgetColorChange(category: LinkCategory, color: Swatch): void;
+	onBudgetColorChange: SetBudgetColor;
 	lastValidDiagram: Diagram | null;
 	setSetting: SetSetting;
 	nodeActions: NodeEditorActions;
@@ -50,6 +49,7 @@ export function App({
 					fileActions={fileActions}
 					signal={signal}
 					setSetting={setSetting}
+					onBudgetColorChange={onBudgetColorChange}
 					diagramRef={diagramRef}
 					triggerRef={menuButtonRef}
 				/>
@@ -72,7 +72,6 @@ export function App({
 							currency={state.settings.currency}
 							showAmounts={state.settings.showAmounts === "on"}
 							colors={budgetColors(state.budgetColors)}
-							onColorChange={onBudgetColorChange}
 						/>
 					)}
 				</DiagramPanel>
